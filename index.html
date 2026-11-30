@@ -62,25 +62,55 @@ const keyOf=it=>(it.code?it.code:"")+"|"+it.name.toLowerCase().replace(/[^a-zč�
 const allItems=()=>db.receipts.flatMap(r=>r.items.map(i=>({...i,store:r.store,date:r.date,rid:r.id})));
 
 /* ---------- OCR + parsing ---------- */
-const STORES=["HOFER","LIDL","SPAR","INTERSPAR","MERCATOR","TUŠ","ENGROTUŠ","DM","MÜLLER","EUROSPIN","JAGER","BAUHAUS","OBI","PETROL","IKEA"];
+/* store detection – order matters (Interspar before Spar, Engrotuš before Tuš); tolerant of common OCR slips */
+const STORE_RX=[["Hofer",/\bH[O0]FER\b/],["Lidl",/\bL[I1Ií|][DO]L\b/],["Interspar",/INTER\s?SPAR/],["Spar",/\bSPAR\b/],["Mercator",/MERCAT[O0]R/],
+ ["Engrotuš",/ENGR[O0]TU[ŠS]/],["Tuš",/\bTU[ŠS]\b/],["Eurospin",/EUR[O0]SPIN/],["Jager",/\bJAGER\b/],["Kaufland",/KAUFLAND/],["Billa",/\bBILLA\b/],
+ ["dm",/DROGERIE|\bDM\s*-?\s*DROG/],["Müller",/M[UÜ]LLER/],["Petrol",/\bPETR[O0]L\b/],["OMV",/\bOMV\b/],["Bauhaus",/BAUHAUS/],["OBI",/\bOBI\b/],["Ikea",/\bIKEA\b/],
+ ["Pekarna",/PEKARN/],["Lekarna",/LEKARN/]];
+const STORES=STORE_RX.map(s=>s[0]);
+/* price at end of line: "1,29" "1.29" "1,29 €" "1,29 EUR" + optional tax letter (A/B/C… OCR may turn it into a digit or *) */
+const PRICE_TAIL=/(-?\d{1,4}[.,]\d{2})\s*(?:€|EUR)?(?:\s*[A-Z0-9*])?\s*$/;
+const TOTAL_RX=/ZNESEK|SKUPAJ|ZA\s*PLA[ČC]|SKUPNI|VSOTA|TOTAL|CENA\s+\d/;
+const DISC_RX=/POPUST|ZNI[ŽZ]ANJ|KUPON|PRIHRAN|LIDL\s*PLUS|UGODNOST|RABAT/;
+const SKIP_RX=/DDV|NETO|BRUTO|OSNOVA|MASTERCARD|MAESTRO|VISA|KARTIC|GOTOVIN|VRA[ČC]ILO|PREJETO|PLA[ČC]AN|ZOI|EOR|DAV[ČC]N|TRR|BLAGAJN|RA[ČC]UN\s*(ŠT|ST|:)|^\W*EUR\W*$/;
+function cleanLine(l){return l.replace(/\s+/g," ").trim()
+ .replace(/(\d)\s*[,.]\s+(\d{2})(?=\D*$)/,"$1,$2")             // "1, 29" → "1,29"
+ .replace(/(\d[.,]\d?)[Oo](?=\D*$)/,"$10").replace(/(\d[.,])[Oo](\d)/,"$10$2")} // "1,2O" → "1,20"
 function parseText(t){
- const lines=t.split(/\n/).map(l=>l.replace(/\s+/g," ").trim()).filter(Boolean);
- let store="",date="",total=0,address="";const items=[];let pendingQty=null;
+ const lines=t.split(/\n/).map(cleanLine).filter(Boolean);
+ let store="",date="",total=0,address="",afterTotal=false;const items=[],unparsed=[];let pending=null,lastWasItem=false;
  for(const l of lines){const U=l.toUpperCase();
-  if(!store){const s=STORES.find(s=>U.includes(s));if(s)store=s[0]+s.slice(1).toLowerCase()}
-  if(!address&&/\d{4}\s+[A-ZČŠŽ][a-zčšž]+/.test(l)&&/cesta|ulica|ul\.|trg|\d{4}/i.test(l)&&!/\d+[.,]\d{2}\s*[A-E]?$/.test(l))address=l;
-  const d=l.match(/(\d{1,2})[.\/](\d{1,2})[.\/](20\d{2})/);if(d&&!date)date=`${d[3]}-${d[2].padStart(2,"0")}-${d[1].padStart(2,"0")}`;
-  if(/ZNESEK|SKUPAJ|ZA PLA|CENA\s+\d|TOTAL/i.test(U)){const m=l.match(/(\d+[.,]\d{2})\s*$/);if(m)total=num(m[1]);continue}
-  const q=l.match(/^(\d+(?:[.,]\d+)?)\s*[xX×*]\s*(\d+[.,]\d{2})\s*$/);if(q){pendingQty=num(q[1]);continue}
-  if(/POPUST|ZNI[ŽZ]ANJE|AKCIJA|KUPON/i.test(U)){const m=l.match(/(-?\d+[.,]\d{2})\s*[A-E]?\s*$/);if(m&&items.length){const it=items[items.length-1];it.total=+(it.total-Math.abs(num(m[1]))).toFixed(2);it.note="Popust "+m[1]}continue}
-  if(/DDV|NETO|MASTERCARD|VISA|KARTIC|GOTOVINA|VRAČILO|IZDEL|EUR\s*$|^\W*EUR/i.test(U))continue;
-  let m=l.match(/^(\d{4,7})\s+(.+?)\s+(-?\d+[.,]\d{2})\s*[A-E]?$/);let code="",name,price;
-  if(m){code=m[1];name=m[2];price=num(m[3])}else{m=l.match(/^([A-Za-zČŠŽčšž].{2,}?)\s+(-?\d+[.,]\d{2})\s*[A-E]$/);if(!m)continue;name=m[1];price=num(m[2])}
-  const qty=pendingQty||1;pendingQty=null;
-  const prev=items.find(i=>i.code&&i.code===code&&i.name===name&&!i.note);
-  if(prev&&qty==1){prev.qty++;prev.total=+(prev.total+price).toFixed(2)}else items.push({code,name,qty,total:price,note:""});
+  if(!store){const s=STORE_RX.find(s=>s[1].test(U));if(s)store=s[0]}
+  if(!address&&/\d{4}\s+[A-ZČŠŽ][a-zčšž]+/.test(l)&&/cesta|ulica|ul\.|trg|\d{4}/i.test(l)&&!PRICE_TAIL.test(l))address=l;
+  const d=l.match(/(\d{1,2})\s*[.\/-]\s*(\d{1,2})\s*[.\/-]\s*(20\d{2})/);if(d&&!date&&+d[2]<=12&&+d[1]<=31)date=`${d[3]}-${d[2].padStart(2,"0")}-${d[1].padStart(2,"0")}`;
+  if(afterTotal)continue;
+  if(TOTAL_RX.test(U)&&DISC_RX.test(U)){lastWasItem=false;continue} // "skupaj prihranek" = savings summary, not a line
+  if(TOTAL_RX.test(U)){const m=l.match(PRICE_TAIL);if(m){total=Math.abs(num(m[1]));afterTotal=true}lastWasItem=false;continue}
+  /* quantity / weight line: "4 x 3,38"  "2 kos x 0,99"  "0,812 kg x 1,59 EUR/kg"  optionally followed by the line total */
+  const q=l.match(/^(\d+(?:[.,]\d+)?)\s*(?:kos|kom|k?g|l)?\s*[xX×*]\s*(\d+[.,]\d{2})\s*(?:€|EUR)?(?:\/\s*(?:kg|l|kos))?(?:\s+(\d+[.,]\d{2})\s*[A-Z]?)?\s*$/i);
+  if(q){const qty=num(q[1]),unit=num(q[2]),last=items[items.length-1];
+   // Lidl/Spar style: qty line comes AFTER the item it belongs to
+   if(lastWasItem&&last&&last.qty==1&&Math.abs(last.total-qty*unit)<0.03){last.qty=qty;lastWasItem=false;continue}
+   pending={qty,unit};lastWasItem=false;continue}
+  const pm=l.match(PRICE_TAIL);
+  if(pm&&(DISC_RX.test(U)||num(pm[1])<0)){ // discount line → subtract from previous item
+   if(items.length){const it=items[items.length-1],v=Math.abs(num(pm[1]));it.total=+(it.total-v).toFixed(2);it.note=(it.note?it.note+"; ":"")+"Popust −"+v.toFixed(2).replace(".",",")}
+   lastWasItem=false;continue}
+  if(SKIP_RX.test(U)){lastWasItem=false;continue}
+  if(!pm){lastWasItem=false;continue}
+  let code="",name,price=num(pm[1]);const head=l.slice(0,pm.index).trim();
+  let m=head.match(/^(\d{4,13})\s+(.+)$/);
+  if(m){code=m[1];name=m[2]}else name=head;
+  if((name.match(/[A-Za-zČŠŽčšžĆćĐđÄÖÜäöü]/g)||[]).length<3){unparsed.push(l);lastWasItem=false;continue}
+  name=name.replace(/\s+\d+[.,]\d{2}$/,"").trim(); // drop a unit price printed before the total
+  let qty=1;
+  if(pending){qty=pending.qty;if(Math.abs(price-pending.unit)<0.005&&qty!=1)price=+(qty*pending.unit).toFixed(2);pending=null}
+  const prev=items.find(i=>i.code===code&&i.name===name&&!i.note&&Number.isInteger(i.qty));
+  if(prev&&qty==1&&Math.abs(prev.total/prev.qty-price)<0.005){prev.qty++;prev.total=+(prev.total+price).toFixed(2)}
+  else items.push({code,name,qty,total:price,note:""});
+  lastWasItem=true;
  }
- return{id:uid(),store:store||"",address,date:date||new Date().toISOString().slice(0,10),total,items};
+ return{id:uid(),store,address,date:date||new Date().toISOString().slice(0,10),total,items,unparsed};
 }
 async function prep(file){const img=await createImageBitmap(file);const sc=Math.min(2,2400/img.width);const c=document.createElement("canvas");
  c.width=img.width*sc;c.height=img.height*sc;const x=c.getContext("2d");x.filter="grayscale(1) contrast(1.6)";x.drawImage(img,0,0,c.width,c.height);return c}
@@ -104,7 +134,7 @@ function newManual(){draft={id:uid(),store:"",address:"",date:new Date().toISOSt
 function vEdit(){const d=draft,sum=d.items.reduce((s,i)=>s+num(i.total),0),diff=d.total?Math.abs(sum-d.total):0;
  return `<div class="card"><h2>Check & save</h2>
  <div class="row"><div class="grow"><span class="mut">Store</span><input value="${esc(d.store)}" oninput="draft.store=this.value" list="stl"></div><div style="width:150px"><span class="mut">Date</span><input type="date" value="${d.date}" oninput="draft.date=this.value"></div></div>
- <datalist id="stl">${[...new Set(db.receipts.map(r=>r.store).concat(STORES.map(s=>s[0]+s.slice(1).toLowerCase())))].map(s=>`<option>${esc(s)}`).join("")}</datalist>
+ <datalist id="stl">${[...new Set(db.receipts.map(r=>r.store).concat(STORES))].map(s=>`<option>${esc(s)}`).join("")}</datalist>
  <table class="ed" style="margin-top:8px"><tr><th style="width:62px">Code</th><th>Product</th><th style="width:46px">Qty</th><th style="width:70px">Total €</th><th></th></tr>
  ${d.items.map((i,k)=>`<tr><td><input value="${esc(i.code)}" oninput="draft.items[${k}].code=this.value"></td><td><input value="${esc(i.name)}" oninput="draft.items[${k}].name=this.value"></td><td><input inputmode="decimal" value="${i.qty}" oninput="draft.items[${k}].qty=num(this.value)"></td><td><input inputmode="decimal" value="${String(i.total).replace(".",",")}" onchange="draft.items[${k}].total=num(this.value);render()"></td><td><button class="btn s sm" onclick="draft.items.splice(${k},1);render()">✕</button></td></tr>`).join("")}
  </table>
@@ -112,9 +142,12 @@ function vEdit(){const d=draft,sum=d.items.reduce((s,i)=>s+num(i.total),0),diff=
  <p>Items sum: <b>${eur(sum)}</b> · Receipt total: <input style="width:90px;display:inline" inputmode="decimal" value="${String(d.total||"").replace(".",",")}" onchange="draft.total=num(this.value);render()">
  ${diff>0.009?`<br><span style="color:var(--r)">⚠️ Difference ${eur(diff)} – check lines</span>`:d.total?" ✅":""}</p>
  <div class="row"><button class="btn" onclick="saveDraft()">💾 Save receipt</button><button class="btn s" onclick="draft=null;render()">Cancel</button></div>
+ ${d.unparsed&&d.unparsed.length?`<div style="margin-top:10px"><b>Lines not recognised</b> <span class="mut">– tap ＋ to add one as a product</span><ul class="list">${d.unparsed.map((l,k)=>`<li><span class="grow mut">${esc(l)}</span><button class="btn s sm" onclick="addUnparsed(${k})">＋</button></li>`).join("")}</ul></div>`:""}
  ${d.raw?`<details style="margin-top:10px"><summary>Raw OCR text</summary><pre>${esc(d.raw)}</pre></details>`:""}</div>`}
+function addUnparsed(k){const l=draft.unparsed.splice(k,1)[0],m=l.match(PRICE_TAIL);
+ draft.items.push({code:"",name:(m?l.slice(0,m.index):l).trim()||"?",qty:1,total:m?num(m[1]):0,note:""});render()}
 function saveDraft(){const d=draft;d.items=d.items.filter(i=>i.name.trim());if(!d.items.length)return alert("No items");
- if(!d.total)d.total=+d.items.reduce((s,i)=>s+num(i.total),0).toFixed(2);delete d.raw;
+ if(!d.total)d.total=+d.items.reduce((s,i)=>s+num(i.total),0).toFixed(2);delete d.raw;delete d.unparsed;
  const i=db.receipts.findIndex(r=>r.id==d.id);i>=0?db.receipts[i]=d:db.receipts.push(d);draft=null;save();tab="rec";render()}
 
 function inRange(d,from){return d>=from}
