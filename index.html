@@ -74,7 +74,7 @@ const allItems=()=>db.receipts.flatMap(r=>r.items.map(i=>({...i,store:r.store,da
 const STORE_RX=[["Hofer",/\bH[O0]FER\b/],["Lidl",/\bL[I1Ií|][DO]L\b/],["Interspar",/INTER\s?SPAR/],["Spar",/\bSPAR\b/],["Mercator",/MERCAT[O0]R/],
  ["Engrotuš",/ENGR[O0]TU[ŠS]/],["Tuš",/(?<![A-ZČŠŽ])TU[ŠS](?![A-ZČŠŽ])/],["Eurospin",/EUR[O0]SPIN/],["Jager",/\bJAGER\b/],["Kaufland",/KAUFLAND/],["Billa",/\bBILLA\b/],
  ["dm",/DROGERIE|\bDM\s*-?\s*DROG/],["Müller",/M[UÜ]LLER/],["Petrol",/\bPETR[O0]L\b/],["OMV",/\bOMV\b/],["Bauhaus",/BAUHAUS/],["OBI",/\bOBI\b/],["Ikea",/\bIKEA\b/],
- ["Pekarna",/PEKARN/],["Lekarna",/LEKARN/]];
+ ["Pepco",/PEPC[O0]/],["KiK",/\bKIK\b/],["Deichmann",/DEICHMANN/],["Takko",/TAKKO/],["C&A",/\bC\s?&\s?A\b/],["H&M",/\bH\s?&\s?M\b/],["Zara",/\bZARA\b/],["Decathlon",/DECATHL[O0]N/],["Hervis",/HERVIS/],["Intersport",/INTERSP[O0]RT/],["Sportina",/SP[O0]RTINA/],["Peko",/\bPEKO\b/],["Pekarna",/PEKARN/],["Lekarna",/LEKARN/]];
 const STORES=STORE_RX.map(s=>s[0]);
 /* price at end of line: "1,29" "1.29" "1,29 €" "1,29 EUR" + optional tax letter (A/B/C… OCR may turn it into a digit or *) */
 const PRICE_TAIL=/(-?\d{1,4}[.,]\d{2})\s*(?:€|EUR)?(?:\s*[A-Z0-9*])?\s*$/;
@@ -334,7 +334,14 @@ const CATS=[
  ["dairy","🥛 Dairy & eggs",/mleko|mle[čc]n|jogurt|\bjog\b|jog\.|skuta|\bsir\b|\bsir[ai]\b|cottage|maslo|smetan|kefir|jajc|mozzarel|gauda|edam|parmez|feta/],
  ["meat","🥩 Meat & fish",/meso|pi[šs][čc]an|puran|svinj|goved|telet|mlet|klobas|salam|[šs]unk|pr[šs]ut|hrenovk|tuna|losos|\bribe?\b|file|zrezek|[čc]evap|slanin|pa[šs]tet/],
  ["pantry","🥫 Pantry",/testenin|[šs]paget|metulj|peresnik|\bri[žz]|moka|sladkor|\bolje|\bkis\b|\bsol\b|pire|konzerv|omak|pasir|pas\.|fi[žz]ol|le[čc]a|kosmi[čc]|m[üu]sli|koruz|zdrob|kumar|vlo[žz]en|ketchup|majonez|gor[čc]ic|juh|ju[šs]n|kvas|za[čc]in|polent|kus ?kus/],
- ["veg","🥬 Fruit & veg",/paradi|krompir|kromp|[čc]ebul|[čc]esen|solat|jabol|banan|hru[šs]k|pomaran[čc]|mandarin|limon|grozd|korenj|paprik|zelje|bu[čc]k|jagod|sadje|zelenjav|\bgob|[šs]pina[čc]|brokol|cveta[čc]|avokad|kivi|ananas|breskv|sliv|radi[čc]|peter[šs]il/]];
+ ["veg","🥬 Fruit & veg",/paradi|krompir|kromp|[čc]ebul|[čc]esen|solat|jabol|banan|hru[šs]k|pomaran[čc]|mandarin|limon|grozd|korenj|paprik|zelje|bu[čc]k|jagod|sadje|zelenjav|\bgob|[šs]pina[čc]|brokol|cveta[čc]|avokad|kivi|ananas|breskv|sliv|radi[čc]|peter[šs]il/],
+ ["clothes","👕 Clothes",/majic|hla[čc]e|jakn|pulover|jopic|nogavic|srajc|obleka|spodnj|kopalk|\bkap[ae]\b|rokavic|jeans|trenirk|[čc]arap|ko[šs]ulj|\bsal\b|pi[žz]am|bluz|krilo|pla[šs][čc]/],
+ ["shoes","👟 Footwear",/[čc]evl|superg|tenisic|cipel|[šs]kornj|natika[čc]|copat|sandal|[čc]izm|papu[čc]|gle[žz]njar/],
+ ["tech","🔌 Electronics",/polnilnik|\busb\b|kabel|slu[šs]alk|tipkovnic|hdmi|spominska|telefon|\bmi[šs]ka\b|polnilna/],
+ ["diy","🛠️ DIY & garden",/orodj|vijak|svedr|kladiv|barva|lepilo|silikon|gnojilo|semena|lonec za cvet|sadik|travn|vrtn|\bzaga\b/],
+ ["health","💊 Health",/vitamin|zdravil|nurofen|paracetamol|ibuprofen|probiotik|magnezij|flaster|obli[žz]|povoj|termometer/],
+ ["home","🏠 Home & kitchen",/lonec|ponev|kozarec|[šs]kodelic|pinjol|kro[žz]nik|vilic|[žz]lic|posteljnin|odeja|blazin|vzglavnik|zavese|preproga|krpa/],
+ ["toys","🧩 Toys & school",/igra[čc]|\blego\b|lutk|puzzle|[žz]aganka|zvezek|svin[čc]nik|barvice|nahrbtnik|[šs]olsk/]];
 const CATNAME=Object.fromEntries(CATS.map(c=>[c[0],c[1]]).concat([["other","📦 Other"]]));
 const autoCat=n=>(CATS.find(c=>c[2].test(n.toLowerCase()))||["other"])[0];
 /* Product TYPES: one generic product ("Jogurt") for all its variants – brands, sizes, stores, receipt spellings.
@@ -364,7 +371,18 @@ const TYPES=[
  ["Krompir",/krompir|krumpir/,"veg"],["Paradižnik",/paradiz|paradajz|cherry|cesnjev/,"veg"],["Česen",/cesen|bijeli luk/,"veg"],["Čebula",/cebul|\bluk\b/,"veg"],
  ["Solata",/solat|salata|rukol|motovilec/,"veg"],["Kumare",/kumar/,"veg"],["Paprika",/paprik/,"veg"],["Korenje",/korenj|mrkv/,"veg"],["Zelje",/zelje|kupus/,"veg"],
  ["Bučke",/bucke|bucka|tikvic/,"veg"],["Gobe",/\bgob|sampinjon|gljiv/,"veg"],["Jabolka",/jabolk|jabuk/,"veg"],["Banane",/banan/,"veg"],
- ["Citrusi",/pomaranc|mandarin|limon|grenivk|narandz/,"veg"],["Grozdje",/grozd/,"veg"],["Jagode & jagodičevje",/jagod|borovnic|malin/,"veg"]];
+ ["Citrusi",/pomaranc|mandarin|limon|grenivk|narandz/,"veg"],["Grozdje",/grozd/,"veg"],["Jagode & jagodičevje",/jagod|borovnic|malin/,"veg"],
+ ["Majice",/majic|\bt-?shirt|\btee\b|\bpolo\b/,"clothes"],["Hlače & jeans",/hlac|\bjeans|kavbojk|trenirk|leggings|pajkic|bermud/,"clothes"],["Jakne & plašči",/\bjakn|plasc|\bparka|vetrovk|\bgilet|\bkaput/,"clothes"],
+ ["Puloverji & jopice",/pulover|jopic|\bhoodi|dukser|sweat|brezrokavnik/,"clothes"],["Srajce & obleke",/srajc|bluz|\boblek|\bkrilo|\btunik|kosulj/,"clothes"],
+ ["Nogavice",/nogavic|\bcarap/,"clothes"],["Spodnje perilo",/spodnj|\bgace\b|\bhlacke|\bboxer|bokserice|naprsnik|\bpizam|nocna srajca/,"clothes"],["Kopalke",/kopalk|plavk|\bbikini/,"clothes"],
+ ["Kape, šali, rokavice",/\bkapa\b|\bkape\b|\bcepic|\bsal\b|\bsali\b|rokavic/,"clothes"],
+ ["Superge & tenisice",/superg|tenisic|sneaker|tekaski|\brunning/,"shoes"],["Škornji & gležnjarji",/skornj|\bcizm|gleznjar|\bboots/,"shoes"],["Copati & natikači",/copat|natikac|\bpapuc|flip.?flop/,"shoes"],
+ ["Čevlji",/cevlj|\bcipel|mokasin|balerink|\bsandal|\bklompe/,"shoes"],
+ ["Elektronika & kabli",/polnilnik|\busb\b|\bkabel|slusalk|tipkovnic|\bhdmi|spominska|\bmiska\b/,"tech"],
+ ["Orodje",/\borodj|\bsvedr|\bvijak|\bkladiv|vrtalk|\bklesc|\bzaga\b/,"diy"],["Barve & lepila",/\bbarva\b|\bbarve\b|\blepilo|\bsilikon|\blak\b/,"diy"],["Vrt & rastline",/\bgnojilo|\bsemena|\bsadik|\blonec za|\btravn|\bcvetlic/,"diy"],
+ ["Vitamini & zdravila",/vitamin|zdravil|nurofen|paracetamol|ibuprofen|probiotik|magnezij|\bflaster|\bobliz|\bpovoj|termometer/,"health"],
+ ["Posoda & kuhinjski pripomočki",/\blonec\b|\bponev|\bkozarec|\bkozarc|skodelic|\bpinjol|\bkroznik|\bvilic|\bzlic|\bnoz\b/,"home"],["Tekstil za dom",/posteljnin|\bodeja|\bblazin|vzglavnik|\bzavese|preproga/,"home"],
+ ["Igrače",/igrac|\blego\b|\blutk|\bpuzzle|zaganka/,"toys"],["Šolski pripomočki",/\bzvezek|svincnik|barvice|nahrbtnik|\bsolsk/,"toys"]];
 const TYPEBY=Object.fromEntries(TYPES.map(t=>[t[0],t])),tcache=new Map();
 const normT=n=>words(n).join(" ")+" | "+n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 function autoType(n){if(!tcache.has(n)){const t=normT(n),T=TYPES.find(x=>x[1].test(t));tcache.set(n,T?T[0]:"")}return tcache.get(n)}
@@ -440,7 +458,13 @@ VOCAB.push(...("čokoladni namaz žitarice žitni žitna žitno ovsena ovsene ku
  "sončnično sončnice bučno bučna jušna jušni čebulica oreščki orešček lešniki lešnik lešnikov kokosov kokosova pistacije ržena "+
  "ćevapi ćevapčići ćufte ćuretina đuveč đumbir pljeskavica pljeskavice kajmak lješnjak lješnjaci šljive šljiva grožđe rajčica rajčice češnjak krastavci krastavac tjestenina "+
  "brašno šećer mlijeko mliječni mliječna naranče jabuke kruške mrkva kobasice svježi svježe pileći pileća piletina svinjetina junetina janjetina tunjevina vrhnje pavlaka "+
- "maslac žitarice zobene pahuljice bomboni sokovi gazirani sudžuk pogača kiseli").split(" "));
+ "maslac žitarice zobene pahuljice bomboni sokovi gazirani sudžuk pogača kiseli "+
+ "majica majice hlače jakna jakne plašč plašči pulover puloverji jopica srajca srajce bluza obleka krilo nogavice nogavica spodnje perilo kopalke čepica kapa šal rokavice pižama trenirka "+
+ "kratke dolge ženske ženski moške moški zimske zimski poletne poletni športne športni usnjeni bombažne bombažni volnene volneni "+
+ "čevlji čevelj superge tenisice škornji gležnjarji natikači copati sandali balerinke "+
+ "cipele čizme papuče košulja kaput čarape tenisice "+
+ "polnilnik slušalke tipkovnica miška svinčnik zvezek šolski šolska nahrbtnik igrače lutka žaganka vijaki svedrček kladivo barva lepilo "+
+ "vitamini zdravila obliž povoj lonec ponev kozarec skodelica žlica žlice vilice posteljnina odeja blazina vzglavnik zavese").split(" "));
 const VIX={};VOCAB.forEach(w=>VIX[fold(w)]=w);const VKEYS=Object.keys(VIX);
 const DABBR={pok:"pokovko",suh:"suho",grs:"grški",nac:"način",hl:"hlevske",mes:"mešani",cok:"čokolada",ml:"mlečni"};
 const PRE=[[/\bhl\.\s*r\.?(?=\s|\d|$)/gi,"hlevske reje "],[/\bsuh\.\s*sa[a-zčšž]*/gi,"suho sadje"]];
