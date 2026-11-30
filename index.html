@@ -36,7 +36,7 @@ th{color:var(--m);font-weight:600;font-size:12px}.r{text-align:right;white-space
 #prog{height:6px;background:var(--b);border-radius:3px;overflow:hidden;margin-top:8px}#prog i{display:block;height:100%;width:0;background:var(--g2)}
 li.done{text-decoration:line-through;color:var(--m)}ul.list{list-style:none;padding:0;margin:0}ul.list li{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--b)}
 ul.list input[type=checkbox]{width:20px;height:20px}
-details summary{cursor:pointer;color:var(--m);font-size:13px}pre{white-space:pre-wrap;font-size:11px;background:#fafaf9;padding:8px;border-radius:8px}
+details summary{cursor:pointer;color:var(--m);font-size:13px}details.tg>summary{color:var(--t);font-size:14px;padding:7px 0;border-bottom:1px solid var(--b);list-style:none}details.tg>summary::-webkit-details-marker{display:none}pre{white-space:pre-wrap;font-size:11px;background:#fafaf9;padding:8px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -46,13 +46,13 @@ details summary{cursor:pointer;color:var(--m);font-size:13px}pre{white-space:pre
 <input type="file" id="file" accept="image/*" class="hide">
 <script>
 const TABS=[["scan","📷","Scan"],["stats","📊","Spending"],["items","🏷️","Products"],["offers","🔥","Offers"],["list","🛒","List"],["rec","🧾","Receipts"]];
-let tab="scan",draft=null,itemSort="spent",catFilter="";
+let tab="scan",draft=null,itemSort="spent",catFilter="",itemView="list";
 const KEY="kosarica-v1";
 const SEED={receipts:[{id:"r1",store:"Hofer",address:"Kranjska cesta 1, 1225 Lukovica",date:"2026-11-30",total:46.33,items:[
 ["310889","Pusta skuta 1kg",4,6.76,"Popust 50% (−6,76)"],["166620","Paradižnik 1kg",1,2.49],["193905","Pas.paradižnik 700g",1,1.05],["511918","Delikat.kumar. 670g",1,1.25],["106968","Kromp.pire 345g",1,1.28],["310849","Linške oči 400g",1,2.19],["202687","Cottage sir 200g",2,1.48],["151829","Mak/oreh pot. 600g",1,3.29],["522010","Mlečni kruhki 480g",1,1.99],["521541","Jog.grš.nač. 4x150g",1,1.79],["631900","Metuljčki 500g",1,0.95],["669220","Peresniki 500g",1,0.99],["644536","Roglj. s pistacijo",3,2.07],["510108","Hurricorn 125g",1,1.29],["156292","Kromp. palčke 125g",1,0.77],["692818","Detergent",1,0.95],["310822","Jajca hl.r. 10/1 L",1,2.30],["626750","Meš.oreš.in suh.sa",1,2.42],["310584","Palčke arašid. 150g",1,0.65],["154214","Indijs.oreški 200g",1,1.99],["108077","Karamel.vaflji 80g",2,1.30],["504905","Koruza za pok. 500g",1,1.19],["157241","Hrust.mix 300g",1,0.99],["156489","Indijski oreš. 200g",1,2.07],["745724","Čebula rumena 2kg",1,1.89],["112058","Sadna kaša 100g",2,0.94]
 ].map(([code,name,qty,total,note])=>({code,name,qty,total,note:note||""}))}],list:[],pinned:[]};
 let db;try{db=JSON.parse(localStorage.getItem(KEY))||SEED}catch(e){db=SEED}
-function fixDb(){db.list=db.list||[];db.pinned=db.pinned||[];db.groups=db.groups||{};db.noMatch=db.noMatch||[];db.cats=db.cats||{};db.aliases=db.aliases||{};db.offers=db.offers||[];db.budget=db.budget||{total:0,cats:{}};db.budget.cats=db.budget.cats||{}}
+function fixDb(){db.list=db.list||[];db.pinned=db.pinned||[];db.groups=db.groups||{};db.noMatch=db.noMatch||[];db.cats=db.cats||{};db.aliases=db.aliases||{};db.types=db.types||{};db.offers=db.offers||[];db.budget=db.budget||{total:0,cats:{}};db.budget.cats=db.budget.cats||{}}
 fixDb();let linkOpen=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};save();
 const $=s=>document.querySelector(s),eur=n=>(n||0).toFixed(2).replace(".",",")+" €",esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -149,7 +149,9 @@ function addUnparsed(k){const l=draft.unparsed.splice(k,1)[0],m=l.match(PRICE_TA
  draft.items.push({code:"",name:(m?l.slice(0,m.index):l).trim()||"?",qty:1,total:m?num(m[1]):0,note:""});render()}
 function saveDraft(){const d=draft;d.items=d.items.filter(i=>i.name.trim());if(!d.items.length)return alert("No items");
  if(!d.total)d.total=+d.items.reduce((s,i)=>s+num(i.total),0).toFixed(2);delete d.raw;delete d.unparsed;learn(d);
- const i=db.receipts.findIndex(r=>r.id==d.id);i>=0?db.receipts[i]=d:db.receipts.push(d);draft=null;save();tab="rec";render()}
+ const i=db.receipts.findIndex(r=>r.id==d.id);i>=0?db.receipts[i]=d:db.receipts.push(d);draft=null;save();tab="rec";render();
+ const cs={};d.items.forEach(x=>{const c=catOf(x.name,keyOf(x));cs[c]=(cs[c]||0)+1});const o=cs.other||0;delete cs.other;
+ toast(`Saved · sorted: ${Object.entries(cs).map(([c,n])=>CATNAME[c].split(" ")[0]+n).join(" ")}${o?` · 📦 ${o} not sorted – see Products`:""}`)}
 
 function inRange(d,from){return d>=from}
 function iso(dt){return dt.toISOString().slice(0,10)}
@@ -171,7 +173,9 @@ function vStats(){const by=f=>db.receipts.reduce((o,r)=>(o[f(r)]=(o[f(r)]||0)+r.
 
 /* ---------- cross-store comparison ---------- */
 /* products are "the same" when linked (db.groups: key → root key). Suggestions come from fuzzy name match + same size. */
-const words=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\d+([.,]\d+)?\s*(x\s*\d+\s*)?(kg|g|ml|l|kos)?\b/g," ").replace(/[^a-z ]/g," ").split(/\s+/).filter(w=>w.length>2);
+/* receipt abbreviations (no č/š/ž) → full word, so "Jog.grš.nač." reads as "jogurt grski nacin" */
+const ABBR={jog:"jogurt",grs:"grski",nac:"nacin",kromp:"krompir",krom:"krompir",pas:"pasiran",paradiz:"paradiznik",delikat:"delikatesne",kumar:"kumarice",mes:"mesani",ores:"oreski",oresk:"oreski",arasid:"arasidi",indijs:"indijski",karamel:"karamelni",suh:"suho",hrust:"hrustljavi",pot:"potica",roglj:"rogljici",mlec:"mlecni",lins:"linske",cokol:"cokolada",cok:"cokolada",pisc:"piscanec",piscan:"piscanec",svinj:"svinjina",gov:"govedina",trajn:"trajno",toal:"toaletni",jab:"jabolka",ban:"banane",cebul:"cebula",mlek:"mleko",smet:"smetana",testen:"testenine",pap:"papir",cist:"cistilo"};
+const words=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\d+([.,]\d+)?\s*(x\s*\d+\s*)?(kg|g|ml|l|kos)?\b/g," ").replace(/[^a-z ]/g," ").split(/\s+/).filter(w=>w.length>2).map(w=>ABBR[w]||w);
 function sim(a,b){const A=words(a),B=words(b);if(!A.length||!B.length)return 0;
  const hit=w=>B.some(v=>v==w||(w.length>=4&&v.length>=4&&(v.startsWith(w.slice(0,5))||w.startsWith(v.slice(0,5)))));
  const i=A.filter(hit).length;return i/Math.max(A.length,B.length)}
@@ -202,29 +206,71 @@ function aggregate(){const m={};
   a.stores.add(i.store);a.dates.push(i.date);a.qty+=num(i.qty);a.spent+=num(i.total);a.buys.push({d:i.date,u:num(i.total)/(num(i.qty)||1),s:i.store,disc:/popust/i.test(i.note||"")});}
  const now=Date.now();
  return Object.values(m).map(a=>{const ds=[...new Set(a.dates)].sort();a.times=ds.length;a.last=ds[ds.length-1];a.buys.sort((x,y)=>x.d.localeCompare(y.d));
-  a.lastUnit=a.buys[a.buys.length-1].u;const prevU=a.buys.slice(0,-1).filter(b=>!b.disc).map(b=>b.u).sort((x,y)=>x-y);a.usual=prevU.length?prevU[prevU.length>>1]:null;a.alert=a.usual&&a.lastUnit>a.usual*1.1?a.lastUnit/a.usual-1:0;a.cat=catOf(a.name,a.key);const lb={};a.buys.forEach(b=>lb[b.s]=b);a.lastByStore=Object.values(lb);a.minUnit=Math.min(...a.buys.map(b=>b.u));a.maxUnit=Math.max(...a.buys.map(b=>b.u));
+  a.lastUnit=a.buys[a.buys.length-1].u;const prevU=a.buys.slice(0,-1).filter(b=>!b.disc).map(b=>b.u).sort((x,y)=>x-y);a.usual=prevU.length?prevU[prevU.length>>1]:null;a.alert=a.usual&&a.lastUnit>a.usual*1.1?a.lastUnit/a.usual-1:0;a.cat=catOf(a.name,a.key);a.type=typeOf(a.name,a.key);const lb={};a.buys.forEach(b=>lb[b.s]=b);a.lastByStore=Object.values(lb);a.minUnit=Math.min(...a.buys.map(b=>b.u));a.maxUnit=Math.max(...a.buys.map(b=>b.u));
   const sz=size(a.name);a.perKg=sz?a.lastUnit/sz.v:null;a.sizeU=sz?sz.u:"";
   a.interval=ds.length>1?(new Date(ds[ds.length-1])-new Date(ds[0]))/864e5/(ds.length-1):null;
   a.recurring=ds.length>=2&&a.interval<=45;a.pinned=db.pinned.includes(a.key);
   const span=Math.max(30,(now-new Date(ds[0]))/864e5);a.perMonth=a.qty/span*30;return a})}
 const aggregateC=()=>withCompare(aggregate());
-function vItems(){let a=aggregateC();const sug=suggestions(a);const s={spent:(x,y)=>y.spent-x.spent,times:(x,y)=>y.times-x.times,name:(x,y)=>x.name.localeCompare(y.name),last:(x,y)=>y.last.localeCompare(x.last)}[itemSort];a.sort(s);
- const f=($("#flt")||{}).value||"";if(f)a=a.filter(x=>x.name.toLowerCase().includes(f.toLowerCase()));if(catFilter)a=a.filter(x=>x.cat==catFilter);
- return (sug.length?`<div class="card"><h2>Same product?</h2><p class="mut">Link products from different stores to compare prices.</p>${sug.map(({a,b})=>`<div class="row" style="padding:5px 0;border-bottom:1px solid var(--b)"><div class="grow" style="font-size:13px">${esc(a.name)} <span class="mut">(${esc([...a.stores][0])})</span><br>= ${esc(b.name)} <span class="mut">(${esc([...b.stores][0])})</span></div><button class="btn sm" onclick="link('${esc(a.key)}','${esc(b.key)}')">Link</button><button class="btn s sm" onclick="noMatch('${esc(a.key)}','${esc(b.key)}')">No</button></div>`).join("")}</div>`:"")+`<div class="card"><div class="row"><input id="flt" class="grow" placeholder="Search product…" value="${esc(f)}" oninput="render(true)">
+function vItems(){let a=aggregateC();const sug=suggestions(a),all=a;
+ const head=`<div class="row" style="margin-bottom:10px"><button class="btn ${itemView=="list"?"":"s"} sm" onclick="itemView='list';render()">🏷️ All products</button><button class="btn ${itemView=="types"?"":"s"} sm" onclick="itemView='types';render()">🧺 By type</button></div>`+typeList()+vUnsorted(all)+vDups(dupSuggestions(all));
+ if(itemView=="types")return head+vTypes(all);const s={spent:(x,y)=>y.spent-x.spent,times:(x,y)=>y.times-x.times,name:(x,y)=>x.name.localeCompare(y.name),last:(x,y)=>y.last.localeCompare(x.last)}[itemSort];a.sort(s);
+ const f=($("#flt")||{}).value||"";if(f)a=a.filter(x=>(x.name+" "+x.type).toLowerCase().includes(f.toLowerCase()));if(catFilter)a=a.filter(x=>x.cat==catFilter);
+ return head+(sug.length?`<div class="card"><h2>Same product?</h2><p class="mut">Link products from different stores to compare prices.</p>${sug.map(({a,b})=>`<div class="row" style="padding:5px 0;border-bottom:1px solid var(--b)"><div class="grow" style="font-size:13px">${esc(a.name)} <span class="mut">(${esc([...a.stores][0])})</span><br>= ${esc(b.name)} <span class="mut">(${esc([...b.stores][0])})</span></div><button class="btn sm" onclick="link('${esc(a.key)}','${esc(b.key)}')">Link</button><button class="btn s sm" onclick="noMatch('${esc(a.key)}','${esc(b.key)}')">No</button></div>`).join("")}</div>`:"")+`<div class="card"><div class="row"><input id="flt" class="grow" placeholder="Search product or type (e.g. jogurt)…" value="${esc(f)}" oninput="render(true)">
  <select style="width:130px" onchange="itemSort=this.value;render()">${[["spent","Most spent"],["times","Most bought"],["last","Recent"],["name","A–Z"]].map(([v,l])=>`<option value="${v}" ${v==itemSort?"selected":""}>${l}</option>`).join("")}</select></div>
  <select style="margin-top:6px" onchange="catFilter=this.value;render()"><option value="">All categories</option>${Object.entries(CATNAME).map(([k,l])=>`<option value="${k}" ${k==catFilter?"selected":""}>${l}</option>`).join("")}</select>
  <table style="margin-top:8px"><tr><th>Product</th><th class="r">Price</th><th class="r">€/kg·l</th><th class="r">Spent</th></tr>
- ${a.map(x=>`<tr><td>${esc(x.name)}${x.recurring?'<span class="tag">recurring</span>':""}<br><br><span class="mut" style="font-size:11px">${CATNAME[x.cat]}</span> ${alertTag(x)}${x.saving?` <span class="tag" style="background:#fef3c7;color:#92400e">💸 ${esc(x.best.s)}${x.best.offer?" akcija":""} ${eur(x.best.p)}${x.useKg?"/"+x.sizeU:""} · −${Math.round(x.saving*100)}%</span>`:x.offers.length>1&&x.best.key==x.key?'<span class="tag">✓ cheapest</span>':""}
+ ${a.map(x=>`<tr><td>${esc(x.name)}${x.recurring?'<span class="tag">recurring</span>':""}<br><br><span class="mut" style="font-size:11px">${CATNAME[x.cat]}${x.type?" · "+esc(x.type):""}</span> ${alertTag(x)}${x.saving?` <span class="tag" style="background:#fef3c7;color:#92400e">💸 ${esc(x.best.s)}${x.best.offer?" akcija":""} ${eur(x.best.p)}${x.useKg?"/"+x.sizeU:""} · −${Math.round(x.saving*100)}%</span>`:x.offers.length>1&&x.best.key==x.key?'<span class="tag">✓ cheapest</span>':""}
  <br><span class="mut">${x.code?"#"+esc(x.code)+" · ":""}${[...x.stores].join(", ")} · ${x.times}× · qty ${+x.qty.toFixed(2)}${x.interval?" · every ~"+Math.round(x.interval)+"d":""}${x.minUnit!=x.maxUnit?" · "+eur(x.minUnit)+"–"+eur(x.maxUnit):""}</span></td>
  <td class="r">${eur(x.lastUnit)}</td><td class="r">${x.perKg?eur(x.perKg)+"<br><span class='mut'>/"+x.sizeU+"</span>":"–"}</td><td class="r">${eur(x.spent)}<br><button class="btn s sm" onclick="pin('${esc(x.key)}')">${x.pinned?"★":"☆"}</button> <button class="btn s sm" onclick="linkOpen=linkOpen=='${esc(x.key)}'?null:'${esc(x.key)}';render()">🔗</button></td></tr>
  ${linkOpen==x.key?`<tr><td colspan="4" style="background:#fafaf9">${vLinkPanel(x,a)}</td></tr>`:""}`).join("")}</table>
- <p class="mut">🔗 = category & “same product at another store”, so prices can be compared (💸 shows where it was cheaper). ★ = always put on shopping list. Recurring = bought on 2+ days, about every ≤45 days.</p></div>`}
+ <p class="mut">🔗 = category, type & “same product at another store”, so prices can be compared (💸 shows where it was cheaper). ★ = always put on shopping list. Recurring = bought on 2+ days, about every ≤45 days.</p></div>`}
 function vLinkPanel(x,all){const grp=all.filter(y=>y.root==x.root&&y.key!=x.key);
- const catSel=`<div class="row" style="margin-bottom:6px"><span class="mut">Category</span><select class="grow" onchange="setCat('${esc(x.key)}',this.value)">${Object.entries(CATNAME).map(([k,l])=>`<option value="${k}" ${k==x.cat?"selected":""}>${l}</option>`).join("")}</select></div>`;
+ const catSel=`<div class="row" style="margin-bottom:6px"><span class="mut">Category</span><select class="grow" onchange="setCat('${esc(x.key)}',this.value)">${Object.entries(CATNAME).map(([k,l])=>`<option value="${k}" ${k==x.cat?"selected":""}>${l}</option>`).join("")}</select></div><div class="row" style="margin-bottom:6px"><span class="mut">Type</span><span class="grow">${typeInput(x)}</span></div>`;
  const cand=all.filter(y=>y.root!=x.root).map(y=>({y,sc:sim(x.name,y.name)})).sort((p,q)=>q.sc-p.sc).slice(0,5);
  return catSel+`${grp.length?`<b>Linked:</b> ${grp.map(y=>esc(y.name)+" ("+esc([...y.stores].join(", "))+")").join(" · ")} <button class="btn s sm" onclick="unlink('${esc(x.key)}')">Unlink all</button><br>`:""}
  <span class="mut">Same product as…</span>${cand.map(({y})=>`<div class="row" style="padding:3px 0"><span class="grow" style="font-size:13px">${esc(y.name)} <span class="mut">${esc([...y.stores].join(", "))} · ${eur(y.lastUnit)}</span></span><button class="btn sm" onclick="link('${esc(x.key)}','${esc(y.key)}')">Link</button></div>`).join("")}
  ${x.offers.length>1?`<br><b>Last price per store</b>${x.offers.map(o=>`<div class="mut">${esc(o.s)}${o.offer?" (akcija)":""}: ${eur(o.p)}${x.useKg?"/"+x.sizeU:""} · ${o.d.split("-").reverse().join(".")}</div>`).join("")}`:""}`}
+/* ---------- product types view, unsorted products, spelling variants ---------- */
+function cheapestIn(G){const s0=size(G[0].name),useKg=G.every(x=>{const s=size(x.name);return s&&s0&&s.u==s0.u});let best=null;
+ G.forEach(x=>{const sz=size(x.name);x.lastByStore.forEach(b=>{const p=useKg?b.u/sz.v:b.u;if(!best||p<best.p)best={p,s:b.s,name:x.name,d:b.d}})});
+ return best&&{...best,u:useKg?"/"+s0.u:"/kos"}}
+function vTypes(all){const byCat={};
+ all.forEach(x=>{const t=x.type||"\u0000"+x.key;const c=byCat[x.cat]=byCat[x.cat]||{};(c[t]=c[t]||[]).push(x)});
+ const nT=new Set(all.filter(x=>x.type).map(x=>x.type)).size,sum=G=>G.reduce((s,x)=>s+x.spent,0);
+ const vRow=x=>`<tr><td>${esc(x.name)}<br><span class="mut">${[...x.stores].map(esc).join(", ")} · ${x.times}×</span></td><td class="r">${eur(x.lastUnit)}${x.perKg?`<br><span class="mut">${eur(x.perKg)}/${x.sizeU}</span>`:""}</td><td style="width:120px">${typeInput(x)}</td></tr>`;
+ return `<div class="card"><h2>🧺 Products by type</h2><p class="mut">${all.length} products → ${nT} types. A type collects every variant of one thing – brands, sizes, stores and the different ways receipts spell it (e.g. “Jog.grš.nač. 4x150g” and “Grški jogurt 500g” are both <b>Jogurt</b>). Set or change a type in the right column; it's remembered.</p>
+ ${Object.keys(CATNAME).filter(c=>byCat[c]).map(c=>{const groups=Object.entries(byCat[c]).sort((p,q)=>sum(q[1])-sum(p[1]));
+  return `<h3>${CATNAME[c]} <span style="float:right">${eur(groups.reduce((s,g)=>s+sum(g[1]),0))}</span></h3>`+groups.map(([t,G])=>{const typed=t[0]!="\u0000",b=cheapestIn(G),st=new Set(G.flatMap(x=>[...x.stores]));
+   const title=typed?esc(t):esc(G[0].name)+' <span class="mut">(no type)</span>';
+   return `<details class="tg"><summary><span style="float:right"><b>${eur(sum(G))}</b></span>${title}<br><span class="mut">${G.length} variant${G.length>1?"s":""} · ${[...st].map(esc).join(", ")} · ${G.reduce((s,x)=>s+x.times,0)}×</span>${b&&(G.length>1||st.size>1)?` <span class="tag" style="background:#fef3c7;color:#92400e">💸 ${esc(b.s)} ${eur(b.p)}${b.u}</span>`:""}</summary>
+    <table>${G.sort((p,q)=>q.times-p.times).map(vRow).join("")}</table>${b&&G.length>1?`<p class="mut">Cheapest you've paid: ${esc(b.name)} at ${esc(b.s)} (${b.d.split("-").reverse().join(".")})</p>`:""}</details>`}).join("")}).join("")}</div>`}
+function vUnsorted(all){const U=all.filter(x=>x.cat=="other"&&!db.cats[x.key]);if(!U.length)return"";
+ return `<div class="card"><h2>📦 Not sorted yet (${U.length})</h2><p class="mut">These names weren't recognised. Pick a category, or type what it is (e.g. “Jogurt”) – the category follows the type. Remembered for future receipts.</p>
+ ${U.slice(0,8).map(x=>`<div style="padding:6px 0;border-bottom:1px solid var(--b)"><span style="font-size:13px">${esc(x.name)}</span> <span class="mut">${esc([...x.stores].join(", "))}</span>
+ <div class="row" style="margin-top:4px"><select class="grow" onchange="setCat('${esc(x.key)}',this.value)">${Object.entries(CATNAME).map(([k,l])=>`<option value="${k}" ${k=="other"?"selected":""}>${l}</option>`).join("")}</select><span class="grow">${typeInput(x)}</span></div></div>`).join("")}</div>`}
+const flat=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
+function lev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));p=c}return p[b.length]}
+/* same store, (almost) same name or same article code → one product read differently (OCR slip, store renamed it) */
+function dupSuggestions(list){const out=[],nm=new Set(db.noMatch);
+ for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j];
+  if(nm.has(a.key+"~"+b.key)||nm.has(b.key+"~"+a.key)||root(a.key)==root(b.key))continue;
+  if(![...a.stores].some(s=>b.stores.has(s)))continue;
+  if(a.code&&a.code==b.code){out.push({a,b});continue}
+  if(a.code&&b.code&&lev(a.code,b.code)>1)continue;
+  if(a.type!=b.type)continue;const A=flat(a.name),B=flat(b.name);
+  if(Math.min(A.length,B.length)<5||A.replace(/\D/g,"")!=B.replace(/\D/g,""))continue;
+  if(1-lev(A,B)/Math.max(A.length,B.length)>=0.8)out.push({a,b})}
+ return out.map(({a,b})=>a.times>=b.times?{a,b}:{a:b,b:a}).slice(0,6)}
+function vDups(D){if(!D.length)return"";
+ return `<div class="card"><h2>✏️ Same product, different spelling?</h2><p class="mut">Same store, nearly the same name or article code – usually an OCR slip. Merge keeps one product with the full price history, and future receipts are renamed automatically.</p>
+ ${D.map(({a,b})=>`<div class="row" style="padding:5px 0;border-bottom:1px solid var(--b)"><div class="grow" style="font-size:13px">${esc(b.name)}${b.code?' <span class="mut">#'+esc(b.code)+'</span>':""}<br>→ <b>${esc(a.name)}</b>${a.code?' <span class="mut">#'+esc(a.code)+'</span>':""} <span class="mut">(${esc([...a.stores].join(", "))})</span></div><button class="btn sm" onclick="mergeProd('${esc(a.key)}','${esc(b.key)}')">Merge</button><button class="btn s sm" onclick="noMatch('${esc(a.key)}','${esc(b.key)}')">No</button></div>`).join("")}</div>`}
+function mergeProd(ak,bk){const A=aggregate().find(x=>x.key==ak);if(!A)return;let n=0;
+ db.receipts.forEach(r=>r.items.forEach(i=>{if(keyOf(i)!=bk)return;db.aliases[aliasKey(r.store,i.name)]={name:A.name,code:A.code};i.name=A.name;if(A.code)i.code=A.code;n++}));
+ ["cats","types"].forEach(f=>{if(db[f][bk]!=null&&db[f][ak]==null)db[f][ak]=db[f][bk];delete db[f][bk]});
+ if(db.pinned.includes(bk)){db.pinned=db.pinned.filter(k=>k!=bk);if(!db.pinned.includes(ak))db.pinned.push(ak)}
+ if(db.groups[bk]&&!db.groups[ak]&&db.groups[bk]!=ak)db.groups[ak]=db.groups[bk];delete db.groups[bk];for(const k in db.groups)if(db.groups[k]==bk)db.groups[k]=ak;
+ db.list.forEach(l=>{if(l.key==bk){l.key=ak;l.name=A.name}});save();render();toast(`Merged ${n} line(s) into “${A.name}”. Future receipts get this name automatically.`)}
 function optimiseList(){const A=Object.fromEntries(aggregateC().map(a=>[a.key,a]));let saved=0,moved=0;
  db.list.forEach(l=>{const a=A[l.key];if(!a||!a.best||l.done)return;const b=a.best;
   const unitThere=a.useKg?b.p*(size(b.name)||{v:1}).v:b.p;
@@ -245,8 +291,10 @@ function vList(){const L=db.list,est=L.filter(l=>!l.done).reduce((s,l)=>s+(l.pri
  <div class="row" style="margin-top:8px"><input id="nl" class="grow" placeholder="Add item…" onkeydown="if(event.key=='Enter')addL()"><button class="btn sm" onclick="addL()">Add</button></div>
  ${Object.entries(byStore).map(([s,ls])=>`<h3>${esc(s)}</h3><ul class="list">${ls.map(l=>`<li class="${l.done?"done":""}"><input type="checkbox" ${l.done?"checked":""} onchange="tg('${l.id}')"><span class="grow">${esc(l.name)}${l.amount||l.src?`<br><span class="mut">${esc([l.amount,l.src?"from "+l.src:""].filter(Boolean).join(" · "))}</span>`:""}${l.was?`<br><span class="mut">was ${esc(l.was)}</span>`:""}</span><span class="mut">${l.qty}×${l.price?" · "+eur(l.price*l.qty):""}</span><button class="btn s sm" onclick="db.list=db.list.filter(x=>x.id!='${l.id}');save();render()">✕</button></li>`).join("")}</ul>`).join("")||"<p class='mut'>Empty. Tap “Build from history”.</p>"}
  <p>Estimated: <b>${eur(est)}</b></p></div>`}
-function addL(){const v=$("#nl").value.trim();if(!v)return;const a=aggregate().find(x=>x.name.toLowerCase().includes(v.toLowerCase()));
+function addL(){const v=$("#nl").value.trim();if(!v)return;const A=aggregate(),a=A.find(x=>x.name.toLowerCase().includes(v.toLowerCase()))||byType(v,A);
  db.list.push({id:uid(),key:a?a.key:"",name:a?a.name:v,qty:1,price:a?a.lastUnit:0,store:a?[...a.stores][0]:"",done:false});save();render()}
+/* generic name ("jogurt", "mlijeko") → the variant of that type you buy most often */
+function byType(nm,A){const t=autoType(nm)||allTypes().find(x=>x.toLowerCase()==nm.toLowerCase());if(!t)return null;return A.filter(a=>a.type==t).sort((x,y)=>y.times-x.times||y.last.localeCompare(x.last))[0]||null}
 function tg(id){const l=db.list.find(x=>x.id==id);l.done=!l.done;save();render()}
 
 function recRow(r){return `<div class="row"><div class="grow"><b>${esc(r.store||"?")}</b> · ${r.date.split("-").reverse().join(".")}<br><span class="mut">${r.items.length} lines${r.address?" · "+esc(r.address):""}</span></div><b>${eur(r.total)}</b></div>`}
@@ -256,7 +304,7 @@ function vRec(){const R=[...db.receipts].sort((a,b)=>b.date.localeCompare(a.date
  +`<div class="card"><h2>Backup</h2><p class="mut">Data lives only in this browser. Export regularly.</p><div class="row"><button class="btn s" onclick="exp()">⬇️ Export JSON</button><button class="btn s" onclick="imp()">⬆️ Import JSON</button><button class="btn s" onclick="csv()">⬇️ CSV</button><button class="btn s" onclick="exportWatch()">⬇️ Watchlist</button></div><p class="mut">Watchlist = your recurring & starred products, for the weekly sales check.</p></div>`}
 function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
 function exp(){dl("kosarica-backup.json",JSON.stringify(db,null,1),"application/json")}
-function csv(){dl("kosarica-items.csv","date;store;code;name;qty;total\n"+allItems().map(i=>[i.date,i.store,i.code,i.name,i.qty,String(i.total).replace(".",",")].join(";")).join("\n"),"text/csv")}
+function csv(){dl("kosarica-items.csv","date;store;code;name;type;category;qty;total\n"+allItems().map(i=>[i.date,i.store,i.code,i.name,typeOf(i.name,keyOf(i)),CATNAME[catOf(i.name,keyOf(i))].replace(/^\S+ /,""),i.qty,String(i.total).replace(".",",")].join(";")).join("\n"),"text/csv")}
 function imp(){const f=document.createElement("input");f.type="file";f.accept=".json";f.onchange=async()=>{try{const d=JSON.parse(await f.files[0].text());if(!d.receipts)throw 0;db={...d};fixDb();save();render()}catch(e){alert("Invalid file")}};f.click()}
 
 /* =====================================================================
@@ -275,9 +323,47 @@ const CATS=[
  ["veg","🥬 Fruit & veg",/paradi|krompir|kromp|[čc]ebul|[čc]esen|solat|jabol|banan|hru[šs]k|pomaran[čc]|mandarin|limon|grozd|korenj|paprik|zelje|bu[čc]k|jagod|sadje|zelenjav|\bgob|[šs]pina[čc]|brokol|cveta[čc]|avokad|kivi|ananas|breskv|sliv|radi[čc]|peter[šs]il/]];
 const CATNAME=Object.fromEntries(CATS.map(c=>[c[0],c[1]]).concat([["other","📦 Other"]]));
 const autoCat=n=>(CATS.find(c=>c[2].test(n.toLowerCase()))||["other"])[0];
-const catOf=(name,key)=>db.cats[key]||autoCat(name);
+/* Product TYPES: one generic product ("Jogurt") for all its variants – brands, sizes, stores, receipt spellings.
+   Tested on the normalised name (no č/š/ž, abbreviations expanded) + raw name. First match wins → specific before general. */
+const TYPES=[
+ ["Otroška kašica",/sadna kas|kasic|frutek|hipp|\bbaby/,"kids"],["Plenice",/plenic|pampers/,"kids"],
+ ["Pralni prašek / detergent",/detergent|pralni|prasek|gel za pranje|mehcal|ariel|persil/,"house"],["Pomivanje posode",/pomiv|tablete za pom|\bjar\b|fairy/,"house"],
+ ["Toaletni papir",/toaletn|\bwc papir/,"house"],["Brisače & robčki",/brisac|robck|papirnat/,"house"],["Čistila",/cistil|\bcif\b|domestos|osvez/,"house"],["Vrečke & folije",/vreck|folij/,"house"],
+ ["Šampon",/sampon|balzam za las/,"care"],["Zobna pasta & ščetke",/zobn|scetk/,"care"],["Milo & gel za tuširanje",/\bmilo\b|gel za tus|tusir/,"care"],["Kozmetika",/krema|dezodor|losjon|vlozk|tampon|britv/,"care"],
+ ["Kava",/\bkava\b|\bkafa\b|coffee|espresso|jacobs|barcaffe|nescafe/,"drinks"],["Gazirane pijače",/cola|fanta|sprite|cockta|gazir|ledeni caj|ice tea/,"drinks"],["Čaj",/\bcaj\b|\bcaja\b/,"drinks"],
+ ["Voda",/\bvoda\b|\bvode\b|mineral|radensk|izvir|rogask/,"drinks"],["Sok",/\bsok\b|\bsoka\b|sokov|nektar|\bdzus/,"drinks"],["Pivo",/\bpivo|\bpiva\b|lasko|heineken/,"drinks"],["Vino",/\bvino\b|\bvina\b/,"drinks"],
+ ["Potica",/potic/,"bakery"],["Rogljiči & pecivo",/rogljic|rogelj|croissant|kifel|kifl|kruhk|pecivo|zemlj|\bburek|krof/,"bakery"],["Kruh",/\bkruh|hljeb|\bhleb|bageta|toast/,"bakery"],["Tortilje",/tortilj|\bwrap/,"bakery"],
+ ["Jogurt",/jogurt|\bjog\b/,"dairy"],["Kefir",/kefir|acidofil/,"dairy"],["Puding",/puding/,"dairy"],["Cottage sir",/cottage|zrnat/,"dairy"],["Skuta",/skuta|\bskut/,"dairy"],
+ ["Smetana",/smetan|pavlak|kajmak|mileram|vrhnje/,"dairy"],["Maslo",/\bmaslo|maslac|\bbutter/,"dairy"],
+ ["Sir",/\bsir\b|\bsira\b|\bsiri\b|\bsirni|gauda|gouda|edam|trapist|mozzarel|parmez|feta|ementa|camembert/,"dairy"],["Mleko",/\bmleko|\bmlijeko|\bmlek\b|trajno ml/,"dairy"],["Jajca",/jajc|\bjaja\b/,"dairy"],
+ ["Čips & slani prigrizki",/\bcips|chips|pringles|smoki|hurricorn|flips|palck|kreker|hrustlj|\bprest/,"sweets"],["Pokovka",/pokovk|za pok|popcorn/,"sweets"],
+ ["Oreški & suho sadje",/oresk|\borehi|arasid|indijs|mandelj|mandlj|lesnik|pistacij|suho sadje|rozin/,"sweets"],["Piškoti & vaflji",/piskot|keks|vafl|vafel|napolitan|linske|biskvit|kolacic/,"sweets"],
+ ["Čokolada & bonboni",/cokol|bonbon|praline|kinder|milka|gumi|bombet/,"sweets"],["Sladoled",/sladoled/,"sweets"],
+ ["Testenine",/testenin|spaget|metulj|peresnik|makaron|polzk|svedr|tagliatel|penne|fusill|rezanc|lazanj|njok/,"pantry"],["Riž",/\briz\b|\briza\b|rizot|basmati/,"pantry"],
+ ["Moka",/\bmoka\b|\bbrasno/,"pantry"],["Sladkor",/sladkor|\bsecer/,"pantry"],["Olje",/\bolje\b|\bulje\b|oljcn/,"pantry"],["Krompirjev pire",/pire/,"pantry"],
+ ["Pasiran paradižnik & omake",/pasiran|passata|\bomak|ketchup|\bsugo/,"pantry"],["Vložene kumarice",/kumaric|delikatesne|vlozen|kisle/,"pantry"],
+ ["Kosmiči & müsli",/kosmic|musli|muesli|corn ?flakes|ovsen/,"pantry"],["Fižol & stročnice",/fizol|\bleca\b|cicerk|\bgrah\b/,"pantry"],["Koruza",/koruz/,"pantry"],
+ ["Juhe",/\bjuh|jusn|\bkocke?\b/,"pantry"],["Začimbe, sol, kis",/\bsol\b|zacimb|poper|paprika mlet|vegeta|\bkis\b/,"pantry"],
+ ["Tuna & ribje konzerve",/tuna|sardin|skus/,"meat"],["Piščanec",/piscan|piletin|pilec|perutn|\bpisc/,"meat"],["Puran",/puran|curetin/,"meat"],["Mleto meso",/mleto|\bmlet\b|mljeven|cevap|pljeskav/,"meat"],
+ ["Klobase & hrenovke",/klobas|hrenov|safalad|kranjsk|kobasic|virsl/,"meat"],["Šunka & salama",/sunk|salam|prsut|mortadel|pancet|slanin/,"meat"],["Pašteta",/pastet/,"meat"],
+ ["Svinjina",/svinj/,"meat"],["Govedina",/goved|junet|telet/,"meat"],["Riba",/losos|oslic|postrv|\bribe?\b|\bfile\b|orad|brancin/,"meat"],
+ ["Krompir",/krompir|krumpir/,"veg"],["Paradižnik",/paradiz|paradajz|cherry|cesnjev/,"veg"],["Česen",/cesen|bijeli luk/,"veg"],["Čebula",/cebul|\bluk\b/,"veg"],
+ ["Solata",/solat|salata|rukol|motovilec/,"veg"],["Kumare",/kumar/,"veg"],["Paprika",/paprik/,"veg"],["Korenje",/korenj|mrkv/,"veg"],["Zelje",/zelje|kupus/,"veg"],
+ ["Bučke",/bucke|bucka|tikvic/,"veg"],["Gobe",/\bgob|sampinjon|gljiv/,"veg"],["Jabolka",/jabolk|jabuk/,"veg"],["Banane",/banan/,"veg"],
+ ["Citrusi",/pomaranc|mandarin|limon|grenivk|narandz/,"veg"],["Grozdje",/grozd/,"veg"],["Jagode & jagodičevje",/jagod|borovnic|malin/,"veg"]];
+const TYPEBY=Object.fromEntries(TYPES.map(t=>[t[0],t])),tcache=new Map();
+const normT=n=>words(n).join(" ")+" | "+n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+function autoType(n){if(!tcache.has(n)){const t=normT(n),T=TYPES.find(x=>x[1].test(t));tcache.set(n,T?T[0]:"")}return tcache.get(n)}
+const typeOf=(name,key)=>db.types[key]!=null?db.types[key]:autoType(name);
+/* category: your override → category of the product type → keyword rules → Other */
+const catOf=(name,key)=>db.cats[key]||(TYPEBY[typeOf(name,key)]||[])[2]||autoCat(name);
 function setCat(k,c){if(c)db.cats[k]=c;else delete db.cats[k];save();render()}
+function setType(k,v,auto){v=v.trim();if(v==auto)delete db.types[k];else db.types[k]=v;save();render()}
+const allTypes=()=>[...new Set(TYPES.map(t=>t[0]).concat(Object.values(db.types).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,"sl"));
+const typeList=()=>`<datalist id="tyl">${allTypes().map(t=>`<option>${esc(t)}`).join("")}</datalist>`;
+const typeInput=(x,w)=>`<input list="tyl" style="width:${w||"100%"}" placeholder="type, e.g. Jogurt" value="${esc(x.type)}" onchange="setType('${esc(x.key)}',this.value,'${esc(autoType(x.name))}')">`;
 function monthSpent(){const m1=iso(new Date()).slice(0,8)+"01";return db.receipts.filter(r=>r.date>=m1).reduce((s,r)=>s+r.total,0)}
+function monthByType(prefix){const o={};allItems().filter(i=>i.date.startsWith(prefix)).forEach(i=>{const t=typeOf(i.name,keyOf(i))||i.name;o[t]=(o[t]||0)+num(i.total)});return o}
 function monthByCat(prefix){const o={};allItems().filter(i=>i.date.startsWith(prefix)).forEach(i=>{const c=catOf(i.name,keyOf(i));o[c]=(o[c]||0)+num(i.total)});return o}
 function budgetBar(compact){const B=db.budget.total;if(!B)return compact?"":`<p class="mut">No monthly budget set yet.</p>`;
  const now=new Date(),S=monthSpent(),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),proj=S/now.getDate()*dim,p=S/B;
@@ -290,6 +376,7 @@ function vBudget(){const pre=iso(new Date()).slice(0,7),bc=monthByCat(pre),cats=
  ${Object.keys(db.budget.cats).filter(c=>db.budget.cats[c]).map(c=>{const s=bc[c]||0,l=db.budget.cats[c];return `<div class="bar"><span class="l">${CATNAME[c]}</span><span class="grow"><i style="width:${Math.min(100,s/l*100)}%;background:${s>l?"var(--r)":s>.8*l?"#d97706":"var(--g2)"}"></i></span><span class="v">${eur(s)}/${Math.round(l)}</span></div>`}).join("")}
  <details style="margin-top:8px"><summary>Set budget</summary><div class="row" style="margin-top:6px"><span class="grow">Monthly total €</span><input style="width:100px" inputmode="decimal" value="${db.budget.total||""}" onchange="db.budget.total=num(this.value);save();render()"></div>
  ${cats.map(c=>`<div class="row" style="margin-top:4px"><span class="grow">${CATNAME[c]}</span><input style="width:100px" inputmode="decimal" placeholder="no limit" value="${db.budget.cats[c]||""}" onchange="db.budget.cats['${c}']=num(this.value);save();render()"></div>`).join("")}</details></div>
+ ${(()=>{const bt=Object.entries(monthByType(pre)).sort((a,b)=>b[1]-a[1]).slice(0,10),mx=bt.length?bt[0][1]:1;return bt.length?`<div class="card"><h2>This month: top product types</h2>${bt.map(([t,v])=>`<div class="bar"><span class="l">${esc(t)}</span><span class="grow"><i style="width:${v/mx*100}%"></i></span><span class="v">${eur(v)}</span></div>`).join("")}</div>`:""})()}
  <div class="card"><h2>This month by category</h2>${Object.entries(bc).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="bar"><span class="l">${CATNAME[c]||c}</span><span class="grow"><i style="width:${v/Math.max(...Object.values(bc))*100}%"></i></span><span class="v">${eur(v)}</span></div>`).join("")||"<p class='mut'>No data</p>"}</div>`}
 
 /* =====================================================================
@@ -357,7 +444,7 @@ function importFromLink(){const h=location.hash+"&"+location.search.slice(1),m=h
  let lines;try{lines=decodeURIComponent(m[1].replace(/\+/g," ")).split(/\n|;/).map(s=>s.trim()).filter(Boolean)}catch(e){return}
  const from=decodeURIComponent(((h.match(/&from=([^&]*)/)||[])[1]||"")).slice(0,30),A=aggregate();let n=0;
  lines.forEach(line=>{const[nm,amt]=line.split("|").map(s=>(s||"").trim());if(!nm)return;
-  const best=A.map(a=>({a,s:sim(nm,a.name)})).sort((x,y)=>y.s-x.s)[0],a=best&&best.s>=0.5?best.a:null,name=a?a.name:nm;
+  const best=A.map(a=>({a,s:sim(nm,a.name)})).sort((x,y)=>y.s-x.s)[0],a=best&&best.s>=0.5?best.a:byType(nm,A),name=a?a.name:nm;
   if(db.list.some(l=>!l.done&&l.name.toLowerCase()==name.toLowerCase()))return;
   db.list.push({id:uid(),key:a?a.key:"",name,amount:[a&&a.name!=nm?nm:"",amt].filter(Boolean).join(" · "),qty:1,price:a?a.lastUnit:0,store:a?a.buys[a.buys.length-1].s:"",src:from,done:false});n++});
  history.replaceState(null,"",location.pathname);save();tab="list";setTimeout(()=>toast(`🛒 Added ${n} item(s)${from?" from "+from:""}`),300)}
