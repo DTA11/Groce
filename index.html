@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14532d">
 <title>Košarica – Receipt Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Košarica">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
 :root{--g:#14532d;--g2:#16a34a;--bg:#f6f7f5;--c:#fff;--t:#1c1917;--m:#78716c;--b:#e7e5e4;--r:#dc2626}
@@ -20,11 +25,11 @@ h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:12px 0 6px;color:var(-
 .btn.s{background:#e7e5e4;color:var(--t)}.btn.d{background:var(--r)}.btn.sm{padding:5px 9px;font-size:13px}
 input,select{font:inherit;padding:7px;border:1px solid var(--b);border-radius:8px;width:100%;background:#fff}
 table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:6px 4px;border-bottom:1px solid var(--b);text-align:left;vertical-align:top}
-th{color:var(--m);font-weight:600;font-size:12px}.r{text-align:right}.mut{color:var(--m);font-size:12.5px}
+th{color:var(--m);font-weight:600;font-size:12px}.r{text-align:right;white-space:nowrap}.mut{color:var(--m);font-size:12.5px}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpi{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:10px}
 .kpi span{font-size:12px;color:var(--m)}.kpi b{display:block;font-size:20px}
 .bar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}.bar i{display:block;height:14px;background:var(--g2);border-radius:4px}
-.bar .l{width:78px;flex:none;color:var(--m)}.bar .v{flex:none;width:64px;text-align:right}
+.bar .l{width:96px;font-size:12px;flex:none;color:var(--m)}.bar .v{flex:none;width:64px;text-align:right}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
 .tag{display:inline-block;background:#dcfce7;color:var(--g);border-radius:6px;padding:1px 6px;font-size:11px;margin-left:4px}
 .ed td input{padding:5px;font-size:13px}.hide{display:none}
@@ -40,14 +45,15 @@ details summary{cursor:pointer;color:var(--m);font-size:13px}pre{white-space:pre
 <nav id="nav"></nav>
 <input type="file" id="file" accept="image/*" class="hide">
 <script>
-const TABS=[["scan","📷","Scan"],["stats","📊","Spending"],["items","🏷️","Products"],["list","🛒","List"],["rec","🧾","Receipts"]];
-let tab="scan",draft=null,itemSort="spent";
+const TABS=[["scan","📷","Scan"],["stats","📊","Spending"],["items","🏷️","Products"],["offers","🔥","Offers"],["list","🛒","List"],["rec","🧾","Receipts"]];
+let tab="scan",draft=null,itemSort="spent",catFilter="";
 const KEY="kosarica-v1";
 const SEED={receipts:[{id:"r1",store:"Hofer",address:"Kranjska cesta 1, 1225 Lukovica",date:"2026-11-30",total:46.33,items:[
 ["310889","Pusta skuta 1kg",4,6.76,"Popust 50% (−6,76)"],["166620","Paradižnik 1kg",1,2.49],["193905","Pas.paradižnik 700g",1,1.05],["511918","Delikat.kumar. 670g",1,1.25],["106968","Kromp.pire 345g",1,1.28],["310849","Linške oči 400g",1,2.19],["202687","Cottage sir 200g",2,1.48],["151829","Mak/oreh pot. 600g",1,3.29],["522010","Mlečni kruhki 480g",1,1.99],["521541","Jog.grš.nač. 4x150g",1,1.79],["631900","Metuljčki 500g",1,0.95],["669220","Peresniki 500g",1,0.99],["644536","Roglj. s pistacijo",3,2.07],["510108","Hurricorn 125g",1,1.29],["156292","Kromp. palčke 125g",1,0.77],["692818","Detergent",1,0.95],["310822","Jajca hl.r. 10/1 L",1,2.30],["626750","Meš.oreš.in suh.sa",1,2.42],["310584","Palčke arašid. 150g",1,0.65],["154214","Indijs.oreški 200g",1,1.99],["108077","Karamel.vaflji 80g",2,1.30],["504905","Koruza za pok. 500g",1,1.19],["157241","Hrust.mix 300g",1,0.99],["156489","Indijski oreš. 200g",1,2.07],["745724","Čebula rumena 2kg",1,1.89],["112058","Sadna kaša 100g",2,0.94]
 ].map(([code,name,qty,total,note])=>({code,name,qty,total,note:note||""}))}],list:[],pinned:[]};
 let db;try{db=JSON.parse(localStorage.getItem(KEY))||SEED}catch(e){db=SEED}
-db.groups=db.groups||{};db.noMatch=db.noMatch||[];let linkOpen=null;
+function fixDb(){db.list=db.list||[];db.pinned=db.pinned||[];db.groups=db.groups||{};db.noMatch=db.noMatch||[];db.cats=db.cats||{};db.aliases=db.aliases||{};db.offers=db.offers||[];db.budget=db.budget||{total:0,cats:{}};db.budget.cats=db.budget.cats||{}}
+fixDb();let linkOpen=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};save();
 const $=s=>document.querySelector(s),eur=n=>(n||0).toFixed(2).replace(".",",")+" €",esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const num=s=>parseFloat(String(s).replace(/\s/g,"").replace(",","."))||0;
@@ -65,7 +71,7 @@ const allItems=()=>db.receipts.flatMap(r=>r.items.map(i=>({...i,store:r.store,da
 /* ---------- OCR + parsing ---------- */
 /* store detection – order matters (Interspar before Spar, Engrotuš before Tuš); tolerant of common OCR slips */
 const STORE_RX=[["Hofer",/\bH[O0]FER\b/],["Lidl",/\bL[I1Ií|][DO]L\b/],["Interspar",/INTER\s?SPAR/],["Spar",/\bSPAR\b/],["Mercator",/MERCAT[O0]R/],
- ["Engrotuš",/ENGR[O0]TU[ŠS]/],["Tuš",/\bTU[ŠS]\b/],["Eurospin",/EUR[O0]SPIN/],["Jager",/\bJAGER\b/],["Kaufland",/KAUFLAND/],["Billa",/\bBILLA\b/],
+ ["Engrotuš",/ENGR[O0]TU[ŠS]/],["Tuš",/(?<![A-ZČŠŽ])TU[ŠS](?![A-ZČŠŽ])/],["Eurospin",/EUR[O0]SPIN/],["Jager",/\bJAGER\b/],["Kaufland",/KAUFLAND/],["Billa",/\bBILLA\b/],
  ["dm",/DROGERIE|\bDM\s*-?\s*DROG/],["Müller",/M[UÜ]LLER/],["Petrol",/\bPETR[O0]L\b/],["OMV",/\bOMV\b/],["Bauhaus",/BAUHAUS/],["OBI",/\bOBI\b/],["Ikea",/\bIKEA\b/],
  ["Pekarna",/PEKARN/],["Lekarna",/LEKARN/]];
 const STORES=STORE_RX.map(s=>s[0]);
@@ -108,36 +114,30 @@ function parseText(t){
   if(pending){qty=pending.qty;if(Math.abs(price-pending.unit)<0.005&&qty!=1)price=+(qty*pending.unit).toFixed(2);pending=null}
   const prev=items.find(i=>i.code===code&&i.name===name&&!i.note&&Number.isInteger(i.qty));
   if(prev&&qty==1&&Math.abs(prev.total/prev.qty-price)<0.005){prev.qty++;prev.total=+(prev.total+price).toFixed(2)}
-  else items.push({code,name,qty,total:price,note:""});
+  else items.push({code,name,ocr:name,qty,total:price,note:""});
   lastWasItem=true;
  }
  return{id:uid(),store,address,date:date||new Date().toISOString().slice(0,10),total,items,unparsed};
 }
-async function prep(file){const img=await createImageBitmap(file);const sc=Math.min(2,2400/img.width);const c=document.createElement("canvas");
- c.width=img.width*sc;c.height=img.height*sc;const x=c.getContext("2d");x.filter="grayscale(1) contrast(1.6)";x.drawImage(img,0,0,c.width,c.height);return c}
-async function scan(file){
- const st=$("#st"),pg=$("#prog i");st.textContent="Preparing image…";$("#prog").classList.remove("hide");
- try{if(!window.Tesseract)throw new Error("OCR library not loaded – check internet");
-  const c=await prep(file);
-  const r=await Tesseract.recognize(c,"slv+eng",{logger:m=>{if(m.progress!=null){pg.style.width=(m.progress*100)+"%";st.textContent=m.status+"…"}}});
-  draft=parseText(r.data.text);draft.raw=r.data.text;render();
- }catch(e){st.textContent="⚠️ "+e.message}}
+async function scan(file){startCrop(file)}
 
 /* ---------- views ---------- */
 function vScan(){
- if(draft)return vEdit();
+ if(draft)return vEdit();if(crop)return vCrop();
  return `<div class="card"><h2>Add a receipt</h2><p class="mut">Take a photo of the receipt (flat, good light, whole receipt in frame). Text is read on your phone – nothing is uploaded. You can fix every line before saving.</p>
  <div class="row"><button class="btn" onclick="$('#file').click()">📷 Scan receipt</button><button class="btn s" onclick="newManual()">✍️ Enter manually</button></div>
- <div id="prog" class="hide"><i></i></div><div id="st" class="mut" style="margin-top:6px"></div></div>
- ${vKpis()}
+ ${pendingN?`<p style="margin:10px 0 0">📥 ${pendingN} photo(s) taken offline <button class="btn sm" onclick="readPending()">Read now</button></p>`:""}</div>
+ ${db.budget.total?`<div class="card">${budgetBar(1)}</div>`:""}
+ ${vKpis()}${vAlertsCard()}
  <div class="card"><h2>Latest receipt</h2>${db.receipts.length?recRow([...db.receipts].sort((a,b)=>b.date.localeCompare(a.date))[0]):"<p class='mut'>None yet</p>"}</div>`}
 function newManual(){draft={id:uid(),store:"",address:"",date:new Date().toISOString().slice(0,10),total:0,items:[{code:"",name:"",qty:1,total:0,note:""}]};render()}
-function vEdit(){const d=draft,sum=d.items.reduce((s,i)=>s+num(i.total),0),diff=d.total?Math.abs(sum-d.total):0;
+function vEdit(){const d=draft,sum=d.items.reduce((s,i)=>s+num(i.total),0),diff=d.total?Math.abs(sum-d.total):0,AM=Object.fromEntries(aggregate().map(a=>[a.key,a]));
+ const chk=i=>{const a=AM[keyOf(i)];if(!a||!i.name)return i.learned?'<span class="mut">✓ name learned</span>':'';const u=num(i.total)/(num(i.qty)||1),ref=a.usual||a.lastUnit,r=u/ref-1;return (i.learned?'<span class="mut">✓ learned · </span>':'')+(r>0.1?`<span style="color:var(--r);font-size:12px">📈 +${Math.round(r*100)}% vs ${eur(ref)}</span>`:r<-0.1?`<span style="color:var(--g2);font-size:12px">📉 ${Math.round(r*100)}% vs ${eur(ref)}</span>`:'')};
  return `<div class="card"><h2>Check & save</h2>
  <div class="row"><div class="grow"><span class="mut">Store</span><input value="${esc(d.store)}" oninput="draft.store=this.value" list="stl"></div><div style="width:150px"><span class="mut">Date</span><input type="date" value="${d.date}" oninput="draft.date=this.value"></div></div>
  <datalist id="stl">${[...new Set(db.receipts.map(r=>r.store).concat(STORES))].map(s=>`<option>${esc(s)}`).join("")}</datalist>
  <table class="ed" style="margin-top:8px"><tr><th style="width:62px">Code</th><th>Product</th><th style="width:46px">Qty</th><th style="width:70px">Total €</th><th></th></tr>
- ${d.items.map((i,k)=>`<tr><td><input value="${esc(i.code)}" oninput="draft.items[${k}].code=this.value"></td><td><input value="${esc(i.name)}" oninput="draft.items[${k}].name=this.value"></td><td><input inputmode="decimal" value="${i.qty}" oninput="draft.items[${k}].qty=num(this.value)"></td><td><input inputmode="decimal" value="${String(i.total).replace(".",",")}" onchange="draft.items[${k}].total=num(this.value);render()"></td><td><button class="btn s sm" onclick="draft.items.splice(${k},1);render()">✕</button></td></tr>`).join("")}
+ ${d.items.map((i,k)=>`<tr><td><input value="${esc(i.code)}" oninput="draft.items[${k}].code=this.value"></td><td><input value="${esc(i.name)}" oninput="draft.items[${k}].name=this.value">${chk(i)}</td><td><input inputmode="decimal" value="${i.qty}" oninput="draft.items[${k}].qty=num(this.value)"></td><td><input inputmode="decimal" value="${String(i.total).replace(".",",")}" onchange="draft.items[${k}].total=num(this.value);render()"></td><td><button class="btn s sm" onclick="draft.items.splice(${k},1);render()">✕</button></td></tr>`).join("")}
  </table>
  <button class="btn s sm" style="margin-top:8px" onclick="draft.items.push({code:'',name:'',qty:1,total:0,note:''});render()">+ line</button>
  <p>Items sum: <b>${eur(sum)}</b> · Receipt total: <input style="width:90px;display:inline" inputmode="decimal" value="${String(d.total||"").replace(".",",")}" onchange="draft.total=num(this.value);render()">
@@ -148,7 +148,7 @@ function vEdit(){const d=draft,sum=d.items.reduce((s,i)=>s+num(i.total),0),diff=
 function addUnparsed(k){const l=draft.unparsed.splice(k,1)[0],m=l.match(PRICE_TAIL);
  draft.items.push({code:"",name:(m?l.slice(0,m.index):l).trim()||"?",qty:1,total:m?num(m[1]):0,note:""});render()}
 function saveDraft(){const d=draft;d.items=d.items.filter(i=>i.name.trim());if(!d.items.length)return alert("No items");
- if(!d.total)d.total=+d.items.reduce((s,i)=>s+num(i.total),0).toFixed(2);delete d.raw;delete d.unparsed;
+ if(!d.total)d.total=+d.items.reduce((s,i)=>s+num(i.total),0).toFixed(2);delete d.raw;delete d.unparsed;learn(d);
  const i=db.receipts.findIndex(r=>r.id==d.id);i>=0?db.receipts[i]=d:db.receipts.push(d);draft=null;save();tab="rec";render()}
 
 function inRange(d,from){return d>=from}
@@ -164,7 +164,7 @@ function vStats(){const by=f=>db.receipts.reduce((o,r)=>(o[f(r)]=(o[f(r)]||0)+r.
  const st={};db.receipts.forEach(r=>st[r.store||"?"]=(st[r.store||"?"]||0)+r.total);
  const n=db.receipts.length,tot=db.receipts.reduce((s,r)=>s+r.total,0);
  const months=Object.keys(by(r=>r.date.slice(0,7))).length||1;
- return vKpis()+`<div class="card"><h2>Monthly</h2>${bars(by(r=>r.date.slice(0,7)))}<p class="mut">Avg per month: ${eur(tot/months)} · ${n} receipts · avg basket ${eur(n?tot/n:0)}</p></div>
+ return vKpis()+vBudget()+`<div class="card"><h2>Monthly</h2>${bars(by(r=>r.date.slice(0,7)))}<p class="mut">Avg per month: ${eur(tot/months)} · ${n} receipts · avg basket ${eur(n?tot/n:0)}</p></div>
  <div class="card"><h2>Weekly</h2>${bars(by(r=>weekKey(r.date)),8)}</div>
  <div class="card"><h2>Daily</h2>${bars(by(r=>r.date.slice(5)),10)}</div>
  <div class="card"><h2>By store</h2>${Object.entries(st).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar"><span class="l">${esc(k)}</span><span class="grow"><i style="width:${v/tot*100}%"></i></span><span class="v">${eur(v)}</span></div>`).join("")}</div>`}
@@ -182,8 +182,10 @@ function noMatch(a,b){db.noMatch.push(a+"~"+b);save();render()}
 /* comparable price of one aggregated product: €/kg·l if size known, else per piece */
 const cmpPrice=a=>a.perKg!=null?a.perKg:a.lastUnit;
 function withCompare(list){const g={};list.forEach(a=>{a.root=root(a.key);(g[a.root]=g[a.root]||[]).push(a)});
+ const og={};activeOffers().forEach(o=>{const m=matchOffer(o,list);if(m)(og[m.a.root]=og[m.a.root]||[]).push(o)});
  list.forEach(a=>{const grp=g[a.root],useKg=grp.every(x=>x.perKg!=null);
   const offers=[];grp.forEach(x=>x.lastByStore.forEach(o=>offers.push({...o,p:useKg?o.u/(size(x.name)||{v:1}).v:o.u,name:x.name,key:x.key})));
+  (og[a.root]||[]).forEach(o=>{const so=size(o.name);if(useKg&&!so)return;offers.push({s:o.store,u:o.price,d:o.to,p:useKg?o.price/so.v:o.price,name:o.name,key:null,offer:true})});
   offers.sort((x,y)=>x.p-y.p);a.offers=offers;a.useKg=useKg;a.best=offers[0];
   const mine=useKg?a.perKg:a.lastUnit;a.saving=a.best&&a.best.s!=a.buys[a.buys.length-1].s&&mine>a.best.p+0.005?1-a.best.p/mine:0});
  return list}
@@ -197,34 +199,36 @@ function suggestions(list){const out=[],nm=new Set(db.noMatch);
 
 function aggregate(){const m={};
  for(const i of allItems()){const k=keyOf(i);const a=m[k]||(m[k]={key:k,name:i.name,code:i.code,stores:new Set(),dates:[],qty:0,spent:0,buys:[]});
-  a.stores.add(i.store);a.dates.push(i.date);a.qty+=num(i.qty);a.spent+=num(i.total);a.buys.push({d:i.date,u:num(i.total)/(num(i.qty)||1),s:i.store});}
+  a.stores.add(i.store);a.dates.push(i.date);a.qty+=num(i.qty);a.spent+=num(i.total);a.buys.push({d:i.date,u:num(i.total)/(num(i.qty)||1),s:i.store,disc:/popust/i.test(i.note||"")});}
  const now=Date.now();
  return Object.values(m).map(a=>{const ds=[...new Set(a.dates)].sort();a.times=ds.length;a.last=ds[ds.length-1];a.buys.sort((x,y)=>x.d.localeCompare(y.d));
-  a.lastUnit=a.buys[a.buys.length-1].u;const lb={};a.buys.forEach(b=>lb[b.s]=b);a.lastByStore=Object.values(lb);a.minUnit=Math.min(...a.buys.map(b=>b.u));a.maxUnit=Math.max(...a.buys.map(b=>b.u));
+  a.lastUnit=a.buys[a.buys.length-1].u;const prevU=a.buys.slice(0,-1).filter(b=>!b.disc).map(b=>b.u).sort((x,y)=>x-y);a.usual=prevU.length?prevU[prevU.length>>1]:null;a.alert=a.usual&&a.lastUnit>a.usual*1.1?a.lastUnit/a.usual-1:0;a.cat=catOf(a.name,a.key);const lb={};a.buys.forEach(b=>lb[b.s]=b);a.lastByStore=Object.values(lb);a.minUnit=Math.min(...a.buys.map(b=>b.u));a.maxUnit=Math.max(...a.buys.map(b=>b.u));
   const sz=size(a.name);a.perKg=sz?a.lastUnit/sz.v:null;a.sizeU=sz?sz.u:"";
   a.interval=ds.length>1?(new Date(ds[ds.length-1])-new Date(ds[0]))/864e5/(ds.length-1):null;
   a.recurring=ds.length>=2&&a.interval<=45;a.pinned=db.pinned.includes(a.key);
   const span=Math.max(30,(now-new Date(ds[0]))/864e5);a.perMonth=a.qty/span*30;return a})}
 const aggregateC=()=>withCompare(aggregate());
 function vItems(){let a=aggregateC();const sug=suggestions(a);const s={spent:(x,y)=>y.spent-x.spent,times:(x,y)=>y.times-x.times,name:(x,y)=>x.name.localeCompare(y.name),last:(x,y)=>y.last.localeCompare(x.last)}[itemSort];a.sort(s);
- const f=($("#flt")||{}).value||"";if(f)a=a.filter(x=>x.name.toLowerCase().includes(f.toLowerCase()));
+ const f=($("#flt")||{}).value||"";if(f)a=a.filter(x=>x.name.toLowerCase().includes(f.toLowerCase()));if(catFilter)a=a.filter(x=>x.cat==catFilter);
  return (sug.length?`<div class="card"><h2>Same product?</h2><p class="mut">Link products from different stores to compare prices.</p>${sug.map(({a,b})=>`<div class="row" style="padding:5px 0;border-bottom:1px solid var(--b)"><div class="grow" style="font-size:13px">${esc(a.name)} <span class="mut">(${esc([...a.stores][0])})</span><br>= ${esc(b.name)} <span class="mut">(${esc([...b.stores][0])})</span></div><button class="btn sm" onclick="link('${esc(a.key)}','${esc(b.key)}')">Link</button><button class="btn s sm" onclick="noMatch('${esc(a.key)}','${esc(b.key)}')">No</button></div>`).join("")}</div>`:"")+`<div class="card"><div class="row"><input id="flt" class="grow" placeholder="Search product…" value="${esc(f)}" oninput="render(true)">
  <select style="width:130px" onchange="itemSort=this.value;render()">${[["spent","Most spent"],["times","Most bought"],["last","Recent"],["name","A–Z"]].map(([v,l])=>`<option value="${v}" ${v==itemSort?"selected":""}>${l}</option>`).join("")}</select></div>
+ <select style="margin-top:6px" onchange="catFilter=this.value;render()"><option value="">All categories</option>${Object.entries(CATNAME).map(([k,l])=>`<option value="${k}" ${k==catFilter?"selected":""}>${l}</option>`).join("")}</select>
  <table style="margin-top:8px"><tr><th>Product</th><th class="r">Price</th><th class="r">€/kg·l</th><th class="r">Spent</th></tr>
- ${a.map(x=>`<tr><td>${esc(x.name)}${x.recurring?'<span class="tag">recurring</span>':""}<br>${x.saving?`<br><span class="tag" style="background:#fef3c7;color:#92400e">💸 ${esc(x.best.s)} ${eur(x.best.p)}${x.useKg?"/"+x.sizeU:""} · −${Math.round(x.saving*100)}%</span>`:x.offers.length>1&&x.best.key==x.key?'<span class="tag">✓ cheapest</span>':""}
+ ${a.map(x=>`<tr><td>${esc(x.name)}${x.recurring?'<span class="tag">recurring</span>':""}<br><br><span class="mut" style="font-size:11px">${CATNAME[x.cat]}</span> ${alertTag(x)}${x.saving?` <span class="tag" style="background:#fef3c7;color:#92400e">💸 ${esc(x.best.s)}${x.best.offer?" akcija":""} ${eur(x.best.p)}${x.useKg?"/"+x.sizeU:""} · −${Math.round(x.saving*100)}%</span>`:x.offers.length>1&&x.best.key==x.key?'<span class="tag">✓ cheapest</span>':""}
  <br><span class="mut">${x.code?"#"+esc(x.code)+" · ":""}${[...x.stores].join(", ")} · ${x.times}× · qty ${+x.qty.toFixed(2)}${x.interval?" · every ~"+Math.round(x.interval)+"d":""}${x.minUnit!=x.maxUnit?" · "+eur(x.minUnit)+"–"+eur(x.maxUnit):""}</span></td>
  <td class="r">${eur(x.lastUnit)}</td><td class="r">${x.perKg?eur(x.perKg)+"<br><span class='mut'>/"+x.sizeU+"</span>":"–"}</td><td class="r">${eur(x.spent)}<br><button class="btn s sm" onclick="pin('${esc(x.key)}')">${x.pinned?"★":"☆"}</button> <button class="btn s sm" onclick="linkOpen=linkOpen=='${esc(x.key)}'?null:'${esc(x.key)}';render()">🔗</button></td></tr>
  ${linkOpen==x.key?`<tr><td colspan="4" style="background:#fafaf9">${vLinkPanel(x,a)}</td></tr>`:""}`).join("")}</table>
- <p class="mut">🔗 = mark as the same product at another store, so prices can be compared (💸 shows where it was cheaper). ★ = always put on shopping list. Recurring = bought on 2+ days, about every ≤45 days.</p></div>`}
+ <p class="mut">🔗 = category & “same product at another store”, so prices can be compared (💸 shows where it was cheaper). ★ = always put on shopping list. Recurring = bought on 2+ days, about every ≤45 days.</p></div>`}
 function vLinkPanel(x,all){const grp=all.filter(y=>y.root==x.root&&y.key!=x.key);
+ const catSel=`<div class="row" style="margin-bottom:6px"><span class="mut">Category</span><select class="grow" onchange="setCat('${esc(x.key)}',this.value)">${Object.entries(CATNAME).map(([k,l])=>`<option value="${k}" ${k==x.cat?"selected":""}>${l}</option>`).join("")}</select></div>`;
  const cand=all.filter(y=>y.root!=x.root).map(y=>({y,sc:sim(x.name,y.name)})).sort((p,q)=>q.sc-p.sc).slice(0,5);
- return `${grp.length?`<b>Linked:</b> ${grp.map(y=>esc(y.name)+" ("+esc([...y.stores].join(", "))+")").join(" · ")} <button class="btn s sm" onclick="unlink('${esc(x.key)}')">Unlink all</button><br>`:""}
+ return catSel+`${grp.length?`<b>Linked:</b> ${grp.map(y=>esc(y.name)+" ("+esc([...y.stores].join(", "))+")").join(" · ")} <button class="btn s sm" onclick="unlink('${esc(x.key)}')">Unlink all</button><br>`:""}
  <span class="mut">Same product as…</span>${cand.map(({y})=>`<div class="row" style="padding:3px 0"><span class="grow" style="font-size:13px">${esc(y.name)} <span class="mut">${esc([...y.stores].join(", "))} · ${eur(y.lastUnit)}</span></span><button class="btn sm" onclick="link('${esc(x.key)}','${esc(y.key)}')">Link</button></div>`).join("")}
- ${x.offers.length>1?`<br><b>Last price per store</b>${x.offers.map(o=>`<div class="mut">${esc(o.s)}: ${eur(o.p)}${x.useKg?"/"+x.sizeU:""} · ${o.d.split("-").reverse().join(".")}</div>`).join("")}`:""}`}
+ ${x.offers.length>1?`<br><b>Last price per store</b>${x.offers.map(o=>`<div class="mut">${esc(o.s)}${o.offer?" (akcija)":""}: ${eur(o.p)}${x.useKg?"/"+x.sizeU:""} · ${o.d.split("-").reverse().join(".")}</div>`).join("")}`:""}`}
 function optimiseList(){const A=Object.fromEntries(aggregateC().map(a=>[a.key,a]));let saved=0,moved=0;
  db.list.forEach(l=>{const a=A[l.key];if(!a||!a.best||l.done)return;const b=a.best;
   const unitThere=a.useKg?b.p*(size(b.name)||{v:1}).v:b.p;
-  if(b.s!=l.store&&unitThere<(l.price||Infinity)-0.005){saved+=((l.price||0)-unitThere)*(l.qty||1);moved++;l.was=(l.store||"?")+" "+eur(l.price);l.store=b.s;l.price=+unitThere.toFixed(2);if(b.name!=l.name)l.name=b.name}});
+  if(b.s!=l.store&&unitThere<(l.price||Infinity)-0.005){saved+=((l.price||0)-unitThere)*(l.qty||1);moved++;l.was=(l.store||"?")+" "+eur(l.price);if(b.offer)l.amount="akcija do "+b.d.split("-").reverse().slice(0,2).join(".");l.store=b.s;l.price=+unitThere.toFixed(2);if(b.name!=l.name)l.name=b.name}});
  save();render();alert(moved?`Moved ${moved} item(s) to the cheapest store you've seen – about ${eur(saved)} less.`:"Your list already uses the cheapest stores you've seen. Link more products in Products (🔗) to compare.")}
 function exportWatch(){const a=aggregate().filter(x=>x.recurring||x.pinned);
  dl("watchlist.json",JSON.stringify({updated:iso(new Date()),products:a.map(x=>({name:x.name,stores:[...x.stores],lastPrice:+x.lastUnit.toFixed(2),perKg:x.perKg?+x.perKg.toFixed(2):null}))},null,1),"application/json")}
@@ -239,7 +243,7 @@ function vList(){const L=db.list,est=L.filter(l=>!l.done).reduce((s,l)=>s+(l.pri
  const byStore={};L.forEach(l=>(byStore[l.store||"Other"]=byStore[l.store||"Other"]||[]).push(l));
  return `<div class="card"><h2>Shopping list</h2><div class="row"><button class="btn" onclick="genList()">✨ Build from history</button><button class="btn s" onclick="optimiseList()">💸 Cheapest stores</button><button class="btn s" onclick="db.list=db.list.filter(l=>!l.done);save();render()">Clear ticked</button><button class="btn s" onclick="if(confirm('Empty list?')){db.list=[];save();render()}">Empty</button></div>
  <div class="row" style="margin-top:8px"><input id="nl" class="grow" placeholder="Add item…" onkeydown="if(event.key=='Enter')addL()"><button class="btn sm" onclick="addL()">Add</button></div>
- ${Object.entries(byStore).map(([s,ls])=>`<h3>${esc(s)}</h3><ul class="list">${ls.map(l=>`<li class="${l.done?"done":""}"><input type="checkbox" ${l.done?"checked":""} onchange="tg('${l.id}')"><span class="grow">${esc(l.name)}${l.was?`<br><span class="mut">was ${esc(l.was)}</span>`:""}</span><span class="mut">${l.qty}×${l.price?" · "+eur(l.price*l.qty):""}</span><button class="btn s sm" onclick="db.list=db.list.filter(x=>x.id!='${l.id}');save();render()">✕</button></li>`).join("")}</ul>`).join("")||"<p class='mut'>Empty. Tap “Build from history”.</p>"}
+ ${Object.entries(byStore).map(([s,ls])=>`<h3>${esc(s)}</h3><ul class="list">${ls.map(l=>`<li class="${l.done?"done":""}"><input type="checkbox" ${l.done?"checked":""} onchange="tg('${l.id}')"><span class="grow">${esc(l.name)}${l.amount||l.src?`<br><span class="mut">${esc([l.amount,l.src?"from "+l.src:""].filter(Boolean).join(" · "))}</span>`:""}${l.was?`<br><span class="mut">was ${esc(l.was)}</span>`:""}</span><span class="mut">${l.qty}×${l.price?" · "+eur(l.price*l.qty):""}</span><button class="btn s sm" onclick="db.list=db.list.filter(x=>x.id!='${l.id}');save();render()">✕</button></li>`).join("")}</ul>`).join("")||"<p class='mut'>Empty. Tap “Build from history”.</p>"}
  <p>Estimated: <b>${eur(est)}</b></p></div>`}
 function addL(){const v=$("#nl").value.trim();if(!v)return;const a=aggregate().find(x=>x.name.toLowerCase().includes(v.toLowerCase()));
  db.list.push({id:uid(),key:a?a.key:"",name:a?a.name:v,qty:1,price:a?a.lastUnit:0,store:a?[...a.stores][0]:"",done:false});save();render()}
@@ -253,15 +257,228 @@ function vRec(){const R=[...db.receipts].sort((a,b)=>b.date.localeCompare(a.date
 function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
 function exp(){dl("kosarica-backup.json",JSON.stringify(db,null,1),"application/json")}
 function csv(){dl("kosarica-items.csv","date;store;code;name;qty;total\n"+allItems().map(i=>[i.date,i.store,i.code,i.name,i.qty,String(i.total).replace(".",",")].join(";")).join("\n"),"text/csv")}
-function imp(){const f=document.createElement("input");f.type="file";f.accept=".json";f.onchange=async()=>{try{const d=JSON.parse(await f.files[0].text());if(!d.receipts)throw 0;db={list:[],pinned:[],...d};save();render()}catch(e){alert("Invalid file")}};f.click()}
+function imp(){const f=document.createElement("input");f.type="file";f.accept=".json";f.onchange=async()=>{try{const d=JSON.parse(await f.files[0].text());if(!d.receipts)throw 0;db={...d};fixDb();save();render()}catch(e){alert("Invalid file")}};f.click()}
+
+/* =====================================================================
+   Categories & budget
+   ===================================================================== */
+const CATS=[
+ ["kids","🧸 Kids",/sadna ka[šs]|ka[šs]ic|plenic|otro[šs]|baby|hipp|frutek/],
+ ["sweets","🍫 Sweets & snacks",/[čc]okol|bonbon|keks|pi[šs]kot|vafelj|vaflj|[čc]ips|pal[čc]k|ore[šs]|ara[šs]id|smoki|hurricorn|sladoled|lin[šs]k|pokovk|za pok|kreker|rolad|bombet|napolitan|gumi|[žz]ve[čc]|hrust/],
+ ["house","🧽 Household",/detergent|pralni|pra[šs]ek|meh[čc]al|[čc]istil|toaletn|papir|vre[čc]k|folij|spu[žz]v|gobic|\bwc\b|pomiv|osve[žz]|baterij|sve[čc]/],
+ ["care","🧴 Personal care",/[šs]ampon|gel za|zobn|krema|dezodor|\bmilo\b|britv|vlo[žz]k|tampon|balzam|losjon/],
+ ["drinks","🥤 Drinks",/\bvoda\b|\bsok\b|sokov|\bpivo|\bvino|\bkava|\b[čc]aj\b|cola|sirup|napitek|mineral|radenska/],
+ ["bakery","🥖 Bread & bakery",/kruh|pecivo|roglj|rogelj|bageta|[žz]emlj|toast|potic|pot\.|burek|kifel|croissant|tortilj|[šs]truk|krof/],
+ ["dairy","🥛 Dairy & eggs",/mleko|mle[čc]n|jogurt|\bjog\b|jog\.|skuta|\bsir\b|\bsir[ai]\b|cottage|maslo|smetan|kefir|jajc|mozzarel|gauda|edam|parmez|feta/],
+ ["meat","🥩 Meat & fish",/meso|pi[šs][čc]an|puran|svinj|goved|telet|mlet|klobas|salam|[šs]unk|pr[šs]ut|hrenovk|tuna|losos|\bribe?\b|file|zrezek|[čc]evap|slanin|pa[šs]tet/],
+ ["pantry","🥫 Pantry",/testenin|[šs]paget|metulj|peresnik|\bri[žz]|moka|sladkor|\bolje|\bkis\b|\bsol\b|pire|konzerv|omak|pasir|pas\.|fi[žz]ol|le[čc]a|kosmi[čc]|m[üu]sli|koruz|zdrob|kumar|vlo[žz]en|ketchup|majonez|gor[čc]ic|juh|ju[šs]n|kvas|za[čc]in|polent|kus ?kus/],
+ ["veg","🥬 Fruit & veg",/paradi|krompir|kromp|[čc]ebul|[čc]esen|solat|jabol|banan|hru[šs]k|pomaran[čc]|mandarin|limon|grozd|korenj|paprik|zelje|bu[čc]k|jagod|sadje|zelenjav|\bgob|[šs]pina[čc]|brokol|cveta[čc]|avokad|kivi|ananas|breskv|sliv|radi[čc]|peter[šs]il/]];
+const CATNAME=Object.fromEntries(CATS.map(c=>[c[0],c[1]]).concat([["other","📦 Other"]]));
+const autoCat=n=>(CATS.find(c=>c[2].test(n.toLowerCase()))||["other"])[0];
+const catOf=(name,key)=>db.cats[key]||autoCat(name);
+function setCat(k,c){if(c)db.cats[k]=c;else delete db.cats[k];save();render()}
+function monthSpent(){const m1=iso(new Date()).slice(0,8)+"01";return db.receipts.filter(r=>r.date>=m1).reduce((s,r)=>s+r.total,0)}
+function monthByCat(prefix){const o={};allItems().filter(i=>i.date.startsWith(prefix)).forEach(i=>{const c=catOf(i.name,keyOf(i));o[c]=(o[c]||0)+num(i.total)});return o}
+function budgetBar(compact){const B=db.budget.total;if(!B)return compact?"":`<p class="mut">No monthly budget set yet.</p>`;
+ const now=new Date(),S=monthSpent(),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),proj=S/now.getDate()*dim,p=S/B;
+ const col=p>=1?"var(--r)":p>=.8||proj>B?"#d97706":"var(--g2)";
+ return `<div class="row"><b class="grow">Budget ${eur(S)} / ${eur(B)}</b><span class="mut">${Math.round(p*100)}%</span></div>
+ <div style="height:10px;background:var(--b);border-radius:5px;overflow:hidden;margin:6px 0"><i style="display:block;height:100%;width:${Math.min(100,p*100)}%;background:${col}"></i></div>
+ <span class="mut">${p>=1?"⚠️ Over budget by "+eur(S-B):proj>B?"⚠️ At this pace: "+eur(proj)+" by month end":"On track · projected "+eur(proj)} · ${eur(Math.max(0,B-S))} left</span>`}
+function vBudget(){const pre=iso(new Date()).slice(0,7),bc=monthByCat(pre),cats=Object.keys(CATNAME);
+ return `<div class="card"><h2>Budget</h2>${budgetBar()}
+ ${Object.keys(db.budget.cats).filter(c=>db.budget.cats[c]).map(c=>{const s=bc[c]||0,l=db.budget.cats[c];return `<div class="bar"><span class="l">${CATNAME[c]}</span><span class="grow"><i style="width:${Math.min(100,s/l*100)}%;background:${s>l?"var(--r)":s>.8*l?"#d97706":"var(--g2)"}"></i></span><span class="v">${eur(s)}/${Math.round(l)}</span></div>`}).join("")}
+ <details style="margin-top:8px"><summary>Set budget</summary><div class="row" style="margin-top:6px"><span class="grow">Monthly total €</span><input style="width:100px" inputmode="decimal" value="${db.budget.total||""}" onchange="db.budget.total=num(this.value);save();render()"></div>
+ ${cats.map(c=>`<div class="row" style="margin-top:4px"><span class="grow">${CATNAME[c]}</span><input style="width:100px" inputmode="decimal" placeholder="no limit" value="${db.budget.cats[c]||""}" onchange="db.budget.cats['${c}']=num(this.value);save();render()"></div>`).join("")}</details></div>
+ <div class="card"><h2>This month by category</h2>${Object.entries(bc).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="bar"><span class="l">${CATNAME[c]||c}</span><span class="grow"><i style="width:${v/Math.max(...Object.values(bc))*100}%"></i></span><span class="v">${eur(v)}</span></div>`).join("")||"<p class='mut'>No data</p>"}</div>`}
+
+/* =====================================================================
+   Price alerts
+   ===================================================================== */
+function alertsList(A){const lim=iso(new Date(Date.now()-60*864e5));return A.filter(a=>a.alert&&a.last>=lim).sort((x,y)=>y.alert-x.alert)}
+const alertTag=a=>a.alert?`<span class="tag" style="background:#fee2e2;color:#991b1b">📈 +${Math.round(a.alert*100)}% vs ${eur(a.usual)}</span>`:"";
+function vAlertsCard(){const L=alertsList(aggregate()).slice(0,5);if(!L.length)return"";
+ return `<div class="card"><h2>📈 Price went up</h2>${L.map(a=>`<div class="row" style="padding:3px 0"><span class="grow">${esc(a.name)} <span class="mut">${esc(a.buys[a.buys.length-1].s)}</span></span><b>${eur(a.lastUnit)}</b><span class="mut">usual ${eur(a.usual)}</span></div>`).join("")}</div>`}
+
+/* =====================================================================
+   Learned corrections (OCR name → your name, per store)
+   ===================================================================== */
+const aliasKey=(store,name)=>(store||"").toLowerCase()+"|"+String(name).toLowerCase().replace(/[^a-zčšž0-9]/g,"");
+function applyAliases(d){d.items.forEach(i=>{const a=db.aliases[aliasKey(d.store,i.ocr||i.name)]||db.aliases[aliasKey("",i.ocr||i.name)];
+ if(a){i.name=a.name;if(a.code&&!i.code)i.code=a.code;i.learned=true}})}
+function learn(d){d.items.forEach(i=>{if(i.ocr&&i.ocr!==i.name&&i.name.trim()){db.aliases[aliasKey(d.store,i.ocr)]={name:i.name.trim(),code:i.code};db.aliases[aliasKey("",i.ocr)]={name:i.name.trim(),code:i.code}}
+ delete i.ocr;delete i.learned})}
+
+/* =====================================================================
+   Crop & rotate before OCR, offline photo queue
+   ===================================================================== */
+let crop=null; // {src:canvas, r:{x0,y0,x1,y1}|null (0..1), pid}
+async function fileToCanvas(blob,max){const img=await createImageBitmap(blob),sc=Math.min(1,(max||3200)/Math.max(img.width,img.height));
+ const c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c}
+async function startCrop(blob,pid){crop={src:await fileToCanvas(blob),r:null,pid,blob};draft=null;tab="scan";render()}
+function rotCrop(){const s=crop.src,c=document.createElement("canvas");c.width=s.height;c.height=s.width;const x=c.getContext("2d");x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(s,0,0);crop.src=c;crop.r=null;render()}
+function drawCrop(){const cv=$("#cv");if(!cv||!crop)return;const s=crop.src,sc=Math.min(1,900/s.width);cv.width=s.width*sc;cv.height=s.height*sc;
+ const x=cv.getContext("2d");x.drawImage(s,0,0,cv.width,cv.height);const r=crop.r;if(!r)return;
+ const X0=Math.min(r.x0,r.x1)*cv.width,Y0=Math.min(r.y0,r.y1)*cv.height,W=Math.abs(r.x1-r.x0)*cv.width,H=Math.abs(r.y1-r.y0)*cv.height;
+ x.fillStyle="rgba(0,0,0,.55)";x.beginPath();x.rect(0,0,cv.width,cv.height);x.rect(X0,Y0,W,H);x.fill("evenodd");x.strokeStyle="#22c55e";x.lineWidth=3;x.strokeRect(X0,Y0,W,H)}
+function setupCrop(){const cv=$("#cv");if(!cv)return;drawCrop();let down=false;
+ const pt=e=>{const b=cv.getBoundingClientRect();return[Math.max(0,Math.min(1,(e.clientX-b.left)/b.width)),Math.max(0,Math.min(1,(e.clientY-b.top)/b.height))]};
+ cv.onpointerdown=e=>{down=true;cv.setPointerCapture(e.pointerId);const[a,b]=pt(e);crop.r={x0:a,y0:b,x1:a,y1:b};drawCrop()};
+ cv.onpointermove=e=>{if(!down)return;const[a,b]=pt(e);crop.r.x1=a;crop.r.y1=b;drawCrop()};
+ cv.onpointerup=()=>{down=false;const r=crop.r;if(r&&(Math.abs(r.x1-r.x0)<.04||Math.abs(r.y1-r.y0)<.04))crop.r=null;drawCrop()}}
+function vCrop(){return `<div class="card"><h2>Select the receipt</h2><p class="mut">Drag a box around the receipt for best results (optional). Rotate if it's sideways.</p>
+ <canvas id="cv" style="width:100%;touch-action:none;border-radius:8px;background:#222;display:block"></canvas>
+ <div class="row" style="margin-top:8px"><button class="btn" onclick="runCrop()">🔍 Read text</button><button class="btn s" onclick="rotCrop()">↻ Rotate</button><button class="btn s" onclick="crop.r=null;drawCrop()">Whole photo</button><button class="btn s" onclick="crop=null;render()">Cancel</button></div>
+ <div id="prog" class="hide"><i></i></div><div id="st" class="mut" style="margin-top:6px"></div></div>`}
+function cropped(){const s=crop.src,r=crop.r;if(!r)return s;const X=Math.min(r.x0,r.x1)*s.width,Y=Math.min(r.y0,r.y1)*s.height,W=Math.abs(r.x1-r.x0)*s.width,H=Math.abs(r.y1-r.y0)*s.height;
+ const c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(s,X,Y,W,H,0,0,W,H);return c}
+function prepCanvas(src,targetW){const sc=Math.min(2.5,(targetW||2000)/src.width),c=document.createElement("canvas");c.width=src.width*sc;c.height=src.height*sc;
+ const x=c.getContext("2d");x.filter="grayscale(1) contrast(1.6)";x.drawImage(src,0,0,c.width,c.height);return c}
+async function runCrop(){const st=$("#st"),pg=$("#prog i");$("#prog").classList.remove("hide");st.textContent="Preparing…";
+ try{if(!window.Tesseract||!navigator.onLine&&!(await ocrReady()))throw new Error("offline");
+  const r=await Tesseract.recognize(prepCanvas(cropped(),1800),"slv+eng",{logger:m=>{if(m.progress!=null){pg.style.width=(m.progress*100)+"%";st.textContent=m.status+"…"}}});
+  draft=parseText(r.data.text);draft.raw=r.data.text;applyAliases(draft);if(crop.pid)await pq("del",crop.pid).catch(()=>{});crop=null;await refreshPending();render();
+ }catch(e){if(/offline|fetch|network|load/i.test(e.message)&&!crop.pid){const id=uid();await pq("put",{id,blob:crop.blob,date:iso(new Date())}).catch(()=>{});crop=null;await refreshPending();render();toast("No connection – photo saved. Read it later from the Scan tab.")}
+  else st.textContent="⚠️ "+e.message}}
+async function ocrReady(){try{return !!(await caches.match("https://tessdata.projectnaptha.com/4.0.0/slv.traineddata.gz"))}catch(e){return false}}
+/* tiny IndexedDB queue for photos taken offline */
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open("kosarica",1);r.onupgradeneeded=()=>r.result.createObjectStore("pending",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function pq(op,val){const d=await idb();return new Promise((ok,no)=>{const s=d.transaction("pending",op=="list"?"readonly":"readwrite").objectStore("pending");const r=op=="put"?s.put(val):op=="del"?s.delete(val):s.getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+let pendingN=0;async function refreshPending(){try{pendingN=(await pq("list")).length}catch(e){pendingN=0}}
+async function readPending(){const L=await pq("list");if(L.length)startCrop(L[0].blob,L[0].id)}
+window.addEventListener("online",()=>{refreshPending().then(()=>render())});
+
+/* =====================================================================
+   Toast + Sofra (or any app) → shopping list via link:  …/#add=Item%7C500 g%0AItem2&from=Sofra
+   ===================================================================== */
+function toast(m){let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";t.style.cssText="position:fixed;left:12px;right:12px;bottom:84px;background:#1c1917;color:#fff;padding:12px;border-radius:10px;z-index:9;font-size:14px;text-align:center";document.body.appendChild(t)}
+ t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",4000)}
+function importFromLink(){const h=location.hash+"&"+location.search.slice(1),m=h.match(/(?:^#|&)add=([^&]*)/);if(!m)return;
+ let lines;try{lines=decodeURIComponent(m[1].replace(/\+/g," ")).split(/\n|;/).map(s=>s.trim()).filter(Boolean)}catch(e){return}
+ const from=decodeURIComponent(((h.match(/&from=([^&]*)/)||[])[1]||"")).slice(0,30),A=aggregate();let n=0;
+ lines.forEach(line=>{const[nm,amt]=line.split("|").map(s=>(s||"").trim());if(!nm)return;
+  const best=A.map(a=>({a,s:sim(nm,a.name)})).sort((x,y)=>y.s-x.s)[0],a=best&&best.s>=0.5?best.a:null,name=a?a.name:nm;
+  if(db.list.some(l=>!l.done&&l.name.toLowerCase()==name.toLowerCase()))return;
+  db.list.push({id:uid(),key:a?a.key:"",name,amount:[a&&a.name!=nm?nm:"",amt].filter(Boolean).join(" · "),qty:1,price:a?a.lastUnit:0,store:a?a.buys[a.buys.length-1].s:"",src:from,done:false});n++});
+ history.replaceState(null,"",location.pathname);save();tab="list";setTimeout(()=>toast(`🛒 Added ${n} item(s)${from?" from "+from:""}`),300)}
+
+/* =====================================================================
+   Offers: weekly leaflets (PDF / photos / screenshots) → offers matched to your products
+   ===================================================================== */
+const LEAFLETS=[["Hofer","https://www.letakonosa.si/hofer/"],["Lidl","https://www.letakonosa.si/lidl/"],["Spar","https://www.letakonosa.si/spar/"],["Mercator","https://www.mercator.si/katalogi/"],["Tuš","https://www.tus.si/aktualno/katalogi-in-revije/"],["Eurospin","https://www.letakonosa.si/eurospin/"],["Jager","https://www.letakonosa.si/jager/"]];
+const PDFJS="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",PDFJS_W="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+let odraft=null,oq="",tusList=null;
+const loadScript=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`)&&window.pdfjsLib)return ok();const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("Could not load "+src.split("/")[4]));document.head.appendChild(s)});
+const today=()=>iso(new Date());
+const activeOffers=()=>db.offers.filter(o=>o.to>=today()&&o.from<=iso(new Date(Date.now()+7*864e5)));
+/* split a text box like "SIR TUŠ 2,49" into name + price boxes */
+function splitBoxes(B){const out=[];B.forEach(b=>{const m=b.s.match(/^(.*[A-Za-zČŠŽčšž].*?)\s+(\d{1,3}[.,]\d{2})\s*(?:€|EUR)?$/);
+ if(m){const f=m[1].length/b.s.length;out.push({...b,s:m[1],w:b.w*f});out.push({...b,s:m[2],x:b.x+b.w*f,w:b.w*(1-f)})}else out.push(b)});return out}
+const OJUNK=/^(super|cena|cene|akcija|akcijska|popust|novo|s|z|in|ali|tu[šs]|klub|kartico|ve[čc]|vrst|odli[čc]na|ponudba|hiper|izbrani|marketi|samo|le|do|od|eur|€|&|•|ugodno|top|hit|redna|pc30|prihranek|najni[žz]ja|plus|lidl|spar|hofer|mercator|eurospin|sve[žz]e|okusno|\W+)$/i;
+function offersFromBoxes(B0){const B=splitBoxes(B0.filter(b=>b.s&&b.s.trim()));if(!B.length)return[];
+ const hs=B.map(b=>b.h).sort((a,b)=>a-b),medH=hs[hs.length>>1]||10,P=[],usedP=new Set();
+ B.forEach((b,i)=>{const s=b.s.replace(/\s+/g,"").replace(/€|EUR/gi,"");let m;
+  if(m=s.match(/^(\d{1,3})[.,](\d{2})$/))P.push({i,p:+(m[1]+"."+m[2]),b});
+  else if(/^\d{3,4}$/.test(s)&&b.h>=1.6*medH&&!/^20\d\d$/.test(s))P.push({i,p:+s/100,b});
+  else if(/^\d{1,3}$/.test(s)&&b.h>=1.6*medH){const c=B.findIndex((o,j)=>j!=i&&/^\d{2}$/.test(o.s.trim())&&o.x>=b.x+b.w*.5&&o.x<=b.x+b.w+b.h*.8&&o.y>=b.y-b.h*.3&&o.y<=b.y+b.h*.6&&o.h<b.h*.85);
+   if(c>=0){P.push({i,p:+(s+"."+B[c].s.trim()),b:{...b,w:B[c].x+B[c].w-b.x}});usedP.add(c)}}});
+ const isP=new Set(P.map(q=>q.i).concat([...usedP]));P.sort((a,b)=>b.b.h-a.b.h);
+ const cx=b=>b.x+b.w/2,taken=new Set(),out=[];
+ for(const q of P){if(taken.has(q))continue;const h=q.b.h;
+  const dist=(a,b)=>Math.hypot(cx(a.b)-cx(b.b),a.b.y-b.b.y);
+  const reg=P.find(r=>r!==q&&!taken.has(r)&&r.b.h<h*.9&&r.p>q.p*1.03&&r.p<q.p*4&&dist(r,q)<4*h&&!P.some(o=>o!==q&&o!==r&&o.b.h>=h*.9&&dist(o,r)<dist(q,r)));if(reg)taken.add(reg);
+  let seed=null,best=1e9;
+  B.forEach((c,j)=>{if(isP.has(j)||!/[A-Za-zČŠŽčšž]{3}/.test(c.s)||OJUNK.test(c.s.trim()))return;const dx=Math.abs(cx(c)-cx(q.b)),dy=q.b.y-c.y;
+   const sameLine=Math.abs(dy)<h*.6&&c.x<q.b.x;if(dy<-1.5*h||dy>10*h||(dx>8*h&&!sameLine))return;const sc=dx*.6+(dy<0?-dy*2:dy);if(sc<best){best=sc;seed=c}});
+  if(!seed)continue;
+  /* climb to the first line of this product's text block, then read up to 3 lines down (stopping at the price) */
+  const near=(c,ref)=>c.x<ref.x+ref.w+3*ref.h&&c.x+c.w>ref.x-3*ref.h;
+  for(let k=0;k<3;k++){const up=B.filter((c,j)=>!isP.has(j)&&/[A-Za-zČŠŽčšž]{2}/.test(c.s)&&c.y<seed.y-seed.h*.3&&seed.y-c.y<seed.h*2&&near(c,seed)).sort((a,b)=>b.y-a.y)[0];if(!up)break;seed=up}
+  const lineBoxes=y=>B.filter((c,j)=>!isP.has(j)&&Math.abs(c.y-y)<seed.h*.6&&near(c,seed)).sort((a,b)=>a.x-b.x);
+  let name="",y=seed.y;for(let k=0;k<4;k++){const L=lineBoxes(y);if(!L.length||y>q.b.y+h*.3)break;name+=" "+L.map(c=>c.s).join(" ");y=Math.max(...L.map(c=>c.y))+Math.max(...L.map(c=>c.h))*1.2}
+  name=name.replace(/[•·]/g," ").split(/\s+/).filter(w=>!OJUNK.test(w)||/^(s|z|in)$/i.test(w)).join(" ").replace(/\s+/g," ").trim().slice(0,80);
+  if((name.match(/[A-Za-zČŠŽčšž]/g)||[]).length<3)continue;
+  out.push({name,price:q.p,reg:reg?reg.p:null})}
+ const seen=new Set();return out.filter(o=>{const k=o.name.toLowerCase()+o.price;if(seen.has(k))return false;seen.add(k);return true})}
+async function ocrBoxes(canvas,onp){if(!window.Tesseract)throw new Error("OCR library not loaded – check internet");
+ const r=await Tesseract.recognize(canvas,"slv",{logger:m=>{if(m.progress!=null&&onp)onp(m.progress)}});let W=r.data.words;
+ if(!W||!W.length)W=(r.data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines.flatMap(l=>l.words)));
+ return{B:(W||[]).filter(w=>w.confidence==null||w.confidence>30).map(w=>({s:w.text,x:w.bbox.x0,y:w.bbox.y0,w:w.bbox.x1-w.bbox.x0,h:w.bbox.y1-w.bbox.y0})),text:r.data.text}}
+async function pdfPages(buf,onp){await loadScript(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_W;const doc=await pdfjsLib.getDocument({data:buf}).promise,out=[];
+ for(let n=1;n<=doc.numPages;n++){const pg=await doc.getPage(n),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
+  let B=tc.items.filter(t=>t.str&&t.str.trim()).map(t=>{const h=Math.hypot(t.transform[2],t.transform[3])||t.height||10;return{s:t.str,x:t.transform[4],y:vp.height-t.transform[5]-h,w:t.width,h}}),text=B.map(b=>b.s).join(" ");
+  if(B.length<15){onp&&onp(`Page ${n}/${doc.numPages}: no text layer, reading image…`);const v2=pg.getViewport({scale:2}),c=document.createElement("canvas");c.width=v2.width;c.height=v2.height;
+   await pg.render({canvasContext:c.getContext("2d"),viewport:v2}).promise;({B,text}=await ocrBoxes(prepCanvas(c,2400)))}
+  out.push({B,text});onp&&onp(`Page ${n}/${doc.numPages}`)}
+ return out}
+function parseValidity(t){const y0=new Date().getFullYear(),R=/(\d{1,2})\.\s?(\d{1,2})\.?\s?(20\d{2})?\s*(?:-|–|—|do\b)\s*(?:[a-zčšž]+\s+)?(\d{1,2})\.\s?(\d{1,2})\.?\s?(20\d{2})?/i;
+ const m=String(t).match(R);if(!m||+m[2]>12||+m[5]>12||+m[1]>31||+m[4]>31)return null;let y2=+(m[6]||m[3]||y0),y1=+(m[3]||y2);if(!m[3]&&+m[2]>+m[5])y1=y2-1;
+ const f=(y,mo,d)=>`${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;return{from:f(y1,m[2],m[1]),to:f(y2,m[5],m[4])}}
+function detectStore(t){const U=String(t).toUpperCase().replace(/[_\-.\/]/g," ");const s=STORE_RX.find(s=>s[1].test(U));return s?s[0]:""}
+function makeODraft(pages,src){const text=pages.map(p=>p.text).join("\n"),items=pages.flatMap(p=>offersFromBoxes(p.B));
+ const v=parseValidity(src)||parseValidity(text.slice(0,4000))||{from:today(),to:iso(new Date(Date.now()+6*864e5))};
+ const A=aggregate();items.forEach(o=>{const m=matchOffer(o,A);o.match=m?m.a.name:"";o.keep=true});items.sort((a,b)=>(!!b.match)-(!!a.match));
+ odraft={store:detectStore(src+" "+text.slice(0,3000)),from:v.from,to:v.to,src:String(src).split("/").pop().slice(0,80),items};tab="offers";render()}
+function ost(m){const e=$("#ost");if(e)e.textContent=m}
+async function importLeafletFiles(files){try{const pages=[];let name="";
+  for(const f of files){name=name||f.name;
+   if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)){ost("Reading PDF…");pages.push(...await pdfPages(await f.arrayBuffer(),ost))}
+   else{ost("Reading "+f.name+"…");pages.push(await ocrBoxes(prepCanvas(await fileToCanvas(f,4000),2400),p=>ost("Reading image "+Math.round(p*100)+"%")))}}
+  makeODraft(pages,name)}catch(e){ost("⚠️ "+e.message)}}
+async function importLeafletUrl(url){if(!url)return;try{ost("Downloading leaflet…");const r=await fetch("/api/leaflet?url="+encodeURIComponent(url));
+  if(!r.ok){let m=r.status==404?"Leaflet download needs the Netlify function (deploy from GitHub). Download the PDF and use “PDF file” instead.":"";try{m=m||(await r.json()).error}catch(e){}throw new Error(m||"Download failed")}
+  const buf=await r.arrayBuffer(),type=r.headers.get("content-type")||"";
+  const pages=/pdf/.test(type)?await pdfPages(buf,ost):[await ocrBoxes(prepCanvas(await fileToCanvas(new Blob([buf])),2400))];makeODraft(pages,decodeURIComponent(url))}catch(e){ost("⚠️ "+e.message)}}
+async function loadTusList(){ost("Looking for current Tuš leaflets…");try{const r=await fetch("/api/leaflet?list=tus");if(!r.ok)throw new Error(r.status==404?"Needs the Netlify function – deploy from GitHub first.":"Tuš site not reachable");tusList=await r.json();render()}catch(e){ost("⚠️ "+e.message)}}
+const wcache=new Map(),OSTOP=new Set(["tus","spar","hofer","lidl","mercator","eurospin","vec","vrst","super","cena","akcija","kos","kom","pak","izbrani","razlicni","razlicne"]);
+const wordsC=s=>{let w=wcache.get(s);if(!w){w=words(s).filter(x=>!OSTOP.has(x));wcache.set(s,w)}return w};
+function simC(a,b){const A=wordsC(a),B=wordsC(b);if(!A.length||!B.length)return 0;const hit=w=>B.some(v=>v==w||(w.length>=4&&v.length>=4&&(v.startsWith(w.slice(0,5))||w.startsWith(v.slice(0,5)))));return A.filter(hit).length/Math.max(A.length,B.length)}
+function matchOffer(o,A){let best=null,bs=0;const so=size(o.name);
+ for(const a of A){const sa=size(a.name);if(so&&sa&&so.u!=sa.u)continue;const s=simC(o.name,a.name)+(so&&sa&&Math.abs(so.v-sa.v)<0.001?.15:0);if(s>bs){bs=s;best=a}}
+ return bs>=.6?{a:best,s:bs}:null}
+/* compare an offer with what you usually pay: per kg/l if both sizes known */
+function offerDeal(o,a){const so=size(o.name),sa=size(a.name),mine=a.usual||a.lastUnit;
+ if(so&&sa&&so.u==sa.u){const p=o.price/so.v,m=mine/sa.v;return{p,m,u:"/"+so.u,save:1-p/m}}return{p:o.price,m:mine,u:"",save:1-o.price/mine}}
+function saveODraft(){const d=odraft,kept=d.items.filter(i=>i.keep&&i.name.trim()&&i.price>0);if(!d.store)return alert("Choose the store");
+ const sid=uid();kept.forEach(i=>db.offers.push({id:uid(),sid,store:d.store,from:d.from,to:d.to,src:d.src,name:i.name.trim(),price:+i.price,reg:i.reg||null}));
+ const cut=iso(new Date(Date.now()-30*864e5));db.offers=db.offers.filter(o=>o.to>=cut);odraft=null;save();render();toast(`Saved ${kept.length} offers from ${d.store}`)}
+function addOfferToList(id){const o=db.offers.find(x=>x.id==id);if(!o)return;const m=matchOffer(o,aggregate());
+ db.list.push({id:uid(),key:m?m.a.key:"",name:m?m.a.name:o.name,amount:"akcija do "+o.to.split("-").reverse().slice(0,2).join("."),qty:1,price:o.price,store:o.store,done:false});save();toast("Added to list");render()}
+function vOfferEdit(){const d=odraft,M=d.items.filter(i=>i.match),O=d.items.filter(i=>!i.match);
+ const row=(i)=>{const k=d.items.indexOf(i);return `<tr><td style="width:26px"><input type="checkbox" style="width:20px;height:20px" ${i.keep?"checked":""} onchange="odraft.items[${k}].keep=this.checked"></td><td><input value="${esc(i.name)}" oninput="odraft.items[${k}].name=this.value">${i.match?`<span class="mut">≈ ${esc(i.match)}</span>`:""}</td><td style="width:72px"><input inputmode="decimal" value="${String(i.price).replace(".",",")}" onchange="odraft.items[${k}].price=num(this.value)">${i.reg?`<span class="mut"><s>${eur(i.reg)}</s></span>`:""}</td></tr>`};
+ return `<div class="card"><h2>Check leaflet offers</h2>
+ <div class="row"><div class="grow"><span class="mut">Store</span><input list="stl2" value="${esc(d.store)}" oninput="odraft.store=this.value"><datalist id="stl2">${STORES.map(s=>`<option>${s}`).join("")}</datalist></div></div>
+ <div class="row" style="margin-top:6px"><div class="grow"><span class="mut">Valid from</span><input type="date" value="${d.from}" oninput="odraft.from=this.value"></div><div class="grow"><span class="mut">until</span><input type="date" value="${d.to}" oninput="odraft.to=this.value"></div></div>
+ <p class="mut">${d.items.length} offers found${d.src?" in "+esc(d.src):""} · ${M.length} look like products you buy. Untick wrong ones, fix names/prices if needed.</p>
+ ${M.length?`<h3>Your products</h3><table class="ed">${M.map(row).join("")}</table>`:""}
+ ${O.length?`<details ${M.length?"":"open"}><summary>Other offers (${O.length})</summary><table class="ed">${O.map(row).join("")}</table></details>`:""}
+ <div class="row" style="margin-top:10px"><button class="btn" onclick="saveODraft()">💾 Save offers</button><button class="btn s" onclick="odraft.items.forEach(i=>i.keep=!!i.match);render()">Keep only mine</button><button class="btn s" onclick="odraft=null;render()">Cancel</button></div></div>`}
+function vOffers(){if(odraft)return vOfferEdit();const A=aggregate(),act=activeOffers();
+ const deals=act.map(o=>{const m=matchOffer(o,A);if(!m)return null;const d=offerDeal(o,m.a);return{o,a:m.a,...d}}).filter(x=>x&&x.save>0.02).sort((x,y)=>y.save-x.save);
+ const q=oq.toLowerCase(),found=q?act.filter(o=>o.name.toLowerCase().includes(q)).sort((a,b)=>a.price-b.price).slice(0,60):[];
+ const srcs={};db.offers.forEach(o=>{const k=o.sid||o.src;(srcs[k]=srcs[k]||{store:o.store,to:o.to,src:o.src,n:0}).n++});
+ return `<div class="card"><h2>Weekly leaflets</h2><p class="mut">Open a leaflet, take screenshots of the pages (or download the PDF), then import them here. Offers are matched to products you buy.</p>
+ <div class="row">${LEAFLETS.map(([s,u])=>`<a class="btn s sm" style="text-decoration:none" href="${u}" target="_blank" rel="noopener">${s} ↗</a>`).join("")}</div>
+ <div class="row" style="margin-top:10px"><button class="btn" onclick="$('#lfi').click()">📷 Screenshots / photos</button><button class="btn s" onclick="$('#lfp').click()">📄 PDF file</button><button class="btn s" onclick="loadTusList()">⚡ Latest Tuš</button></div>
+ <input type="file" id="lfi" accept="image/*" multiple class="hide" onchange="importLeafletFiles([...this.files]);this.value=''"><input type="file" id="lfp" accept="application/pdf,.pdf" class="hide" onchange="importLeafletFiles([...this.files]);this.value=''">
+ <div class="row" style="margin-top:8px"><input id="lurl" class="grow" placeholder="…or paste a leaflet PDF link (tus.si, mercator.si, spar.si…)"><button class="btn s sm" onclick="importLeafletUrl($('#lurl').value.trim())">Load</button></div>
+ ${tusList?`<ul class="list">${tusList.map(t=>`<li><span class="grow" style="font-size:13px">${esc(t.title)}</span><button class="btn sm" onclick="importLeafletUrl('${esc(t.url)}')">Import</button></li>`).join("")||"<li class='mut'>None found</li>"}</ul>`:""}
+ <div id="ost" class="mut" style="margin-top:6px"></div></div>
+ <div class="card"><h2>🔥 Deals on what you buy</h2>${deals.length?deals.map(x=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--b)"><div class="grow"><b>${esc(x.a.name)}</b><br><span class="mut">${esc(x.o.store)}: ${esc(x.o.name)} · until ${x.o.to.split("-").reverse().slice(0,2).join(".")}</span></div><div class="r"><b>${eur(x.p)}${x.u}</b><br><span class="tag">−${Math.round(x.save*100)}%</span> <span class="mut">usual ${eur(x.m)}${x.u}</span></div><button class="btn s sm" onclick="addOfferToList('${x.o.id}')">＋🛒</button></div>`).join(""):`<p class="mut">${act.length?"No current offers beat what you usually pay.":"No leaflets imported yet."}</p>`}</div>
+ <div class="card"><h2>Search current offers</h2><input id="oqs" placeholder="e.g. skuta, kava, olje…" value="${esc(oq)}" oninput="oq=this.value;render();const e=$('#oqs');e.focus();e.setSelectionRange(e.value.length,e.value.length)">
+ ${found.map(o=>`<div class="row" style="padding:5px 0;border-bottom:1px solid var(--b)"><span class="grow" style="font-size:13px">${esc(o.name)}<br><span class="mut">${esc(o.store)} · until ${o.to.split("-").reverse().slice(0,2).join(".")}</span></span><b>${eur(o.price)}</b><button class="btn s sm" onclick="addOfferToList('${o.id}')">＋🛒</button></div>`).join("")}
+ <p class="mut">${act.length} current offers stored.</p></div>
+ ${Object.keys(srcs).length?`<div class="card"><h2>Imported leaflets</h2>${Object.entries(srcs).map(([k,s])=>`<div class="row" style="padding:3px 0"><span class="grow" style="font-size:13px">${esc(s.store)} · ${s.n} offers · until ${s.to.split("-").reverse().join(".")}<br><span class="mut">${esc(s.src||"")}</span></span><button class="btn s sm" onclick="db.offers=db.offers.filter(o=>(o.sid||o.src)!='${esc(k)}');save();render()">✕</button></div>`).join("")}</div>`:""}`}
 
 function render(keepFocus){
  $("#nav").innerHTML=TABS.map(([k,ic,l])=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';render()"><b>${ic}</b>${l}</button>`).join("");
  const pos=keepFocus&&$("#flt")?$("#flt").selectionStart:null;
- $("#app").innerHTML={scan:vScan,stats:vStats,items:vItems,list:vList,rec:vRec}[tab]();
+ $("#app").innerHTML={scan:vScan,stats:vStats,items:vItems,offers:vOffers,list:vList,rec:vRec}[tab]();
+ if(tab=="scan"&&crop&&!draft)setupCrop();
  if(pos!=null){const f=$("#flt");f.focus();f.setSelectionRange(pos,pos)}}
 $("#file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)scan(f)};
-render();
+importFromLink();render();refreshPending().then(()=>{if(pendingN&&tab=="scan")render()});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
