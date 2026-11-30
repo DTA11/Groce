@@ -74,13 +74,15 @@ const allItems=()=>db.receipts.flatMap(r=>r.items.map(i=>({...i,store:r.store,da
 const STORE_RX=[["Hofer",/\bH[O0]FER\b/],["Lidl",/\bL[I1Ií|][DO]L\b/],["Interspar",/INTER\s?SPAR/],["Spar",/\bSPAR\b/],["Mercator",/MERCAT[O0]R/],
  ["Engrotuš",/ENGR[O0]TU[ŠS]/],["Tuš",/(?<![A-ZČŠŽ])TU[ŠS](?![A-ZČŠŽ])/],["Eurospin",/EUR[O0]SPIN/],["Jager",/\bJAGER\b/],["Kaufland",/KAUFLAND/],["Billa",/\bBILLA\b/],
  ["dm",/DROGERIE|\bDM\s*-?\s*DROG/],["Müller",/M[UÜ]LLER/],["Petrol",/\bPETR[O0]L\b/],["OMV",/\bOMV\b/],["Bauhaus",/BAUHAUS/],["OBI",/\bOBI\b/],["Ikea",/\bIKEA\b/],
- ["Pekarna",/PEKARN/],["Lekarna",/LEKARN/]];
+ ["Pepco",/PEPC[O0]/],["KiK",/\bKIK\b/],["Deichmann",/DEICHMANN/],["Takko",/TAKKO/],["C&A",/\bC\s?&\s?A\b/],["H&M",/\bH\s?&\s?M\b/],["Zara",/\bZARA\b/],["Decathlon",/DECATHL[O0]N/],["Hervis",/HERVIS/],["Intersport",/INTERSP[O0]RT/],["Sportina",/SP[O0]RTINA/],["Peko",/\bPEKO\b/],["Pekarna",/PEKARN/],["Lekarna",/LEKARN/]];
 const STORES=STORE_RX.map(s=>s[0]);
 /* price at end of line: "1,29" "1.29" "1,29 €" "1,29 EUR" + optional tax letter (A/B/C… OCR may turn it into a digit or *) */
 const PRICE_TAIL=/(-?\d{1,4}[.,]\d{2})\s*(?:€|EUR)?(?:\s*[A-Z0-9*])?\s*$/;
 const TOTAL_RX=/ZNESEK|SKUPAJ|ZA\s*PLA[ČC]|SKUPNI|VSOTA|TOTAL|CENA\s+\d/;
 const DISC_RX=/POPUST|ZNI[ŽZ]ANJ|KUPON|PRIHRAN|LIDL\s*PLUS|UGODNOST|RABAT/;
 const SKIP_RX=/DDV|NETO|BRUTO|OSNOVA|MASTERCARD|MAESTRO|VISA|KARTIC|GOTOVIN|VRA[ČC]ILO|PREJETO|PLA[ČC]AN|ZOI|EOR|DAV[ČC]N|TRR|BLAGAJN|RA[ČC]UN\s*(ŠT|ST|:)|^\W*EUR\W*$/;
+/* OCR sometimes prints a symbol instead of š inside a word: PA$TETA, KRU§KE */
+const fixGlyphs=s=>s.replace(/(\p{L})[$§](?=\p{L})/gu,(m,c)=>c+(c==c.toUpperCase()&&c!=c.toLowerCase()?"Š":"š"));
 function cleanLine(l){return l.replace(/\s+/g," ").trim()
  .replace(/(\d)\s*[,.]\s+(\d{2})(?=\D*$)/,"$1,$2")             // "1, 29" → "1,29"
  .replace(/(\d[.,]\d?)[Oo](?=\D*$)/,"$10").replace(/(\d[.,])[Oo](\d)/,"$10$2")} // "1,2O" → "1,20"
@@ -108,7 +110,7 @@ function parseText(t){
   if(!pm){lastWasItem=false;continue}
   let code="",name,price=num(pm[1]);const head=l.slice(0,pm.index).trim();
   let m=head.match(/^(\d{4,13})\s+(.+)$/);
-  if(m){code=m[1];name=m[2]}else name=head;
+  if(m){code=m[1];name=m[2]}else name=head;name=fixGlyphs(name);
   if((name.match(/[A-Za-zČŠŽčšžĆćĐđÄÖÜäöü]/g)||[]).length<3){unparsed.push(l);lastWasItem=false;continue}
   name=name.replace(/\s+\d+[.,]\d{2}$/,"").trim(); // drop a unit price printed before the total
   let qty=1;
@@ -140,7 +142,7 @@ function vEdit(){const d=draft,sum=d.items.reduce((s,i)=>s+num(i.total),0),diff=
  <table class="ed" style="margin-top:8px"><tr><th style="width:62px">Code</th><th>Product</th><th style="width:46px">Qty</th><th style="width:70px">Total €</th><th></th></tr>
  ${d.items.map((i,k)=>`<tr><td><input value="${esc(i.code)}" oninput="draft.items[${k}].code=this.value"></td><td><input value="${esc(i.name)}" oninput="draft.items[${k}].name=this.value">${chk(i)}</td><td><input inputmode="decimal" value="${i.qty}" oninput="draft.items[${k}].qty=num(this.value)"></td><td><input inputmode="decimal" value="${String(i.total).replace(".",",")}" onchange="draft.items[${k}].total=num(this.value);render()"></td><td><button class="btn s sm" onclick="draft.items.splice(${k},1);render()">✕</button></td></tr>`).join("")}
  </table>
- <button class="btn s sm" style="margin-top:8px" onclick="draft.items.push({code:'',name:'',qty:1,total:0,note:''});render()">+ line</button>
+ <button class="btn s sm" style="margin-top:8px" onclick="draft.items.push({code:'',name:'',qty:1,total:0,note:''});render()">+ line</button>${charBar()}
  <p>Items sum: <b>${eur(sum)}</b> · Receipt total: <input style="width:90px;display:inline" inputmode="decimal" value="${String(d.total||"").replace(".",",")}" onchange="draft.total=num(this.value);render()">
  ${diff>0.009?`<br><span style="color:var(--r)">⚠️ Difference ${eur(diff)} – check lines</span>`:d.total?" ✅":""}</p>
  <div class="row"><button class="btn" onclick="saveDraft()">💾 Save receipt</button><button class="btn s" onclick="draft=null;render()">Cancel</button></div>
@@ -176,7 +178,7 @@ function vStats(){const by=f=>db.receipts.reduce((o,r)=>(o[f(r)]=(o[f(r)]||0)+r.
 /* products are "the same" when linked (db.groups: key → root key). Suggestions come from fuzzy name match + same size. */
 /* receipt abbreviations (no č/š/ž) → full word, so "Jog.grš.nač." reads as "jogurt grski nacin" */
 const ABBR={jog:"jogurt",grs:"grski",nac:"nacin",kromp:"krompir",krom:"krompir",pas:"pasiran",paradiz:"paradiznik",delikat:"delikatesne",kumar:"kumarice",mes:"mesani",ores:"oreski",oresk:"oreski",arasid:"arasidi",indijs:"indijski",karamel:"karamelni",suh:"suho",hrust:"hrustljavi",pot:"potica",roglj:"rogljici",mlec:"mlecni",lins:"linske",cokol:"cokolada",cok:"cokolada",pisc:"piscanec",piscan:"piscanec",svinj:"svinjina",gov:"govedina",trajn:"trajno",toal:"toaletni",jab:"jabolka",ban:"banane",cebul:"cebula",mlek:"mleko",smet:"smetana",testen:"testenine",pap:"papir",cist:"cistilo"};
-const words=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\d+([.,]\d+)?\s*(x\s*\d+\s*)?(kg|g|ml|l|kos)?\b/g," ").replace(/[^a-z ]/g," ").split(/\s+/).filter(w=>w.length>2).map(w=>ABBR[w]||w);
+const words=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/\d+([.,]\d+)?\s*(x\s*\d+\s*)?(kg|g|ml|l|kos)?\b/g," ").replace(/[^a-z ]/g," ").split(/\s+/).filter(w=>w.length>2).map(w=>ABBR[w]||w);
 function sim(a,b){const A=words(a),B=words(b);if(!A.length||!B.length)return 0;
  const hit=w=>B.some(v=>v==w||(w.length>=4&&v.length>=4&&(v.startsWith(w.slice(0,5))||w.startsWith(v.slice(0,5)))));
  const i=A.filter(hit).length;return i/Math.max(A.length,B.length)}
@@ -332,7 +334,14 @@ const CATS=[
  ["dairy","🥛 Dairy & eggs",/mleko|mle[čc]n|jogurt|\bjog\b|jog\.|skuta|\bsir\b|\bsir[ai]\b|cottage|maslo|smetan|kefir|jajc|mozzarel|gauda|edam|parmez|feta/],
  ["meat","🥩 Meat & fish",/meso|pi[šs][čc]an|puran|svinj|goved|telet|mlet|klobas|salam|[šs]unk|pr[šs]ut|hrenovk|tuna|losos|\bribe?\b|file|zrezek|[čc]evap|slanin|pa[šs]tet/],
  ["pantry","🥫 Pantry",/testenin|[šs]paget|metulj|peresnik|\bri[žz]|moka|sladkor|\bolje|\bkis\b|\bsol\b|pire|konzerv|omak|pasir|pas\.|fi[žz]ol|le[čc]a|kosmi[čc]|m[üu]sli|koruz|zdrob|kumar|vlo[žz]en|ketchup|majonez|gor[čc]ic|juh|ju[šs]n|kvas|za[čc]in|polent|kus ?kus/],
- ["veg","🥬 Fruit & veg",/paradi|krompir|kromp|[čc]ebul|[čc]esen|solat|jabol|banan|hru[šs]k|pomaran[čc]|mandarin|limon|grozd|korenj|paprik|zelje|bu[čc]k|jagod|sadje|zelenjav|\bgob|[šs]pina[čc]|brokol|cveta[čc]|avokad|kivi|ananas|breskv|sliv|radi[čc]|peter[šs]il/]];
+ ["veg","🥬 Fruit & veg",/paradi|krompir|kromp|[čc]ebul|[čc]esen|solat|jabol|banan|hru[šs]k|pomaran[čc]|mandarin|limon|grozd|korenj|paprik|zelje|bu[čc]k|jagod|sadje|zelenjav|\bgob|[šs]pina[čc]|brokol|cveta[čc]|avokad|kivi|ananas|breskv|sliv|radi[čc]|peter[šs]il/],
+ ["clothes","👕 Clothes",/majic|hla[čc]e|jakn|pulover|jopic|nogavic|srajc|obleka|spodnj|kopalk|\bkap[ae]\b|rokavic|jeans|trenirk|[čc]arap|ko[šs]ulj|\bsal\b|pi[žz]am|bluz|krilo|pla[šs][čc]/],
+ ["shoes","👟 Footwear",/[čc]evl|superg|tenisic|cipel|[šs]kornj|natika[čc]|copat|sandal|[čc]izm|papu[čc]|gle[žz]njar/],
+ ["tech","🔌 Electronics",/polnilnik|\busb\b|kabel|slu[šs]alk|tipkovnic|hdmi|spominska|telefon|\bmi[šs]ka\b|polnilna/],
+ ["diy","🛠️ DIY & garden",/orodj|vijak|svedr|kladiv|barva|lepilo|silikon|gnojilo|semena|lonec za cvet|sadik|travn|vrtn|\bzaga\b/],
+ ["health","💊 Health",/vitamin|zdravil|nurofen|paracetamol|ibuprofen|probiotik|magnezij|flaster|obli[žz]|povoj|termometer/],
+ ["home","🏠 Home & kitchen",/lonec|ponev|kozarec|[šs]kodelic|pinjol|kro[žz]nik|vilic|[žz]lic|posteljnin|odeja|blazin|vzglavnik|zavese|preproga|krpa/],
+ ["toys","🧩 Toys & school",/igra[čc]|\blego\b|lutk|puzzle|[žz]aganka|zvezek|svin[čc]nik|barvice|nahrbtnik|[šs]olsk/]];
 const CATNAME=Object.fromEntries(CATS.map(c=>[c[0],c[1]]).concat([["other","📦 Other"]]));
 const autoCat=n=>(CATS.find(c=>c[2].test(n.toLowerCase()))||["other"])[0];
 /* Product TYPES: one generic product ("Jogurt") for all its variants – brands, sizes, stores, receipt spellings.
@@ -362,7 +371,18 @@ const TYPES=[
  ["Krompir",/krompir|krumpir/,"veg"],["Paradižnik",/paradiz|paradajz|cherry|cesnjev/,"veg"],["Česen",/cesen|bijeli luk/,"veg"],["Čebula",/cebul|\bluk\b/,"veg"],
  ["Solata",/solat|salata|rukol|motovilec/,"veg"],["Kumare",/kumar/,"veg"],["Paprika",/paprik/,"veg"],["Korenje",/korenj|mrkv/,"veg"],["Zelje",/zelje|kupus/,"veg"],
  ["Bučke",/bucke|bucka|tikvic/,"veg"],["Gobe",/\bgob|sampinjon|gljiv/,"veg"],["Jabolka",/jabolk|jabuk/,"veg"],["Banane",/banan/,"veg"],
- ["Citrusi",/pomaranc|mandarin|limon|grenivk|narandz/,"veg"],["Grozdje",/grozd/,"veg"],["Jagode & jagodičevje",/jagod|borovnic|malin/,"veg"]];
+ ["Citrusi",/pomaranc|mandarin|limon|grenivk|narandz/,"veg"],["Grozdje",/grozd/,"veg"],["Jagode & jagodičevje",/jagod|borovnic|malin/,"veg"],
+ ["Majice",/majic|\bt-?shirt|\btee\b|\bpolo\b/,"clothes"],["Hlače & jeans",/hlac|\bjeans|kavbojk|trenirk|leggings|pajkic|bermud/,"clothes"],["Jakne & plašči",/\bjakn|plasc|\bparka|vetrovk|\bgilet|\bkaput/,"clothes"],
+ ["Puloverji & jopice",/pulover|jopic|\bhoodi|dukser|sweat|brezrokavnik/,"clothes"],["Srajce & obleke",/srajc|bluz|\boblek|\bkrilo|\btunik|kosulj/,"clothes"],
+ ["Nogavice",/nogavic|\bcarap/,"clothes"],["Spodnje perilo",/spodnj|\bgace\b|\bhlacke|\bboxer|bokserice|naprsnik|\bpizam|nocna srajca/,"clothes"],["Kopalke",/kopalk|plavk|\bbikini/,"clothes"],
+ ["Kape, šali, rokavice",/\bkapa\b|\bkape\b|\bcepic|\bsal\b|\bsali\b|rokavic/,"clothes"],
+ ["Superge & tenisice",/superg|tenisic|sneaker|tekaski|\brunning/,"shoes"],["Škornji & gležnjarji",/skornj|\bcizm|gleznjar|\bboots/,"shoes"],["Copati & natikači",/copat|natikac|\bpapuc|flip.?flop/,"shoes"],
+ ["Čevlji",/cevlj|\bcipel|mokasin|balerink|\bsandal|\bklompe/,"shoes"],
+ ["Elektronika & kabli",/polnilnik|\busb\b|\bkabel|slusalk|tipkovnic|\bhdmi|spominska|\bmiska\b/,"tech"],
+ ["Orodje",/\borodj|\bsvedr|\bvijak|\bkladiv|vrtalk|\bklesc|\bzaga\b/,"diy"],["Barve & lepila",/\bbarva\b|\bbarve\b|\blepilo|\bsilikon|\blak\b/,"diy"],["Vrt & rastline",/\bgnojilo|\bsemena|\bsadik|\blonec za|\btravn|\bcvetlic/,"diy"],
+ ["Vitamini & zdravila",/vitamin|zdravil|nurofen|paracetamol|ibuprofen|probiotik|magnezij|\bflaster|\bobliz|\bpovoj|termometer/,"health"],
+ ["Posoda & kuhinjski pripomočki",/\blonec\b|\bponev|\bkozarec|\bkozarc|skodelic|\bpinjol|\bkroznik|\bvilic|\bzlic|\bnoz\b/,"home"],["Tekstil za dom",/posteljnin|\bodeja|\bblazin|vzglavnik|\bzavese|preproga/,"home"],
+ ["Igrače",/igrac|\blego\b|\blutk|\bpuzzle|zaganka/,"toys"],["Šolski pripomočki",/\bzvezek|svincnik|barvice|nahrbtnik|\bsolsk/,"toys"]];
 const TYPEBY=Object.fromEntries(TYPES.map(t=>[t[0],t])),tcache=new Map();
 const normT=n=>words(n).join(" ")+" | "+n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 function autoType(n){if(!tcache.has(n)){const t=normT(n),T=TYPES.find(x=>x[1].test(t));tcache.set(n,T?T[0]:"")}return tcache.get(n)}
@@ -402,6 +422,12 @@ function vAlertsCard(){const L=alertsList(aggregate()).slice(0,5);if(!L.length)r
 /* =====================================================================
    Learned corrections (OCR name → your name, per store)
    ===================================================================== */
+const CHB="čšžćđČŠŽĆĐ".split("");let lastInp=null;
+document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.tagName=="INPUT"&&!/^(date|file|checkbox)$/.test(t.type))lastInp=t});
+const charBar=()=>`<div class="row" style="margin-top:8px;gap:4px;flex-wrap:nowrap">${CHB.map(c=>`<button class="btn s sm" style="padding:6px 0;flex:1;min-width:0" onpointerdown="event.preventDefault()" onclick="insCh('${c}')">${c}</button>`).join("")}</div>`;
+function insCh(c){const a=document.activeElement,e=a&&a.tagName=="INPUT"&&a.type!="date"?a:(lastInp&&document.contains(lastInp)?lastInp:null);
+ if(!e)return toast("Tap a text field first, then the letter");const s=e.selectionStart==null?e.value.length:e.selectionStart,t=e.selectionEnd==null?s:e.selectionEnd;
+ e.setRangeText(c,s,t,"end");e.focus();e.dispatchEvent(new Event("input",{bubbles:true}))}
 const aliasKey=(store,name)=>(store||"").toLowerCase()+"|"+String(name).toLowerCase().replace(/[^a-zčšž0-9]/g,"");
 function applyAliases(d){d.items.forEach(i=>{const a=db.aliases[aliasKey(d.store,i.ocr||i.name)]||db.aliases[aliasKey("",i.ocr||i.name)];
  if(a){i.name=a.name;if(a.code&&!i.code)i.code=a.code;i.learned=true}})}
@@ -412,7 +438,7 @@ function learn(d){d.items.forEach(i=>{if(i.ocr&&i.ocr!==i.name&&i.name.trim()){d
    Readable names: "Indijs.oreški 200g" / "Indijski oreš. 200g" → "Indijski oreški 200g"
    Receipt text stays in item.raw (and in db.aliases), so matching future receipts keeps working.
    ===================================================================== */
-const fold=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const fold=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d");
 /* correctly spelled grocery words – a receipt word that matches one without č/š/ž gets the proper letters,
    an abbreviation ending in "." is expanded when only one word starts with it */
 const VOCAB=("jogurt grški način krompir krompirjev krompirjeve pasiran paradižnik delikatesne kumarice kumare mešani mešanica oreški orehi oreh arašidi arašidove indijski "+
@@ -426,7 +452,20 @@ const VOCAB=("jogurt grški način krompir krompirjev krompirjeve pasiran paradi
  "polžki svedrčki rezanci njoki tortilje mak lešniki mandlji rozine slive marelice jagode borovnice maline grozdje limone pomaranče mandarine grenivke ananas "+
  "hruške breskve češnje češnjev češnjevi češnjeva mešana mešane pečen pečena svež sveža slan slana avokado kisle vložene sladka sladke slani soljeni nesoljeni praženi dimljeni sveži sveže zamrznjeni zamrznjena domači domača "+
  "kmečki kmečka naravni naravna navadni navadna lahki lahka posneto polnomastno laktoze družinsko pakiranje").split(" ");
-const VIX={};VOCAB.forEach(w=>VIX[fold(w)]=w);
+VOCAB.push(...("čokoladni namaz žitarice žitni žitna žitno ovsena ovsene kuskus bulgur čičerika mocarela gauda parmezan mascarpone skyr margarina sardine skuša lignji kozice "+
+ "šampinjoni jajčevci buča bučni koleraba redkvica rukola motovilec ledenka feferoni olive oljke kapari žganci žlikrofi štruklji štruca štruce kifelj kifeljci krofi "+
+ "česnov česnova čisto čista čisti žele puding pudingi vanilija vaniljev čokoladno čokoladne čajne čajna šamponi žemljice žemljica pšenična pšenično pšeničen "+
+ "sončnično sončnice bučno bučna jušna jušni čebulica oreščki orešček lešniki lešnik lešnikov kokosov kokosova pistacije ržena "+
+ "ćevapi ćevapčići ćufte ćuretina đuveč đumbir pljeskavica pljeskavice kajmak lješnjak lješnjaci šljive šljiva grožđe rajčica rajčice češnjak krastavci krastavac tjestenina "+
+ "brašno šećer mlijeko mliječni mliječna naranče jabuke kruške mrkva kobasice svježi svježe pileći pileća piletina svinjetina junetina janjetina tunjevina vrhnje pavlaka "+
+ "maslac žitarice zobene pahuljice bomboni sokovi gazirani sudžuk pogača kiseli "+
+ "majica majice hlače jakna jakne plašč plašči pulover puloverji jopica srajca srajce bluza obleka krilo nogavice nogavica spodnje perilo kopalke čepica kapa šal rokavice pižama trenirka "+
+ "kratke dolge ženske ženski moške moški zimske zimski poletne poletni športne športni usnjeni bombažne bombažni volnene volneni "+
+ "čevlji čevelj superge tenisice škornji gležnjarji natikači copati sandali balerinke "+
+ "cipele čizme papuče košulja kaput čarape tenisice "+
+ "polnilnik slušalke tipkovnica miška svinčnik zvezek šolski šolska nahrbtnik igrače lutka žaganka vijaki svedrček kladivo barva lepilo "+
+ "vitamini zdravila obliž povoj lonec ponev kozarec skodelica žlica žlice vilice posteljnina odeja blazina vzglavnik zavese").split(" "));
+const VIX={};VOCAB.forEach(w=>VIX[fold(w)]=w);const VKEYS=Object.keys(VIX);
 const DABBR={pok:"pokovko",suh:"suho",grs:"grški",nac:"način",hl:"hlevske",mes:"mešani",cok:"čokolada",ml:"mlečni"};
 const PRE=[[/\bhl\.\s*r\.?(?=\s|\d|$)/gi,"hlevske reje "],[/\bsuh\.\s*sa[a-zčšž]*/gi,"suho sadje"]];
 const POST=[[/\bkrompir pire/i,"krompirjev pire"],[/\bkrompir palčke/i,"krompirjeve palčke"],[/\bpalčke arašidi/i,"arašidove palčke"],[/\bjogurt grški način/i,"jogurt na grški način"]];
@@ -435,6 +474,8 @@ function expandTok(w,dotted){const f=fold(w);
  if(VIX[f])return VIX[f];
  const a=ABBR[f];if(a&&(dotted||f.length>=4))return VIX[a]||a;
  if(dotted&&f.length>=3){const c=VOCAB.filter(v=>fold(v).startsWith(f));if(c.length==1)return c[0]}
+ /* one letter lost by OCR ("oreki" → oreški, "salam" → salama): accept only when exactly one word fits */
+ if(!dotted&&f.length>=5){let hit=null,n=0;for(const g of VKEYS){if(g.length!=f.length+1)continue;let i=0;while(i<f.length&&f[i]==g[i])i++;if(g.slice(0,i)+g.slice(i+1)==f){hit=VIX[g];n++}}if(n==1)return hit}
  return null}
 const pcache=new Map();
 function pretty(name){name=String(name||"");if(pcache.has(name))return pcache.get(name);
@@ -476,7 +517,7 @@ function vFix(all){const F=fixCands(all);fixList=F.map(x=>({key:x.key,name:x.nam
  return `<div class="card"><h2>🔤 Fix names (${F.length})</h2><p class="mut">Receipts shorten names and drop č/š/ž. Check the spelling, change it if needed, then ✓ – all past receipt lines get the new name and future receipts are renamed automatically. ✕ keeps the receipt spelling.</p>
  ${F.slice(0,showAllFix?F.length:8).map((x,k)=>`<div style="padding:6px 0;border-bottom:1px solid var(--b)"><span class="mut">🧾 ${esc(x.name)} · ${esc([...x.stores].join(", "))}</span>
  <div class="row" style="margin-top:3px"><input id="fn${k}" class="grow" value="${esc(pretty(x.name))}" onkeydown="if(event.key=='Enter')fixOne(${k})"><button class="btn sm" onclick="fixOne(${k})">✓</button><button class="btn s sm" title="Keep receipt spelling" onclick="keepName(${k})">✕</button></div></div>`).join("")}
- <div class="row" style="margin-top:8px"><button class="btn sm" onclick="fixAll()">✓ Apply all ${F.length}</button>${F.length>8&&!showAllFix?`<button class="btn s sm" onclick="showAllFix=1;render()">Show all</button>`:""}</div></div>`}
+ ${charBar()}<div class="row" style="margin-top:8px"><button class="btn sm" onclick="fixAll()">✓ Apply all ${F.length}</button>${F.length>8&&!showAllFix?`<button class="btn s sm" onclick="showAllFix=1;render()">Show all</button>`:""}</div></div>`}
 function fixOne(k){const f=fixList[k],e=$("#fn"+k);if(f&&e)renameProd(f.key,e.value)}
 function keepName(k){const f=fixList[k];if(!f)return;addAsIs(f.name);save();render()}
 function fixAll(){const F=fixList.slice();if(!confirm(`Rename ${F.length} product(s) to the suggested names?`))return;let n=0;
@@ -508,13 +549,41 @@ function cropped(){const s=crop.src,r=crop.r;if(!r)return s;const X=Math.min(r.x
  const c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(s,X,Y,W,H,0,0,W,H);return c}
 function prepCanvas(src,targetW){const sc=Math.min(2.5,(targetW||2000)/src.width),c=document.createElement("canvas");c.width=src.width*sc;c.height=src.height*sc;
  const x=c.getContext("2d");x.filter="grayscale(1) contrast(1.6)";x.drawImage(src,0,0,c.width,c.height);return c}
+/* receipt photo → clean grey image: divides by the local paper brightness (removes shadows / uneven light) and stretches contrast.
+   Plain JS on purpose: iOS Safari ignores canvas ctx.filter, so the old grayscale/contrast step did nothing there. Leaflets keep prepCanvas. */
+function prepReceipt(src,targetW){
+ const sc=Math.min(2.5,(targetW||1800)/src.width),W=Math.max(1,Math.round(src.width*sc)),H=Math.max(1,Math.round(src.height*sc)),
+  c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(src,0,0,W,H);
+ const im=x.getImageData(0,0,W,H),d=im.data,N=W*H,g=new Uint8ClampedArray(N);
+ for(let i=0,p=0;i<N;i++,p+=4)g[i]=(d[p]*77+d[p+1]*150+d[p+2]*29)>>8;
+ const gw=(W+7)>>3,gh=(H+7)>>3;let m=new Uint8Array(gw*gh);
+ for(let y=0;y<H;y++){const r=(y>>3)*gw,o=y*W;for(let xx=0;xx<W;xx++){const k=r+(xx>>3),v=g[o+xx];if(v>m[k])m[k]=v}}   // brightest pixel of every 8×8 block ≈ paper
+ const sep=(a,R,fn)=>{const t=new Uint8Array(a.length),u=new Uint8Array(a.length);
+  for(let y=0;y<gh;y++)for(let xx=0;xx<gw;xx++){let v=fn.i;for(let k=Math.max(0,xx-R);k<=Math.min(gw-1,xx+R);k++)v=fn.f(v,a[y*gw+k]);t[y*gw+xx]=fn.o?fn.o(v,Math.min(gw-1,xx+R)-Math.max(0,xx-R)+1):v}
+  for(let y=0;y<gh;y++)for(let xx=0;xx<gw;xx++){let v=fn.i;for(let k=Math.max(0,y-R);k<=Math.min(gh-1,y+R);k++)v=fn.f(v,t[k*gw+xx]);u[y*gw+xx]=fn.o?fn.o(v,Math.min(gh-1,y+R)-Math.max(0,y-R)+1):v}
+  return u};
+ m=sep(m,3,{i:0,f:Math.max});                                           // widen over the ink strokes (window ≈ 56 px)
+ m=sep(m,2,{i:0,f:(a,b)=>a+b,o:(v,n)=>v/n});                            // smooth
+ const out=new Uint8ClampedArray(N),hist=new Uint32Array(256),X0=new Int32Array(W),XW=new Float32Array(W);
+ for(let xx=0;xx<W;xx++){const f=Math.min(gw-1,Math.max(0,(xx+.5)/8-.5)),i=Math.min(gw-2<0?0:gw-2,f|0);X0[xx]=i;XW[xx]=gw>1?f-i:0}
+ for(let y=0;y<H;y++){const f=Math.min(gh-1,Math.max(0,(y+.5)/8-.5)),j=Math.min(gh-2<0?0:gh-2,f|0),wy=gh>1?f-j:0,r0=j*gw,r1=Math.min(gh-1,j+1)*gw;
+  for(let xx=0;xx<W;xx++){const i=X0[xx],w=XW[xx],i1=Math.min(gw-1,i+1),bg=Math.max(50,(m[r0+i]*(1-w)+m[r0+i1]*w)*(1-wy)+(m[r1+i]*(1-w)+m[r1+i1]*w)*wy);
+   const v=Math.min(255,g[y*W+xx]*255/bg)|0;out[y*W+xx]=v;hist[v]++}}
+ let acc=0,lo=0;for(let v=0;v<256;v++){acc+=hist[v];if(acc>=N*.01){lo=v;break}}lo=Math.min(lo,170);        // darkest 1% of pixels = ink
+ const k=255/(255-lo);for(let i=0,p=0;i<N;i++,p+=4){const v=Math.max(0,Math.min(255,(out[i]-lo)*k))|0;d[p]=d[p+1]=d[p+2]=v;d[p+3]=255}
+ x.putImageData(im,0,0);return c}
 async function runCrop(){const st=$("#st"),pg=$("#prog i");$("#prog").classList.remove("hide");st.textContent="Preparing…";
  try{if(!window.Tesseract||!navigator.onLine&&!(await ocrReady()))throw new Error("offline");
-  const r=await Tesseract.recognize(prepCanvas(cropped(),1800),"slv+eng",{logger:m=>{if(m.progress!=null){pg.style.width=(m.progress*100)+"%";st.textContent=m.status+"…"}}});
+  let img;try{img=prepReceipt(cropped(),1800)}catch(e){img=prepCanvas(cropped(),1800)}
+  const r=await ocrReceipt(img,m=>{pg.style.width=(m.progress*100)+"%";st.textContent=m.status+"…"});
   draft=parseText(r.data.text);draft.raw=r.data.text;applyAliases(draft);if(crop.pid)await pq("del",crop.pid).catch(()=>{});crop=null;await refreshPending();render();
  }catch(e){if(/offline|fetch|network|load/i.test(e.message)&&!crop.pid){const id=uid();await pq("put",{id,blob:crop.blob,date:iso(new Date())}).catch(()=>{});crop=null;await refreshPending();render();toast("No connection – photo saved. Read it later from the Scan tab.")}
   else st.textContent="⚠️ "+e.message}}
-async function ocrReady(){try{return !!(await caches.match("https://tessdata.projectnaptha.com/4.0.0/slv.traineddata.gz"))}catch(e){return false}}
+/* slv has č š ž but no ć đ (Croatian/Bosnian products); hrv adds them. If hrv cannot be loaded we fall back to slv+eng. */
+const OCR_LANG="slv+hrv+eng";
+const ocrReady=async()=>{try{return (await Promise.all(["slv","hrv","eng"].map(l=>caches.match(`https://tessdata.projectnaptha.com/4.0.0/${l}.traineddata.gz`)))).every(Boolean)}catch(e){return false}};
+async function ocrReceipt(canvas,onp){const run=l=>Tesseract.recognize(canvas,l,{logger:m=>{if(m.progress!=null&&onp)onp(m)}});
+ try{return await run(OCR_LANG)}catch(e){if(/traineddata|language|lang|load|fetch|network/i.test(String(e&&e.message||e))&&navigator.onLine)return await run("slv+eng");throw e}}
 /* tiny IndexedDB queue for photos taken offline */
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open("kosarica",1);r.onupgradeneeded=()=>r.result.createObjectStore("pending",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function pq(op,val){const d=await idb();return new Promise((ok,no)=>{const s=d.transaction("pending",op=="list"?"readonly":"readwrite").objectStore("pending");const r=op=="put"?s.put(val):op=="del"?s.delete(val):s.getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
@@ -546,7 +615,7 @@ const loadScript=src=>new Promise((ok,no)=>{if(document.querySelector(`script[sr
 const today=()=>iso(new Date());
 const activeOffers=()=>db.offers.filter(o=>o.to>=today()&&o.from<=iso(new Date(Date.now()+7*864e5)));
 /* split a text box like "SIR TUŠ 2,49" into name + price boxes */
-function splitBoxes(B){const out=[];B.forEach(b=>{const m=b.s.match(/^(.*[A-Za-zČŠŽčšž].*?)\s+(\d{1,3}[.,]\d{2})\s*(?:€|EUR)?$/);
+function splitBoxes(B){const out=[];B.forEach(b=>{const m=b.s.match(/^(.*[A-Za-zČŠŽčšžĆćĐđ].*?)\s+(\d{1,3}[.,]\d{2})\s*(?:€|EUR)?$/);
  if(m){const f=m[1].length/b.s.length;out.push({...b,s:m[1],w:b.w*f});out.push({...b,s:m[2],x:b.x+b.w*f,w:b.w*(1-f)})}else out.push(b)});return out}
 const OJUNK=/^(super|cena|cene|akcija|akcijska|popust|novo|s|z|in|ali|tu[šs]|klub|kartico|ve[čc]|vrst|odli[čc]na|ponudba|hiper|izbrani|marketi|samo|le|do|od|eur|€|&|•|ugodno|top|hit|redna|pc30|prihranek|najni[žz]ja|plus|lidl|spar|hofer|mercator|eurospin|sve[žz]e|okusno|\W+)$/i;
 function offersFromBoxes(B0){const B=splitBoxes(B0.filter(b=>b.s&&b.s.trim()));if(!B.length)return[];
@@ -562,16 +631,16 @@ function offersFromBoxes(B0){const B=splitBoxes(B0.filter(b=>b.s&&b.s.trim()));i
   const dist=(a,b)=>Math.hypot(cx(a.b)-cx(b.b),a.b.y-b.b.y);
   const reg=P.find(r=>r!==q&&!taken.has(r)&&r.b.h<h*.9&&r.p>q.p*1.03&&r.p<q.p*4&&dist(r,q)<4*h&&!P.some(o=>o!==q&&o!==r&&o.b.h>=h*.9&&dist(o,r)<dist(q,r)));if(reg)taken.add(reg);
   let seed=null,best=1e9;
-  B.forEach((c,j)=>{if(isP.has(j)||!/[A-Za-zČŠŽčšž]{3}/.test(c.s)||OJUNK.test(c.s.trim()))return;const dx=Math.abs(cx(c)-cx(q.b)),dy=q.b.y-c.y;
+  B.forEach((c,j)=>{if(isP.has(j)||!/[A-Za-zČŠŽčšžĆćĐđ]{3}/.test(c.s)||OJUNK.test(c.s.trim()))return;const dx=Math.abs(cx(c)-cx(q.b)),dy=q.b.y-c.y;
    const sameLine=Math.abs(dy)<h*.6&&c.x<q.b.x;if(dy<-1.5*h||dy>10*h||(dx>8*h&&!sameLine))return;const sc=dx*.6+(dy<0?-dy*2:dy);if(sc<best){best=sc;seed=c}});
   if(!seed)continue;
   /* climb to the first line of this product's text block, then read up to 3 lines down (stopping at the price) */
   const near=(c,ref)=>c.x<ref.x+ref.w+3*ref.h&&c.x+c.w>ref.x-3*ref.h;
-  for(let k=0;k<3;k++){const up=B.filter((c,j)=>!isP.has(j)&&/[A-Za-zČŠŽčšž]{2}/.test(c.s)&&c.y<seed.y-seed.h*.3&&seed.y-c.y<seed.h*2&&near(c,seed)).sort((a,b)=>b.y-a.y)[0];if(!up)break;seed=up}
+  for(let k=0;k<3;k++){const up=B.filter((c,j)=>!isP.has(j)&&/[A-Za-zČŠŽčšžĆćĐđ]{2}/.test(c.s)&&c.y<seed.y-seed.h*.3&&seed.y-c.y<seed.h*2&&near(c,seed)).sort((a,b)=>b.y-a.y)[0];if(!up)break;seed=up}
   const lineBoxes=y=>B.filter((c,j)=>!isP.has(j)&&Math.abs(c.y-y)<seed.h*.6&&near(c,seed)).sort((a,b)=>a.x-b.x);
   let name="",y=seed.y;for(let k=0;k<4;k++){const L=lineBoxes(y);if(!L.length||y>q.b.y+h*.3)break;name+=" "+L.map(c=>c.s).join(" ");y=Math.max(...L.map(c=>c.y))+Math.max(...L.map(c=>c.h))*1.2}
   name=name.replace(/[•·]/g," ").split(/\s+/).filter(w=>!OJUNK.test(w)||/^(s|z|in)$/i.test(w)).join(" ").replace(/\s+/g," ").trim().slice(0,80);
-  if((name.match(/[A-Za-zČŠŽčšž]/g)||[]).length<3)continue;
+  if((name.match(/[A-Za-zČŠŽčšžĆćĐđ]/g)||[]).length<3)continue;
   out.push({name,price:q.p,reg:reg?reg.p:null})}
  const seen=new Set();return out.filter(o=>{const k=o.name.toLowerCase()+o.price;if(seen.has(k))return false;seen.add(k);return true})}
 async function ocrBoxes(canvas,onp){if(!window.Tesseract)throw new Error("OCR library not loaded – check internet");
