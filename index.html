@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<title>Košarica – Receipt Tracker</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+:root{--g:#14532d;--g2:#16a34a;--bg:#f6f7f5;--c:#fff;--t:#1c1917;--m:#78716c;--b:#e7e5e4;--r:#dc2626}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--t);padding-bottom:80px}
+header{background:var(--g);color:#fff;padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top))}header h1{margin:0;font-size:19px}
+main{padding:12px;max-width:760px;margin:auto}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--b);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:10px 2px;font-size:12px;color:var(--m)}nav button.on{color:var(--g);font-weight:700}
+nav b{display:block;font-size:20px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:12px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:12px 0 6px;color:var(--m)}
+.btn{background:var(--g2);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:600}
+.btn.s{background:#e7e5e4;color:var(--t)}.btn.d{background:var(--r)}.btn.sm{padding:5px 9px;font-size:13px}
+input,select{font:inherit;padding:7px;border:1px solid var(--b);border-radius:8px;width:100%;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:6px 4px;border-bottom:1px solid var(--b);text-align:left;vertical-align:top}
+th{color:var(--m);font-weight:600;font-size:12px}.r{text-align:right}.mut{color:var(--m);font-size:12.5px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpi{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:10px}
+.kpi span{font-size:12px;color:var(--m)}.kpi b{display:block;font-size:20px}
+.bar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}.bar i{display:block;height:14px;background:var(--g2);border-radius:4px}
+.bar .l{width:78px;flex:none;color:var(--m)}.bar .v{flex:none;width:64px;text-align:right}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+.tag{display:inline-block;background:#dcfce7;color:var(--g);border-radius:6px;padding:1px 6px;font-size:11px;margin-left:4px}
+.ed td input{padding:5px;font-size:13px}.hide{display:none}
+#prog{height:6px;background:var(--b);border-radius:3px;overflow:hidden;margin-top:8px}#prog i{display:block;height:100%;width:0;background:var(--g2)}
+li.done{text-decoration:line-through;color:var(--m)}ul.list{list-style:none;padding:0;margin:0}ul.list li{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--b)}
+ul.list input[type=checkbox]{width:20px;height:20px}
+details summary{cursor:pointer;color:var(--m);font-size:13px}pre{white-space:pre-wrap;font-size:11px;background:#fafaf9;padding:8px;border-radius:8px}
+</style>
+</head>
+<body>
+<header><h1>🧾 Košarica</h1><div style="font-size:12px;opacity:.8">Receipts → prices, spending & shopping list</div></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<input type="file" id="file" accept="image/*" class="hide">
+<script>
+const TABS=[["scan","📷","Scan"],["stats","📊","Spending"],["items","🏷️","Products"],["list","🛒","List"],["rec","🧾","Receipts"]];
+let tab="scan",draft=null,itemSort="spent";
+const KEY="kosarica-v1";
+const SEED={receipts:[{id:"r1",store:"Hofer",address:"Kranjska cesta 1, 1225 Lukovica",date:"2026-11-30",total:46.33,items:[
+["310889","Pusta skuta 1kg",4,6.76,"Popust 50% (−6,76)"],["166620","Paradižnik 1kg",1,2.49],["193905","Pas.paradižnik 700g",1,1.05],["511918","Delikat.kumar. 670g",1,1.25],["106968","Kromp.pire 345g",1,1.28],["310849","Linške oči 400g",1,2.19],["202687","Cottage sir 200g",2,1.48],["151829","Mak/oreh pot. 600g",1,3.29],["522010","Mlečni kruhki 480g",1,1.99],["521541","Jog.grš.nač. 4x150g",1,1.79],["631900","Metuljčki 500g",1,0.95],["669220","Peresniki 500g",1,0.99],["644536","Roglj. s pistacijo",3,2.07],["510108","Hurricorn 125g",1,1.29],["156292","Kromp. palčke 125g",1,0.77],["692818","Detergent",1,0.95],["310822","Jajca hl.r. 10/1 L",1,2.30],["626750","Meš.oreš.in suh.sa",1,2.42],["310584","Palčke arašid. 150g",1,0.65],["154214","Indijs.oreški 200g",1,1.99],["108077","Karamel.vaflji 80g",2,1.30],["504905","Koruza za pok. 500g",1,1.19],["157241","Hrust.mix 300g",1,0.99],["156489","Indijski oreš. 200g",1,2.07],["745724","Čebula rumena 2kg",1,1.89],["112058","Sadna kaša 100g",2,0.94]
+].map(([code,name,qty,total,note])=>({code,name,qty,total,note:note||""}))}],list:[],pinned:[]};
+let db;try{db=JSON.parse(localStorage.getItem(KEY))||SEED}catch(e){db=SEED}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};save();
+const $=s=>document.querySelector(s),eur=n=>(n||0).toFixed(2).replace(".",",")+" €",esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=s=>parseFloat(String(s).replace(/\s/g,"").replace(",","."))||0;
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+/* size parsing: "4x150g" → 0.6 kg ; "2kg" ; "700g" ; "1 L" */
+function size(name){const n=name.toLowerCase().replace(",",".");
+ let m=n.match(/(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*(kg|g|ml|l)\b/);let k=1;
+ if(m){k=+m[1];m=[0,m[2],m[3]]}else m=n.match(/(\d+(?:\.\d+)?)\s*(kg|g|ml|l)\b/);
+ if(!m)return null;let v=+m[1]*k,u=m[2];
+ if(u=="g")return{v:v/1000,u:"kg"};if(u=="ml")return{v:v/1000,u:"l"};if(u=="kg")return{v,u:"kg"};return{v,u:"l"}}
+const keyOf=it=>(it.code?it.code:"")+"|"+it.name.toLowerCase().replace(/[^a-zčšž0-9]/g,"");
+const allItems=()=>db.receipts.flatMap(r=>r.items.map(i=>({...i,store:r.store,date:r.date,rid:r.id})));
+
+/* ---------- OCR + parsing ---------- */
+const STORES=["HOFER","LIDL","SPAR","INTERSPAR","MERCATOR","TUŠ","ENGROTUŠ","DM","MÜLLER","EUROSPIN","JAGER","BAUHAUS","OBI","PETROL","IKEA"];
+function parseText(t){
+ const lines=t.split(/\n/).map(l=>l.replace(/\s+/g," ").trim()).filter(Boolean);
+ let store="",date="",total=0,address="";const items=[];let pendingQty=null;
+ for(const l of lines){const U=l.toUpperCase();
+  if(!store){const s=STORES.find(s=>U.includes(s));if(s)store=s[0]+s.slice(1).toLowerCase()}
+  if(!address&&/\d{4}\s+[A-ZČŠŽ][a-zčšž]+/.test(l)&&/cesta|ulica|ul\.|trg|\d{4}/i.test(l)&&!/\d+[.,]\d{2}\s*[A-E]?$/.test(l))address=l;
+  const d=l.match(/(\d{1,2})[.\/](\d{1,2})[.\/](20\d{2})/);if(d&&!date)date=`${d[3]}-${d[2].padStart(2,"0")}-${d[1].padStart(2,"0")}`;
+  if(/ZNESEK|SKUPAJ|ZA PLA|CENA\s+\d|TOTAL/i.test(U)){const m=l.match(/(\d+[.,]\d{2})\s*$/);if(m)total=num(m[1]);continue}
+  const q=l.match(/^(\d+(?:[.,]\d+)?)\s*[xX×*]\s*(\d+[.,]\d{2})\s*$/);if(q){pendingQty=num(q[1]);continue}
+  if(/POPUST|ZNI[ŽZ]ANJE|AKCIJA|KUPON/i.test(U)){const m=l.match(/(-?\d+[.,]\d{2})\s*[A-E]?\s*$/);if(m&&items.length){const it=items[items.length-1];it.total=+(it.total-Math.abs(num(m[1]))).toFixed(2);it.note="Popust "+m[1]}continue}
+  if(/DDV|NETO|MASTERCARD|VISA|KARTIC|GOTOVINA|VRAČILO|IZDEL|EUR\s*$|^\W*EUR/i.test(U))continue;
+  let m=l.match(/^(\d{4,7})\s+(.+?)\s+(-?\d+[.,]\d{2})\s*[A-E]?$/);let code="",name,price;
+  if(m){code=m[1];name=m[2];price=num(m[3])}else{m=l.match(/^([A-Za-zČŠŽčšž].{2,}?)\s+(-?\d+[.,]\d{2})\s*[A-E]$/);if(!m)continue;name=m[1];price=num(m[2])}
+  const qty=pendingQty||1;pendingQty=null;
+  const prev=items.find(i=>i.code&&i.code===code&&i.name===name&&!i.note);
+  if(prev&&qty==1){prev.qty++;prev.total=+(prev.total+price).toFixed(2)}else items.push({code,name,qty,total:price,note:""});
+ }
+ return{id:uid(),store:store||"",address,date:date||new Date().toISOString().slice(0,10),total,items};
+}
+async function prep(file){const img=await createImageBitmap(file);const sc=Math.min(2,2400/img.width);const c=document.createElement("canvas");
+ c.width=img.width*sc;c.height=img.height*sc;const x=c.getContext("2d");x.filter="grayscale(1) contrast(1.6)";x.drawImage(img,0,0,c.width,c.height);return c}
+async function scan(file){
+ const st=$("#st"),pg=$("#prog i");st.textContent="Preparing image…";$("#prog").classList.remove("hide");
+ try{if(!window.Tesseract)throw new Error("OCR library not loaded – check internet");
+  const c=await prep(file);
+  const r=await Tesseract.recognize(c,"slv+eng",{logger:m=>{if(m.progress!=null){pg.style.width=(m.progress*100)+"%";st.textContent=m.status+"…"}}});
+  draft=parseText(r.data.text);draft.raw=r.data.text;render();
+ }catch(e){st.textContent="⚠️ "+e.message}}
+
+/* ---------- views ---------- */
+function vScan(){
+ if(draft)return vEdit();
+ return `<div class="card"><h2>Add a receipt</h2><p class="mut">Take a photo of the receipt (flat, good light, whole receipt in frame). Text is read on your phone – nothing is uploaded. You can fix every line before saving.</p>
+ <div class="row"><button class="btn" onclick="$('#file').click()">📷 Scan receipt</button><button class="btn s" onclick="newManual()">✍️ Enter manually</button></div>
+ <div id="prog" class="hide"><i></i></div><div id="st" class="mut" style="margin-top:6px"></div></div>
+ ${vKpis()}
+ <div class="card"><h2>Latest receipt</h2>${db.receipts.length?recRow([...db.receipts].sort((a,b)=>b.date.localeCompare(a.date))[0]):"<p class='mut'>None yet</p>"}</div>`}
+function newManual(){draft={id:uid(),store:"",address:"",date:new Date().toISOString().slice(0,10),total:0,items:[{code:"",name:"",qty:1,total:0,note:""}]};render()}
+function vEdit(){const d=draft,sum=d.items.reduce((s,i)=>s+num(i.total),0),diff=d.total?Math.abs(sum-d.total):0;
+ return `<div class="card"><h2>Check & save</h2>
+ <div class="row"><div class="grow"><span class="mut">Store</span><input value="${esc(d.store)}" oninput="draft.store=this.value" list="stl"></div><div style="width:150px"><span class="mut">Date</span><input type="date" value="${d.date}" oninput="draft.date=this.value"></div></div>
+ <datalist id="stl">${[...new Set(db.receipts.map(r=>r.store).concat(STORES.map(s=>s[0]+s.slice(1).toLowerCase())))].map(s=>`<option>${esc(s)}`).join("")}</datalist>
+ <table class="ed" style="margin-top:8px"><tr><th style="width:62px">Code</th><th>Product</th><th style="width:46px">Qty</th><th style="width:70px">Total €</th><th></th></tr>
+ ${d.items.map((i,k)=>`<tr><td><input value="${esc(i.code)}" oninput="draft.items[${k}].code=this.value"></td><td><input value="${esc(i.name)}" oninput="draft.items[${k}].name=this.value"></td><td><input inputmode="decimal" value="${i.qty}" oninput="draft.items[${k}].qty=num(this.value)"></td><td><input inputmode="decimal" value="${String(i.total).replace(".",",")}" onchange="draft.items[${k}].total=num(this.value);render()"></td><td><button class="btn s sm" onclick="draft.items.splice(${k},1);render()">✕</button></td></tr>`).join("")}
+ </table>
+ <button class="btn s sm" style="margin-top:8px" onclick="draft.items.push({code:'',name:'',qty:1,total:0,note:''});render()">+ line</button>
+ <p>Items sum: <b>${eur(sum)}</b> · Receipt total: <input style="width:90px;display:inline" inputmode="decimal" value="${String(d.total||"").replace(".",",")}" onchange="draft.total=num(this.value);render()">
+ ${diff>0.009?`<br><span style="color:var(--r)">⚠️ Difference ${eur(diff)} – check lines</span>`:d.total?" ✅":""}</p>
+ <div class="row"><button class="btn" onclick="saveDraft()">💾 Save receipt</button><button class="btn s" onclick="draft=null;render()">Cancel</button></div>
+ ${d.raw?`<details style="margin-top:10px"><summary>Raw OCR text</summary><pre>${esc(d.raw)}</pre></details>`:""}</div>`}
+function saveDraft(){const d=draft;d.items=d.items.filter(i=>i.name.trim());if(!d.items.length)return alert("No items");
+ if(!d.total)d.total=+d.items.reduce((s,i)=>s+num(i.total),0).toFixed(2);delete d.raw;
+ const i=db.receipts.findIndex(r=>r.id==d.id);i>=0?db.receipts[i]=d:db.receipts.push(d);draft=null;save();tab="rec";render()}
+
+function inRange(d,from){return d>=from}
+function iso(dt){return dt.toISOString().slice(0,10)}
+function vKpis(){const now=new Date(),today=iso(now),mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));
+ const m1=today.slice(0,8)+"01",sumF=f=>db.receipts.filter(r=>r.date>=f).reduce((s,r)=>s+r.total,0);
+ return `<div class="kpis"><div class="kpi"><span>Today</span><b>${eur(sumF(today))}</b></div><div class="kpi"><span>This week</span><b>${eur(sumF(iso(mon)))}</b></div><div class="kpi"><span>This month</span><b>${eur(sumF(m1))}</b></div></div><br>`}
+function bars(obj,limit){const e=Object.entries(obj).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,limit||12),mx=Math.max(...e.map(x=>x[1]),1);
+ return e.map(([k,v])=>`<div class="bar"><span class="l">${esc(k)}</span><span class="grow"><i style="width:${v/mx*100}%"></i></span><span class="v">${eur(v)}</span></div>`).join("")||"<p class='mut'>No data</p>"}
+function weekKey(ds){const d=new Date(ds),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);
+ const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+"-W"+String(Math.ceil(((t-y)/864e5+1)/7)).padStart(2,"0")}
+function vStats(){const by=f=>db.receipts.reduce((o,r)=>(o[f(r)]=(o[f(r)]||0)+r.total,o),{});
+ const st={};db.receipts.forEach(r=>st[r.store||"?"]=(st[r.store||"?"]||0)+r.total);
+ const n=db.receipts.length,tot=db.receipts.reduce((s,r)=>s+r.total,0);
+ const months=Object.keys(by(r=>r.date.slice(0,7))).length||1;
+ return vKpis()+`<div class="card"><h2>Monthly</h2>${bars(by(r=>r.date.slice(0,7)))}<p class="mut">Avg per month: ${eur(tot/months)} · ${n} receipts · avg basket ${eur(n?tot/n:0)}</p></div>
+ <div class="card"><h2>Weekly</h2>${bars(by(r=>weekKey(r.date)),8)}</div>
+ <div class="card"><h2>Daily</h2>${bars(by(r=>r.date.slice(5)),10)}</div>
+ <div class="card"><h2>By store</h2>${Object.entries(st).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar"><span class="l">${esc(k)}</span><span class="grow"><i style="width:${v/tot*100}%"></i></span><span class="v">${eur(v)}</span></div>`).join("")}</div>`}
+
+function aggregate(){const m={};
+ for(const i of allItems()){const k=keyOf(i);const a=m[k]||(m[k]={key:k,name:i.name,code:i.code,stores:new Set(),dates:[],qty:0,spent:0,buys:[]});
+  a.stores.add(i.store);a.dates.push(i.date);a.qty+=num(i.qty);a.spent+=num(i.total);a.buys.push({d:i.date,u:num(i.total)/(num(i.qty)||1),s:i.store});}
+ const now=Date.now();
+ return Object.values(m).map(a=>{const ds=[...new Set(a.dates)].sort();a.times=ds.length;a.last=ds[ds.length-1];a.buys.sort((x,y)=>x.d.localeCompare(y.d));
+  a.lastUnit=a.buys[a.buys.length-1].u;a.minUnit=Math.min(...a.buys.map(b=>b.u));a.maxUnit=Math.max(...a.buys.map(b=>b.u));
+  const sz=size(a.name);a.perKg=sz?a.lastUnit/sz.v:null;a.sizeU=sz?sz.u:"";
+  a.interval=ds.length>1?(new Date(ds[ds.length-1])-new Date(ds[0]))/864e5/(ds.length-1):null;
+  a.recurring=ds.length>=2&&a.interval<=45;a.pinned=db.pinned.includes(a.key);
+  const span=Math.max(30,(now-new Date(ds[0]))/864e5);a.perMonth=a.qty/span*30;return a})}
+function vItems(){let a=aggregate();const s={spent:(x,y)=>y.spent-x.spent,times:(x,y)=>y.times-x.times,name:(x,y)=>x.name.localeCompare(y.name),last:(x,y)=>y.last.localeCompare(x.last)}[itemSort];a.sort(s);
+ const f=($("#flt")||{}).value||"";if(f)a=a.filter(x=>x.name.toLowerCase().includes(f.toLowerCase()));
+ return `<div class="card"><div class="row"><input id="flt" class="grow" placeholder="Search product…" value="${esc(f)}" oninput="render(true)">
+ <select style="width:130px" onchange="itemSort=this.value;render()">${[["spent","Most spent"],["times","Most bought"],["last","Recent"],["name","A–Z"]].map(([v,l])=>`<option value="${v}" ${v==itemSort?"selected":""}>${l}</option>`).join("")}</select></div>
+ <table style="margin-top:8px"><tr><th>Product</th><th class="r">Price</th><th class="r">€/kg·l</th><th class="r">Spent</th></tr>
+ ${a.map(x=>`<tr><td>${esc(x.name)}${x.recurring?'<span class="tag">recurring</span>':""}<br><span class="mut">${x.code?"#"+esc(x.code)+" · ":""}${[...x.stores].join(", ")} · ${x.times}× · qty ${+x.qty.toFixed(2)}${x.interval?" · every ~"+Math.round(x.interval)+"d":""}${x.minUnit!=x.maxUnit?" · "+eur(x.minUnit)+"–"+eur(x.maxUnit):""}</span></td>
+ <td class="r">${eur(x.lastUnit)}</td><td class="r">${x.perKg?eur(x.perKg)+"<br><span class='mut'>/"+x.sizeU+"</span>":"–"}</td><td class="r">${eur(x.spent)}<br><button class="btn s sm" onclick="pin('${esc(x.key)}')">${x.pinned?"★":"☆"}</button></td></tr>`).join("")}</table>
+ <p class="mut">★ = always put on shopping list. Recurring = bought on 2+ days, about every ≤45 days.</p></div>`}
+function pin(k){const i=db.pinned.indexOf(k);i>=0?db.pinned.splice(i,1):db.pinned.push(k);save();render()}
+
+function genList(){const a=aggregate().filter(x=>x.recurring||x.pinned);
+ const have=new Set(db.list.map(l=>l.key));
+ a.forEach(x=>{if(!have.has(x.key))db.list.push({id:uid(),key:x.key,name:x.name,qty:Math.max(1,Math.round(x.perMonth)),price:x.lastUnit,store:[...x.stores][0],done:false})});
+ if(!a.length)alert("Not enough history yet – after a few receipts, recurring items appear automatically. Star (☆) products in Products to always include them.");
+ save();render()}
+function vList(){const L=db.list,est=L.filter(l=>!l.done).reduce((s,l)=>s+(l.price||0)*(l.qty||1),0);
+ const byStore={};L.forEach(l=>(byStore[l.store||"Other"]=byStore[l.store||"Other"]||[]).push(l));
+ return `<div class="card"><h2>Shopping list</h2><div class="row"><button class="btn" onclick="genList()">✨ Build from history</button><button class="btn s" onclick="db.list=db.list.filter(l=>!l.done);save();render()">Clear ticked</button><button class="btn s" onclick="if(confirm('Empty list?')){db.list=[];save();render()}">Empty</button></div>
+ <div class="row" style="margin-top:8px"><input id="nl" class="grow" placeholder="Add item…" onkeydown="if(event.key=='Enter')addL()"><button class="btn sm" onclick="addL()">Add</button></div>
+ ${Object.entries(byStore).map(([s,ls])=>`<h3>${esc(s)}</h3><ul class="list">${ls.map(l=>`<li class="${l.done?"done":""}"><input type="checkbox" ${l.done?"checked":""} onchange="tg('${l.id}')"><span class="grow">${esc(l.name)}</span><span class="mut">${l.qty}×${l.price?" · "+eur(l.price*l.qty):""}</span><button class="btn s sm" onclick="db.list=db.list.filter(x=>x.id!='${l.id}');save();render()">✕</button></li>`).join("")}</ul>`).join("")||"<p class='mut'>Empty. Tap “Build from history”.</p>"}
+ <p>Estimated: <b>${eur(est)}</b></p></div>`}
+function addL(){const v=$("#nl").value.trim();if(!v)return;const a=aggregate().find(x=>x.name.toLowerCase().includes(v.toLowerCase()));
+ db.list.push({id:uid(),key:a?a.key:"",name:a?a.name:v,qty:1,price:a?a.lastUnit:0,store:a?[...a.stores][0]:"",done:false});save();render()}
+function tg(id){const l=db.list.find(x=>x.id==id);l.done=!l.done;save();render()}
+
+function recRow(r){return `<div class="row"><div class="grow"><b>${esc(r.store||"?")}</b> · ${r.date.split("-").reverse().join(".")}<br><span class="mut">${r.items.length} lines${r.address?" · "+esc(r.address):""}</span></div><b>${eur(r.total)}</b></div>`}
+function vRec(){const R=[...db.receipts].sort((a,b)=>b.date.localeCompare(a.date));
+ return R.map(r=>`<div class="card">${recRow(r)}<details><summary>Show items</summary><table>${r.items.map(i=>{const sz=size(i.name),u=num(i.total)/(num(i.qty)||1);return `<tr><td>${esc(i.name)}${i.note?`<br><span class="mut">${esc(i.note)}</span>`:""}</td><td class="r">${i.qty}×${eur(u)}</td><td class="r">${sz?eur(u/sz.v)+"/"+sz.u:""}</td><td class="r"><b>${eur(num(i.total))}</b></td></tr>`}).join("")}</table>
+ <div class="row" style="margin-top:8px"><button class="btn s sm" onclick="draft=JSON.parse(JSON.stringify(db.receipts.find(x=>x.id=='${r.id}')));tab='scan';render()">Edit</button><button class="btn d sm" onclick="if(confirm('Delete receipt?')){db.receipts=db.receipts.filter(x=>x.id!='${r.id}');save();render()}">Delete</button></div></details></div>`).join("")
+ +`<div class="card"><h2>Backup</h2><p class="mut">Data lives only in this browser. Export regularly.</p><div class="row"><button class="btn s" onclick="exp()">⬇️ Export JSON</button><button class="btn s" onclick="imp()">⬆️ Import JSON</button><button class="btn s" onclick="csv()">⬇️ CSV</button></div></div>`}
+function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
+function exp(){dl("kosarica-backup.json",JSON.stringify(db,null,1),"application/json")}
+function csv(){dl("kosarica-items.csv","date;store;code;name;qty;total\n"+allItems().map(i=>[i.date,i.store,i.code,i.name,i.qty,String(i.total).replace(".",",")].join(";")).join("\n"),"text/csv")}
+function imp(){const f=document.createElement("input");f.type="file";f.accept=".json";f.onchange=async()=>{try{const d=JSON.parse(await f.files[0].text());if(!d.receipts)throw 0;db={list:[],pinned:[],...d};save();render()}catch(e){alert("Invalid file")}};f.click()}
+
+function render(keepFocus){
+ $("#nav").innerHTML=TABS.map(([k,ic,l])=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';render()"><b>${ic}</b>${l}</button>`).join("");
+ const pos=keepFocus&&$("#flt")?$("#flt").selectionStart:null;
+ $("#app").innerHTML={scan:vScan,stats:vStats,items:vItems,list:vList,rec:vRec}[tab]();
+ if(pos!=null){const f=$("#flt");f.focus();f.setSelectionRange(pos,pos)}}
+$("#file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)scan(f)};
+render();
+</script>
+</body>
+</html>
