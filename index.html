@@ -52,7 +52,7 @@ const SEED={receipts:[{id:"r1",store:"Hofer",address:"Kranjska cesta 1, 1225 Luk
 ["310889","Pusta skuta 1kg",4,6.76,"Popust 50% (−6,76)"],["166620","Paradižnik 1kg",1,2.49],["193905","Pas.paradižnik 700g",1,1.05],["511918","Delikat.kumar. 670g",1,1.25],["106968","Kromp.pire 345g",1,1.28],["310849","Linške oči 400g",1,2.19],["202687","Cottage sir 200g",2,1.48],["151829","Mak/oreh pot. 600g",1,3.29],["522010","Mlečni kruhki 480g",1,1.99],["521541","Jog.grš.nač. 4x150g",1,1.79],["631900","Metuljčki 500g",1,0.95],["669220","Peresniki 500g",1,0.99],["644536","Roglj. s pistacijo",3,2.07],["510108","Hurricorn 125g",1,1.29],["156292","Kromp. palčke 125g",1,0.77],["692818","Detergent",1,0.95],["310822","Jajca hl.r. 10/1 L",1,2.30],["626750","Meš.oreš.in suh.sa",1,2.42],["310584","Palčke arašid. 150g",1,0.65],["154214","Indijs.oreški 200g",1,1.99],["108077","Karamel.vaflji 80g",2,1.30],["504905","Koruza za pok. 500g",1,1.19],["157241","Hrust.mix 300g",1,0.99],["156489","Indijski oreš. 200g",1,2.07],["745724","Čebula rumena 2kg",1,1.89],["112058","Sadna kaša 100g",2,0.94]
 ].map(([code,name,qty,total,note])=>({code,name,qty,total,note:note||""}))}],list:[],pinned:[]};
 let db;try{db=JSON.parse(localStorage.getItem(KEY))||SEED}catch(e){db=SEED}
-function fixDb(){db.list=db.list||[];db.pinned=db.pinned||[];db.groups=db.groups||{};db.noMatch=db.noMatch||[];db.cats=db.cats||{};db.aliases=db.aliases||{};db.types=db.types||{};db.offers=db.offers||[];db.budget=db.budget||{total:0,cats:{}};db.budget.cats=db.budget.cats||{}}
+function fixDb(){db.list=db.list||[];db.pinned=db.pinned||[];db.groups=db.groups||{};db.noMatch=db.noMatch||[];db.cats=db.cats||{};db.aliases=db.aliases||{};db.types=db.types||{};db.regular=db.regular||[];db.lock=db.lock||{};db.offers=db.offers||[];db.budget=db.budget||{total:0,cats:{}};db.budget.cats=db.budget.cats||{}}
 fixDb();let linkOpen=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};save();
 const $=s=>document.querySelector(s),eur=n=>(n||0).toFixed(2).replace(".",",")+" €",esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -272,10 +272,10 @@ function mergeProd(ak,bk){const A=aggregate().find(x=>x.key==ak);if(!A)return;le
  if(db.groups[bk]&&!db.groups[ak]&&db.groups[bk]!=ak)db.groups[ak]=db.groups[bk];delete db.groups[bk];for(const k in db.groups)if(db.groups[k]==bk)db.groups[k]=ak;
  db.list.forEach(l=>{if(l.key==bk){l.key=ak;l.name=A.name}});save();render();toast(`Merged ${n} line(s) into “${A.name}”. Future receipts get this name automatically.`)}
 function optimiseList(){const A=Object.fromEntries(aggregateC().map(a=>[a.key,a]));let saved=0,moved=0;
- db.list.forEach(l=>{const a=A[l.key];if(!a||!a.best||l.done)return;const b=a.best;
+ let kept=0;db.list.forEach(l=>{const a=A[l.key];if(!a||!a.best||l.done)return;if(l.key&&db.lock[l.key]){kept++;return}const b=a.best;
   const unitThere=a.useKg?b.p*(size(b.name)||{v:1}).v:b.p;
   if(b.s!=l.store&&unitThere<(l.price||Infinity)-0.005){saved+=((l.price||0)-unitThere)*(l.qty||1);moved++;l.was=(l.store||"?")+" "+eur(l.price);if(b.offer)l.amount="akcija do "+b.d.split("-").reverse().slice(0,2).join(".");l.store=b.s;l.price=+unitThere.toFixed(2);if(b.name!=l.name)l.name=b.name}});
- save();render();alert(moved?`Moved ${moved} item(s) to the cheapest store you've seen – about ${eur(saved)} less.`:"Your list already uses the cheapest stores you've seen. Link more products in Products (🔗) to compare.")}
+ save();render();alert(moved?`Moved ${moved} item(s) to the cheapest store you've seen – about ${eur(saved)} less.${kept?` 🔒 ${kept} locked item(s) kept at your store.`:""}`:"Your list already uses the cheapest stores you've seen. Link more products in Products (🔗) to compare.")}
 function exportWatch(){const a=aggregate().filter(x=>x.recurring||x.pinned);
  dl("watchlist.json",JSON.stringify({updated:iso(new Date()),products:a.map(x=>({name:x.name,stores:[...x.stores],lastPrice:+x.lastUnit.toFixed(2),perKg:x.perKg?+x.perKg.toFixed(2):null}))},null,1),"application/json")}
 function pin(k){const i=db.pinned.indexOf(k);i>=0?db.pinned.splice(i,1):db.pinned.push(k);save();render()}
@@ -287,14 +287,24 @@ function genList(){const a=aggregate().filter(x=>x.recurring||x.pinned);
  save();render()}
 function vList(){const L=db.list,est=L.filter(l=>!l.done).reduce((s,l)=>s+(l.price||0)*(l.qty||1),0);
  const byStore={};L.forEach(l=>(byStore[l.store||"Other"]=byStore[l.store||"Other"]||[]).push(l));
- return `<div class="card"><h2>Shopping list</h2><div class="row"><button class="btn" onclick="genList()">✨ Build from history</button><button class="btn s" onclick="optimiseList()">💸 Cheapest stores</button><button class="btn s" onclick="db.list=db.list.filter(l=>!l.done);save();render()">Clear ticked</button><button class="btn s" onclick="if(confirm('Empty list?')){db.list=[];save();render()}">Empty</button></div>
+ return `<div class="card"><h2>Shopping list</h2><div class="row"><button class="btn" onclick="genList()">✨ Build from history</button><button class="btn s" onclick="optimiseList()">💸 Cheapest stores</button><button class="btn s" onclick="loadRegular()">📋 My regular list${db.regular.length?" ("+db.regular.length+")":""}</button><button class="btn s" onclick="saveRegular()">💾 Save as regular</button><button class="btn s" onclick="db.list=db.list.filter(l=>!l.done);save();render()">Clear ticked</button><button class="btn s" onclick="if(confirm('Empty list?')){db.list=[];save();render()}">Empty</button></div>
  <div class="row" style="margin-top:8px"><input id="nl" class="grow" placeholder="Add item…" onkeydown="if(event.key=='Enter')addL()"><button class="btn sm" onclick="addL()">Add</button></div>
- ${Object.entries(byStore).map(([s,ls])=>`<h3>${esc(s)}</h3><ul class="list">${ls.map(l=>`<li class="${l.done?"done":""}"><input type="checkbox" ${l.done?"checked":""} onchange="tg('${l.id}')"><span class="grow">${esc(l.name)}${l.amount||l.src?`<br><span class="mut">${esc([l.amount,l.src?"from "+l.src:""].filter(Boolean).join(" · "))}</span>`:""}${l.was?`<br><span class="mut">was ${esc(l.was)}</span>`:""}</span><span class="mut">${l.qty}×${l.price?" · "+eur(l.price*l.qty):""}</span><button class="btn s sm" onclick="db.list=db.list.filter(x=>x.id!='${l.id}');save();render()">✕</button></li>`).join("")}</ul>`).join("")||"<p class='mut'>Empty. Tap “Build from history”.</p>"}
- <p>Estimated: <b>${eur(est)}</b></p></div>`}
+ ${Object.entries(byStore).map(([s,ls])=>`<h3>${esc(s)}</h3><ul class="list">${ls.map(l=>`<li class="${l.done?"done":""}"><input type="checkbox" ${l.done?"checked":""} onchange="tg('${l.id}')"><span class="grow">${esc(l.name)}${l.amount||l.src?`<br><span class="mut">${esc([l.amount,l.src?"from "+l.src:""].filter(Boolean).join(" · "))}</span>`:""}${l.was?`<br><span class="mut">was ${esc(l.was)}</span>`:""}</span><span class="mut">${l.qty}×${l.price?" · "+eur(l.price*l.qty):""}</span>${l.key?`<button class="btn s sm" title="Always buy at this store" onclick="lockL('${l.id}')">${db.lock[l.key]?"🔒":"🔓"}</button>`:""}<button class="btn s sm" onclick="db.list=db.list.filter(x=>x.id!='${l.id}');save();render()">✕</button></li>`).join("")}</ul>`).join("")||"<p class='mut'>Empty. Tap “Build from history”.</p>"}
+ <p>Estimated: <b>${eur(est)}</b></p><p class="mut">📋 = add your saved regular list · 💾 = save the current list as regular · 🔒 = always buy this product at its store (e.g. Hofer yoghurt), “Cheapest stores” leaves it alone.</p></div>`}
 function addL(){const v=$("#nl").value.trim();if(!v)return;const A=aggregate(),a=A.find(x=>x.name.toLowerCase().includes(v.toLowerCase()))||byType(v,A);
  db.list.push({id:uid(),key:a?a.key:"",name:a?a.name:v,qty:1,price:a?a.lastUnit:0,store:a?[...a.stores][0]:"",done:false});save();render()}
 /* generic name ("jogurt", "mlijeko") → the variant of that type you buy most often */
 function byType(nm,A){const t=autoType(nm)||allTypes().find(x=>x.toLowerCase()==nm.toLowerCase());if(!t)return null;return A.filter(a=>a.type==t).sort((x,y)=>y.times-x.times||y.last.localeCompare(x.last))[0]||null}
+function lockL(id){const l=db.list.find(x=>x.id==id);if(!l||!l.key)return;if(db.lock[l.key])delete db.lock[l.key];else{db.lock[l.key]=l.store||"";toast(`🔒 ${l.name} stays at ${l.store||"this store"} – Cheapest stores won't change it`)}save();render()}
+function saveRegular(){const L=db.list.filter(l=>l.name);if(!L.length)return alert("List is empty – add items first, then save them as your regular list.");
+ if(db.regular.length&&!confirm(`Replace your regular list (${db.regular.length} items) with these ${L.length}?`))return;
+ db.regular=L.map(l=>({key:l.key,name:l.name,qty:l.qty||1,store:l.store||"",amount:l.amount||""}));save();render();toast(`💾 Saved ${L.length} items as your regular list`)}
+function loadRegular(){if(!db.regular.length)return alert("No regular list yet. Build your list once, then tap “💾 Save as regular”.");
+ const A=Object.fromEntries(aggregate().map(a=>[a.key,a])),have=new Set(db.list.filter(l=>!l.done).map(l=>l.key||l.name.toLowerCase()));let n=0;
+ db.regular.forEach(r=>{if(have.has(r.key||r.name.toLowerCase()))return;const a=A[r.key];
+  const store=db.lock[r.key]||r.store||(a?a.buys[a.buys.length-1].s:""),lb=a&&a.lastByStore.find(b=>b.s==store);
+  db.list.push({id:uid(),key:r.key,name:r.name,qty:r.qty,amount:r.amount,price:lb?lb.u:a?a.lastUnit:0,store,done:false});n++});
+ save();render();toast(`📋 Added ${n} item(s) from your regular list`)}
 function tg(id){const l=db.list.find(x=>x.id==id);l.done=!l.done;save();render()}
 
 function recRow(r){return `<div class="row"><div class="grow"><b>${esc(r.store||"?")}</b> · ${r.date.split("-").reverse().join(".")}<br><span class="mut">${r.items.length} lines${r.address?" · "+esc(r.address):""}</span></div><b>${eur(r.total)}</b></div>`}
