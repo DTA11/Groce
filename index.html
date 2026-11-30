@@ -52,7 +52,8 @@ const SEED={receipts:[{id:"r1",store:"Hofer",address:"Kranjska cesta 1, 1225 Luk
 ["310889","Pusta skuta 1kg",4,6.76,"Popust 50% (−6,76)"],["166620","Paradižnik 1kg",1,2.49],["193905","Pas.paradižnik 700g",1,1.05],["511918","Delikat.kumar. 670g",1,1.25],["106968","Kromp.pire 345g",1,1.28],["310849","Linške oči 400g",1,2.19],["202687","Cottage sir 200g",2,1.48],["151829","Mak/oreh pot. 600g",1,3.29],["522010","Mlečni kruhki 480g",1,1.99],["521541","Jog.grš.nač. 4x150g",1,1.79],["631900","Metuljčki 500g",1,0.95],["669220","Peresniki 500g",1,0.99],["644536","Roglj. s pistacijo",3,2.07],["510108","Hurricorn 125g",1,1.29],["156292","Kromp. palčke 125g",1,0.77],["692818","Detergent",1,0.95],["310822","Jajca hl.r. 10/1 L",1,2.30],["626750","Meš.oreš.in suh.sa",1,2.42],["310584","Palčke arašid. 150g",1,0.65],["154214","Indijs.oreški 200g",1,1.99],["108077","Karamel.vaflji 80g",2,1.30],["504905","Koruza za pok. 500g",1,1.19],["157241","Hrust.mix 300g",1,0.99],["156489","Indijski oreš. 200g",1,2.07],["745724","Čebula rumena 2kg",1,1.89],["112058","Sadna kaša 100g",2,0.94]
 ].map(([code,name,qty,total,note])=>({code,name,qty,total,note:note||""}))}],list:[],pinned:[]};
 let db;try{db=JSON.parse(localStorage.getItem(KEY))||SEED}catch(e){db=SEED}
-function fixDb(){db.list=db.list||[];db.pinned=db.pinned||[];db.groups=db.groups||{};db.noMatch=db.noMatch||[];db.cats=db.cats||{};db.aliases=db.aliases||{};db.types=db.types||{};db.regular=db.regular||[];db.lock=db.lock||{};db.offers=db.offers||[];db.budget=db.budget||{total:0,cats:{}};db.budget.cats=db.budget.cats||{}}
+let ASIS=new Set(); // names (lowercase) shown exactly as stored: approved, renamed by you, or "keep receipt spelling"
+function fixDb(){db.asIs=db.asIs||[];ASIS=new Set(db.asIs);db.list=db.list||[];db.pinned=db.pinned||[];db.groups=db.groups||{};db.noMatch=db.noMatch||[];db.cats=db.cats||{};db.aliases=db.aliases||{};db.types=db.types||{};db.regular=db.regular||[];db.lock=db.lock||{};db.offers=db.offers||[];db.budget=db.budget||{total:0,cats:{}};db.budget.cats=db.budget.cats||{}}
 fixDb();let linkOpen=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};save();
 const $=s=>document.querySelector(s),eur=n=>(n||0).toFixed(2).replace(".",",")+" €",esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -132,7 +133,7 @@ function vScan(){
  <div class="card"><h2>Latest receipt</h2>${db.receipts.length?recRow([...db.receipts].sort((a,b)=>b.date.localeCompare(a.date))[0]):"<p class='mut'>None yet</p>"}</div>`}
 function newManual(){draft={id:uid(),store:"",address:"",date:new Date().toISOString().slice(0,10),total:0,items:[{code:"",name:"",qty:1,total:0,note:""}]};render()}
 function vEdit(){const d=draft,sum=d.items.reduce((s,i)=>s+num(i.total),0),diff=d.total?Math.abs(sum-d.total):0,AM=Object.fromEntries(aggregate().map(a=>[a.key,a]));
- const chk=i=>{const a=AM[keyOf(i)];if(!a||!i.name)return i.learned?'<span class="mut">✓ name learned</span>':'';const u=num(i.total)/(num(i.qty)||1),ref=a.usual||a.lastUnit,r=u/ref-1;return (i.learned?'<span class="mut">✓ learned · </span>':'')+(r>0.1?`<span style="color:var(--r);font-size:12px">📈 +${Math.round(r*100)}% vs ${eur(ref)}</span>`:r<-0.1?`<span style="color:var(--g2);font-size:12px">📉 ${Math.round(r*100)}% vs ${eur(ref)}</span>`:'')};
+ const chk=i=>(i.name&&dn(i.name)!=i.name?`<span class="mut">→ ${esc(dn(i.name))} </span>`:'')+chk0(i),chk0=i=>{const a=AM[keyOf(i)];if(!a||!i.name)return i.learned?'<span class="mut">✓ name learned</span>':'';const u=num(i.total)/(num(i.qty)||1),ref=a.usual||a.lastUnit,r=u/ref-1;return (i.learned?'<span class="mut">✓ learned · </span>':'')+(r>0.1?`<span style="color:var(--r);font-size:12px">📈 +${Math.round(r*100)}% vs ${eur(ref)}</span>`:r<-0.1?`<span style="color:var(--g2);font-size:12px">📉 ${Math.round(r*100)}% vs ${eur(ref)}</span>`:'')};
  return `<div class="card"><h2>Check & save</h2>
  <div class="row"><div class="grow"><span class="mut">Store</span><input value="${esc(d.store)}" oninput="draft.store=this.value" list="stl"></div><div style="width:150px"><span class="mut">Date</span><input type="date" value="${d.date}" oninput="draft.date=this.value"></div></div>
  <datalist id="stl">${[...new Set(db.receipts.map(r=>r.store).concat(STORES))].map(s=>`<option>${esc(s)}`).join("")}</datalist>
@@ -202,8 +203,8 @@ function suggestions(list){const out=[],nm=new Set(db.noMatch);
  return out.sort((x,y)=>y.sc-x.sc).slice(0,6)}
 
 function aggregate(){const m={};
- for(const i of allItems()){const k=keyOf(i);const a=m[k]||(m[k]={key:k,name:i.name,code:i.code,stores:new Set(),dates:[],qty:0,spent:0,buys:[]});
-  a.stores.add(i.store);a.dates.push(i.date);a.qty+=num(i.qty);a.spent+=num(i.total);a.buys.push({d:i.date,u:num(i.total)/(num(i.qty)||1),s:i.store,disc:/popust/i.test(i.note||"")});}
+ for(const i of allItems()){const k=keyOf(i);const a=m[k]||(m[k]={key:k,name:i.name,code:i.code,stores:new Set(),raws:new Set(),dates:[],qty:0,spent:0,buys:[]});
+  a.stores.add(i.store);a.raws.add(i.raw||i.name);a.dates.push(i.date);a.qty+=num(i.qty);a.spent+=num(i.total);a.buys.push({d:i.date,u:num(i.total)/(num(i.qty)||1),s:i.store,disc:/popust/i.test(i.note||"")});}
  const now=Date.now();
  return Object.values(m).map(a=>{const ds=[...new Set(a.dates)].sort();a.times=ds.length;a.last=ds[ds.length-1];a.buys.sort((x,y)=>x.d.localeCompare(y.d));
   a.lastUnit=a.buys[a.buys.length-1].u;const prevU=a.buys.slice(0,-1).filter(b=>!b.disc).map(b=>b.u).sort((x,y)=>x-y);a.usual=prevU.length?prevU[prevU.length>>1]:null;a.alert=a.usual&&a.lastUnit>a.usual*1.1?a.lastUnit/a.usual-1:0;a.cat=catOf(a.name,a.key);a.type=typeOf(a.name,a.key);const lb={};a.buys.forEach(b=>lb[b.s]=b);a.lastByStore=Object.values(lb);a.minUnit=Math.min(...a.buys.map(b=>b.u));a.maxUnit=Math.max(...a.buys.map(b=>b.u));
@@ -212,24 +213,26 @@ function aggregate(){const m={};
   a.recurring=ds.length>=2&&a.interval<=45;a.pinned=db.pinned.includes(a.key);
   const span=Math.max(30,(now-new Date(ds[0]))/864e5);a.perMonth=a.qty/span*30;return a})}
 const aggregateC=()=>withCompare(aggregate());
+/* receipt spellings behind a readable name, e.g. "🧾 Indijs.oreški 200g" */
+const rawNote=x=>{const d=dn(x.name),R=[...x.raws].filter(r=>r!=d);return R.length?`<br><span class="mut" style="font-size:11px">🧾 ${R.map(esc).join(" · ")}</span>`:""};
 function vItems(){let a=aggregateC();const sug=suggestions(a),all=a;
- const head=`<div class="row" style="margin-bottom:10px"><button class="btn ${itemView=="list"?"":"s"} sm" onclick="itemView='list';render()">🏷️ All products</button><button class="btn ${itemView=="types"?"":"s"} sm" onclick="itemView='types';render()">🧺 By type</button></div>`+typeList()+vUnsorted(all)+vDups(dupSuggestions(all));
- if(itemView=="types")return head+vTypes(all);const s={spent:(x,y)=>y.spent-x.spent,times:(x,y)=>y.times-x.times,name:(x,y)=>x.name.localeCompare(y.name),last:(x,y)=>y.last.localeCompare(x.last)}[itemSort];a.sort(s);
- const f=($("#flt")||{}).value||"";if(f)a=a.filter(x=>(x.name+" "+x.type).toLowerCase().includes(f.toLowerCase()));if(catFilter)a=a.filter(x=>x.cat==catFilter);
- return head+(sug.length?`<div class="card"><h2>Same product?</h2><p class="mut">Link products from different stores to compare prices.</p>${sug.map(({a,b})=>`<div class="row" style="padding:5px 0;border-bottom:1px solid var(--b)"><div class="grow" style="font-size:13px">${esc(a.name)} <span class="mut">(${esc([...a.stores][0])})</span><br>= ${esc(b.name)} <span class="mut">(${esc([...b.stores][0])})</span></div><button class="btn sm" onclick="link('${esc(a.key)}','${esc(b.key)}')">Link</button><button class="btn s sm" onclick="noMatch('${esc(a.key)}','${esc(b.key)}')">No</button></div>`).join("")}</div>`:"")+`<div class="card"><div class="row"><input id="flt" class="grow" placeholder="Search product or type (e.g. jogurt)…" value="${esc(f)}" oninput="render(true)">
+ const head=`<div class="row" style="margin-bottom:10px"><button class="btn ${itemView=="list"?"":"s"} sm" onclick="itemView='list';render()">🏷️ All products</button><button class="btn ${itemView=="types"?"":"s"} sm" onclick="itemView='types';render()">🧺 By type</button></div>`+typeList()+vFix(all)+vUnsorted(all)+vDups(dupSuggestions(all));
+ if(itemView=="types")return head+vTypes(all);const s={spent:(x,y)=>y.spent-x.spent,times:(x,y)=>y.times-x.times,name:(x,y)=>dn(x.name).localeCompare(dn(y.name),"sl"),last:(x,y)=>y.last.localeCompare(x.last)}[itemSort];a.sort(s);
+ const f=($("#flt")||{}).value||"";if(f)a=a.filter(x=>fold(x.name+" "+dn(x.name)+" "+x.type).includes(fold(f)));if(catFilter)a=a.filter(x=>x.cat==catFilter);
+ return head+(sug.length?`<div class="card"><h2>Same product?</h2><p class="mut">Link products from different stores to compare prices.</p>${sug.map(({a,b})=>`<div class="row" style="padding:5px 0;border-bottom:1px solid var(--b)"><div class="grow" style="font-size:13px">${esc(dn(a.name))} <span class="mut">(${esc([...a.stores][0])})</span><br>= ${esc(dn(b.name))} <span class="mut">(${esc([...b.stores][0])})</span></div><button class="btn sm" onclick="link('${esc(a.key)}','${esc(b.key)}')">Link</button><button class="btn s sm" onclick="noMatch('${esc(a.key)}','${esc(b.key)}')">No</button></div>`).join("")}</div>`:"")+`<div class="card"><div class="row"><input id="flt" class="grow" placeholder="Search product or type (e.g. jogurt)…" value="${esc(f)}" oninput="render(true)">
  <select style="width:130px" onchange="itemSort=this.value;render()">${[["spent","Most spent"],["times","Most bought"],["last","Recent"],["name","A–Z"]].map(([v,l])=>`<option value="${v}" ${v==itemSort?"selected":""}>${l}</option>`).join("")}</select></div>
  <select style="margin-top:6px" onchange="catFilter=this.value;render()"><option value="">All categories</option>${Object.entries(CATNAME).map(([k,l])=>`<option value="${k}" ${k==catFilter?"selected":""}>${l}</option>`).join("")}</select>
  <table style="margin-top:8px"><tr><th>Product</th><th class="r">Price</th><th class="r">€/kg·l</th><th class="r">Spent</th></tr>
- ${a.map(x=>`<tr><td>${esc(x.name)}${x.recurring?'<span class="tag">recurring</span>':""}<br><br><span class="mut" style="font-size:11px">${CATNAME[x.cat]}${x.type?" · "+esc(x.type):""}</span> ${alertTag(x)}${x.saving?` <span class="tag" style="background:#fef3c7;color:#92400e">💸 ${esc(x.best.s)}${x.best.offer?" akcija":""} ${eur(x.best.p)}${x.useKg?"/"+x.sizeU:""} · −${Math.round(x.saving*100)}%</span>`:x.offers.length>1&&x.best.key==x.key?'<span class="tag">✓ cheapest</span>':""}
- <br><span class="mut">${x.code?"#"+esc(x.code)+" · ":""}${[...x.stores].join(", ")} · ${x.times}× · qty ${+x.qty.toFixed(2)}${x.interval?" · every ~"+Math.round(x.interval)+"d":""}${x.minUnit!=x.maxUnit?" · "+eur(x.minUnit)+"–"+eur(x.maxUnit):""}</span></td>
- <td class="r">${eur(x.lastUnit)}</td><td class="r">${x.perKg?eur(x.perKg)+"<br><span class='mut'>/"+x.sizeU+"</span>":"–"}</td><td class="r">${eur(x.spent)}<br><button class="btn s sm" onclick="pin('${esc(x.key)}')">${x.pinned?"★":"☆"}</button> <button class="btn s sm" onclick="linkOpen=linkOpen=='${esc(x.key)}'?null:'${esc(x.key)}';render()">🔗</button></td></tr>
+ ${a.map(x=>`<tr><td>${esc(dn(x.name))}${x.recurring?'<span class="tag">recurring</span>':""}<br><br><span class="mut" style="font-size:11px">${CATNAME[x.cat]}${x.type?" · "+esc(x.type):""}</span> ${alertTag(x)}${x.saving?` <span class="tag" style="background:#fef3c7;color:#92400e">💸 ${esc(x.best.s)}${x.best.offer?" akcija":""} ${eur(x.best.p)}${x.useKg?"/"+x.sizeU:""} · −${Math.round(x.saving*100)}%</span>`:x.offers.length>1&&x.best.key==x.key?'<span class="tag">✓ cheapest</span>':""}
+ ${rawNote(x)}<br><span class="mut">${x.code?"#"+esc(x.code)+" · ":""}${[...x.stores].join(", ")} · ${x.times}× · qty ${+x.qty.toFixed(2)}${x.interval?" · every ~"+Math.round(x.interval)+"d":""}${x.minUnit!=x.maxUnit?" · "+eur(x.minUnit)+"–"+eur(x.maxUnit):""}</span></td>
+ <td class="r">${eur(x.lastUnit)}</td><td class="r">${x.perKg?eur(x.perKg)+"<br><span class='mut'>/"+x.sizeU+"</span>":"–"}</td><td class="r">${eur(x.spent)}<br><button class="btn s sm" onclick="pin('${esc(x.key)}')">${x.pinned?"★":"☆"}</button> <button class="btn s sm" title="Rename" onclick="renameAsk('${esc(x.key)}')">✏️</button> <button class="btn s sm" onclick="linkOpen=linkOpen=='${esc(x.key)}'?null:'${esc(x.key)}';render()">🔗</button></td></tr>
  ${linkOpen==x.key?`<tr><td colspan="4" style="background:#fafaf9">${vLinkPanel(x,a)}</td></tr>`:""}`).join("")}</table>
- <p class="mut">🔗 = category, type & “same product at another store”, so prices can be compared (💸 shows where it was cheaper). ★ = always put on shopping list. Recurring = bought on 2+ days, about every ≤45 days.</p></div>`}
+ <p class="mut">✏️ = rename (all receipts + future ones). 🔗 = category, type & “same product at another store”, so prices can be compared (💸 shows where it was cheaper). ★ = always put on shopping list. Recurring = bought on 2+ days, about every ≤45 days.</p></div>`}
 function vLinkPanel(x,all){const grp=all.filter(y=>y.root==x.root&&y.key!=x.key);
  const catSel=`<div class="row" style="margin-bottom:6px"><span class="mut">Category</span><select class="grow" onchange="setCat('${esc(x.key)}',this.value)">${Object.entries(CATNAME).map(([k,l])=>`<option value="${k}" ${k==x.cat?"selected":""}>${l}</option>`).join("")}</select></div><div class="row" style="margin-bottom:6px"><span class="mut">Type</span><span class="grow">${typeInput(x)}</span></div>`;
  const cand=all.filter(y=>y.root!=x.root).map(y=>({y,sc:sim(x.name,y.name)})).sort((p,q)=>q.sc-p.sc).slice(0,5);
- return catSel+`${grp.length?`<b>Linked:</b> ${grp.map(y=>esc(y.name)+" ("+esc([...y.stores].join(", "))+")").join(" · ")} <button class="btn s sm" onclick="unlink('${esc(x.key)}')">Unlink all</button><br>`:""}
- <span class="mut">Same product as…</span>${cand.map(({y})=>`<div class="row" style="padding:3px 0"><span class="grow" style="font-size:13px">${esc(y.name)} <span class="mut">${esc([...y.stores].join(", "))} · ${eur(y.lastUnit)}</span></span><button class="btn sm" onclick="link('${esc(x.key)}','${esc(y.key)}')">Link</button></div>`).join("")}
+ return catSel+`${grp.length?`<b>Linked:</b> ${grp.map(y=>esc(dn(y.name))+" ("+esc([...y.stores].join(", "))+")").join(" · ")} <button class="btn s sm" onclick="unlink('${esc(x.key)}')">Unlink all</button><br>`:""}
+ <span class="mut">Same product as…</span>${cand.map(({y})=>`<div class="row" style="padding:3px 0"><span class="grow" style="font-size:13px">${esc(dn(y.name))} <span class="mut">${esc([...y.stores].join(", "))} · ${eur(y.lastUnit)}</span></span><button class="btn sm" onclick="link('${esc(x.key)}','${esc(y.key)}')">Link</button></div>`).join("")}
  ${x.offers.length>1?`<br><b>Last price per store</b>${x.offers.map(o=>`<div class="mut">${esc(o.s)}${o.offer?" (akcija)":""}: ${eur(o.p)}${x.useKg?"/"+x.sizeU:""} · ${o.d.split("-").reverse().join(".")}</div>`).join("")}`:""}`}
 /* ---------- product types view, unsorted products, spelling variants ---------- */
 function cheapestIn(G){const s0=size(G[0].name),useKg=G.every(x=>{const s=size(x.name);return s&&s0&&s.u==s0.u});let best=null;
@@ -238,16 +241,16 @@ function cheapestIn(G){const s0=size(G[0].name),useKg=G.every(x=>{const s=size(x
 function vTypes(all){const byCat={};
  all.forEach(x=>{const t=x.type||"\u0000"+x.key;const c=byCat[x.cat]=byCat[x.cat]||{};(c[t]=c[t]||[]).push(x)});
  const nT=new Set(all.filter(x=>x.type).map(x=>x.type)).size,sum=G=>G.reduce((s,x)=>s+x.spent,0);
- const vRow=x=>`<tr><td>${esc(x.name)}<br><span class="mut">${[...x.stores].map(esc).join(", ")} · ${x.times}×</span></td><td class="r">${eur(x.lastUnit)}${x.perKg?`<br><span class="mut">${eur(x.perKg)}/${x.sizeU}</span>`:""}</td><td style="width:120px">${typeInput(x)}</td></tr>`;
+ const vRow=x=>`<tr><td>${esc(dn(x.name))}<br><span class="mut">${[...x.stores].map(esc).join(", ")} · ${x.times}×</span></td><td class="r">${eur(x.lastUnit)}${x.perKg?`<br><span class="mut">${eur(x.perKg)}/${x.sizeU}</span>`:""}</td><td style="width:120px">${typeInput(x)}</td></tr>`;
  return `<div class="card"><h2>🧺 Products by type</h2><p class="mut">${all.length} products → ${nT} types. A type collects every variant of one thing – brands, sizes, stores and the different ways receipts spell it (e.g. “Jog.grš.nač. 4x150g” and “Grški jogurt 500g” are both <b>Jogurt</b>). Set or change a type in the right column; it's remembered.</p>
  ${Object.keys(CATNAME).filter(c=>byCat[c]).map(c=>{const groups=Object.entries(byCat[c]).sort((p,q)=>sum(q[1])-sum(p[1]));
   return `<h3>${CATNAME[c]} <span style="float:right">${eur(groups.reduce((s,g)=>s+sum(g[1]),0))}</span></h3>`+groups.map(([t,G])=>{const typed=t[0]!="\u0000",b=cheapestIn(G),st=new Set(G.flatMap(x=>[...x.stores]));
-   const title=typed?esc(t):esc(G[0].name)+' <span class="mut">(no type)</span>';
+   const title=typed?esc(t):esc(dn(G[0].name))+' <span class="mut">(no type)</span>';
    return `<details class="tg"><summary><span style="float:right"><b>${eur(sum(G))}</b></span>${title}<br><span class="mut">${G.length} variant${G.length>1?"s":""} · ${[...st].map(esc).join(", ")} · ${G.reduce((s,x)=>s+x.times,0)}×</span>${b&&(G.length>1||st.size>1)?` <span class="tag" style="background:#fef3c7;color:#92400e">💸 ${esc(b.s)} ${eur(b.p)}${b.u}</span>`:""}</summary>
-    <table>${G.sort((p,q)=>q.times-p.times).map(vRow).join("")}</table>${b&&G.length>1?`<p class="mut">Cheapest you've paid: ${esc(b.name)} at ${esc(b.s)} (${b.d.split("-").reverse().join(".")})</p>`:""}</details>`}).join("")}).join("")}</div>`}
+    <table>${G.sort((p,q)=>q.times-p.times).map(vRow).join("")}</table>${b&&G.length>1?`<p class="mut">Cheapest you've paid: ${esc(dn(b.name))} at ${esc(b.s)} (${b.d.split("-").reverse().join(".")})</p>`:""}</details>`}).join("")}).join("")}</div>`}
 function vUnsorted(all){const U=all.filter(x=>x.cat=="other"&&!db.cats[x.key]);if(!U.length)return"";
  return `<div class="card"><h2>📦 Not sorted yet (${U.length})</h2><p class="mut">These names weren't recognised. Pick a category, or type what it is (e.g. “Jogurt”) – the category follows the type. Remembered for future receipts.</p>
- ${U.slice(0,8).map(x=>`<div style="padding:6px 0;border-bottom:1px solid var(--b)"><span style="font-size:13px">${esc(x.name)}</span> <span class="mut">${esc([...x.stores].join(", "))}</span>
+ ${U.slice(0,8).map(x=>`<div style="padding:6px 0;border-bottom:1px solid var(--b)"><span style="font-size:13px">${esc(dn(x.name))}</span> <span class="mut">${esc([...x.stores].join(", "))}</span>
  <div class="row" style="margin-top:4px"><select class="grow" onchange="setCat('${esc(x.key)}',this.value)">${Object.entries(CATNAME).map(([k,l])=>`<option value="${k}" ${k=="other"?"selected":""}>${l}</option>`).join("")}</select><span class="grow">${typeInput(x)}</span></div></div>`).join("")}</div>`}
 const flat=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
 function lev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));p=c}return p[b.length]}
@@ -257,6 +260,7 @@ function dupSuggestions(list){const out=[],nm=new Set(db.noMatch);
   if(nm.has(a.key+"~"+b.key)||nm.has(b.key+"~"+a.key)||root(a.key)==root(b.key))continue;
   if(![...a.stores].some(s=>b.stores.has(s)))continue;
   if(a.code&&a.code==b.code){out.push({a,b});continue}
+  if(flat(dn(a.name))==flat(dn(b.name))){out.push({a,b});continue} // same readable name, e.g. "Indijs.oreški" / "Indijski oreš."
   if(a.code&&b.code&&lev(a.code,b.code)>1)continue;
   if(a.type!=b.type)continue;const A=flat(a.name),B=flat(b.name);
   if(Math.min(A.length,B.length)<5||A.replace(/\D/g,"")!=B.replace(/\D/g,""))continue;
@@ -264,13 +268,11 @@ function dupSuggestions(list){const out=[],nm=new Set(db.noMatch);
  return out.map(({a,b})=>a.times>=b.times?{a,b}:{a:b,b:a}).slice(0,6)}
 function vDups(D){if(!D.length)return"";
  return `<div class="card"><h2>✏️ Same product, different spelling?</h2><p class="mut">Same store, nearly the same name or article code – usually an OCR slip. Merge keeps one product with the full price history, and future receipts are renamed automatically.</p>
- ${D.map(({a,b})=>`<div class="row" style="padding:5px 0;border-bottom:1px solid var(--b)"><div class="grow" style="font-size:13px">${esc(b.name)}${b.code?' <span class="mut">#'+esc(b.code)+'</span>':""}<br>→ <b>${esc(a.name)}</b>${a.code?' <span class="mut">#'+esc(a.code)+'</span>':""} <span class="mut">(${esc([...a.stores].join(", "))})</span></div><button class="btn sm" onclick="mergeProd('${esc(a.key)}','${esc(b.key)}')">Merge</button><button class="btn s sm" onclick="noMatch('${esc(a.key)}','${esc(b.key)}')">No</button></div>`).join("")}</div>`}
+ ${D.map(({a,b})=>`<div class="row" style="padding:5px 0;border-bottom:1px solid var(--b)"><div class="grow" style="font-size:13px">${esc(b.name)}${b.code?' <span class="mut">#'+esc(b.code)+'</span>':""}<br>→ <b>${esc(dn(a.name))}</b>${a.code?' <span class="mut">#'+esc(a.code)+'</span>':""} <span class="mut">(${esc([...a.stores].join(", "))})</span></div><button class="btn sm" onclick="mergeProd('${esc(a.key)}','${esc(b.key)}')">Merge</button><button class="btn s sm" onclick="noMatch('${esc(a.key)}','${esc(b.key)}')">No</button></div>`).join("")}</div>`}
 function mergeProd(ak,bk){const A=aggregate().find(x=>x.key==ak);if(!A)return;let n=0;
- db.receipts.forEach(r=>r.items.forEach(i=>{if(keyOf(i)!=bk)return;db.aliases[aliasKey(r.store,i.name)]={name:A.name,code:A.code};i.name=A.name;if(A.code)i.code=A.code;n++}));
- ["cats","types"].forEach(f=>{if(db[f][bk]!=null&&db[f][ak]==null)db[f][ak]=db[f][bk];delete db[f][bk]});
- if(db.pinned.includes(bk)){db.pinned=db.pinned.filter(k=>k!=bk);if(!db.pinned.includes(ak))db.pinned.push(ak)}
- if(db.groups[bk]&&!db.groups[ak]&&db.groups[bk]!=ak)db.groups[ak]=db.groups[bk];delete db.groups[bk];for(const k in db.groups)if(db.groups[k]==bk)db.groups[k]=ak;
- db.list.forEach(l=>{if(l.key==bk){l.key=ak;l.name=A.name}});save();render();toast(`Merged ${n} line(s) into “${A.name}”. Future receipts get this name automatically.`)}
+ db.receipts.forEach(r=>r.items.forEach(i=>{if(keyOf(i)!=bk)return;const raw=i.raw||i.name;
+  new Set([raw,i.name]).forEach(t=>db.aliases[aliasKey(r.store,t)]={name:A.name,code:A.code});i.name=A.name;if(raw!==A.name)i.raw=raw;if(A.code)i.code=A.code;n++}));
+ moveKey(bk,ak,A.name);save();render();toast(`Merged ${n} line(s) into “${dn(A.name)}”. Future receipts get this name automatically.`)}
 function optimiseList(){const A=Object.fromEntries(aggregateC().map(a=>[a.key,a]));let saved=0,moved=0;
  let kept=0;db.list.forEach(l=>{const a=A[l.key];if(!a||!a.best||l.done)return;if(l.key&&db.lock[l.key]){kept++;return}const b=a.best;
   const unitThere=a.useKg?b.p*(size(b.name)||{v:1}).v:b.p;
@@ -289,13 +291,13 @@ function vList(){const L=db.list,est=L.filter(l=>!l.done).reduce((s,l)=>s+(l.pri
  const byStore={};L.forEach(l=>(byStore[l.store||"Other"]=byStore[l.store||"Other"]||[]).push(l));
  return `<div class="card"><h2>Shopping list</h2><div class="row"><button class="btn" onclick="genList()">✨ Build from history</button><button class="btn s" onclick="optimiseList()">💸 Cheapest stores</button><button class="btn s" onclick="loadRegular()">📋 My regular list${db.regular.length?" ("+db.regular.length+")":""}</button><button class="btn s" onclick="saveRegular()">💾 Save as regular</button><button class="btn s" onclick="db.list=db.list.filter(l=>!l.done);save();render()">Clear ticked</button><button class="btn s" onclick="if(confirm('Empty list?')){db.list=[];save();render()}">Empty</button></div>
  <div class="row" style="margin-top:8px"><input id="nl" class="grow" placeholder="Add item…" onkeydown="if(event.key=='Enter')addL()"><button class="btn sm" onclick="addL()">Add</button></div>
- ${Object.entries(byStore).map(([s,ls])=>`<h3>${esc(s)}</h3><ul class="list">${ls.map(l=>`<li class="${l.done?"done":""}"><input type="checkbox" ${l.done?"checked":""} onchange="tg('${l.id}')"><span class="grow">${esc(l.name)}${l.amount||l.src?`<br><span class="mut">${esc([l.amount,l.src?"from "+l.src:""].filter(Boolean).join(" · "))}</span>`:""}${l.was?`<br><span class="mut">was ${esc(l.was)}</span>`:""}</span><span class="mut">${l.qty}×${l.price?" · "+eur(l.price*l.qty):""}</span>${l.key?`<button class="btn s sm" title="Always buy at this store" onclick="lockL('${l.id}')">${db.lock[l.key]?"🔒":"🔓"}</button>`:""}<button class="btn s sm" onclick="db.list=db.list.filter(x=>x.id!='${l.id}');save();render()">✕</button></li>`).join("")}</ul>`).join("")||"<p class='mut'>Empty. Tap “Build from history”.</p>"}
+ ${Object.entries(byStore).map(([s,ls])=>`<h3>${esc(s)}</h3><ul class="list">${ls.map(l=>`<li class="${l.done?"done":""}"><input type="checkbox" ${l.done?"checked":""} onchange="tg('${l.id}')"><span class="grow">${esc(dn(l.name))}${l.amount||l.src?`<br><span class="mut">${esc([l.amount,l.src?"from "+l.src:""].filter(Boolean).join(" · "))}</span>`:""}${l.was?`<br><span class="mut">was ${esc(l.was)}</span>`:""}</span><span class="mut">${l.qty}×${l.price?" · "+eur(l.price*l.qty):""}</span>${l.key?`<button class="btn s sm" title="Always buy at this store" onclick="lockL('${l.id}')">${db.lock[l.key]?"🔒":"🔓"}</button>`:""}<button class="btn s sm" onclick="db.list=db.list.filter(x=>x.id!='${l.id}');save();render()">✕</button></li>`).join("")}</ul>`).join("")||"<p class='mut'>Empty. Tap “Build from history”.</p>"}
  <p>Estimated: <b>${eur(est)}</b></p><p class="mut">📋 = add your saved regular list · 💾 = save the current list as regular · 🔒 = always buy this product at its store (e.g. Hofer yoghurt), “Cheapest stores” leaves it alone.</p></div>`}
-function addL(){const v=$("#nl").value.trim();if(!v)return;const A=aggregate(),a=A.find(x=>x.name.toLowerCase().includes(v.toLowerCase()))||byType(v,A);
+function addL(){const v=$("#nl").value.trim();if(!v)return;const A=aggregate(),a=A.find(x=>fold(x.name+" "+dn(x.name)).includes(fold(v)))||byType(v,A);
  db.list.push({id:uid(),key:a?a.key:"",name:a?a.name:v,qty:1,price:a?a.lastUnit:0,store:a?[...a.stores][0]:"",done:false});save();render()}
 /* generic name ("jogurt", "mlijeko") → the variant of that type you buy most often */
 function byType(nm,A){const t=autoType(nm)||allTypes().find(x=>x.toLowerCase()==nm.toLowerCase());if(!t)return null;return A.filter(a=>a.type==t).sort((x,y)=>y.times-x.times||y.last.localeCompare(x.last))[0]||null}
-function lockL(id){const l=db.list.find(x=>x.id==id);if(!l||!l.key)return;if(db.lock[l.key])delete db.lock[l.key];else{db.lock[l.key]=l.store||"";toast(`🔒 ${l.name} stays at ${l.store||"this store"} – Cheapest stores won't change it`)}save();render()}
+function lockL(id){const l=db.list.find(x=>x.id==id);if(!l||!l.key)return;if(db.lock[l.key])delete db.lock[l.key];else{db.lock[l.key]=l.store||"";toast(`🔒 ${dn(l.name)} stays at ${l.store||"this store"} – Cheapest stores won't change it`)}save();render()}
 function saveRegular(){const L=db.list.filter(l=>l.name);if(!L.length)return alert("List is empty – add items first, then save them as your regular list.");
  if(db.regular.length&&!confirm(`Replace your regular list (${db.regular.length} items) with these ${L.length}?`))return;
  db.regular=L.map(l=>({key:l.key,name:l.name,qty:l.qty||1,store:l.store||"",amount:l.amount||""}));save();render();toast(`💾 Saved ${L.length} items as your regular list`)}
@@ -309,12 +311,12 @@ function tg(id){const l=db.list.find(x=>x.id==id);l.done=!l.done;save();render()
 
 function recRow(r){return `<div class="row"><div class="grow"><b>${esc(r.store||"?")}</b> · ${r.date.split("-").reverse().join(".")}<br><span class="mut">${r.items.length} lines${r.address?" · "+esc(r.address):""}</span></div><b>${eur(r.total)}</b></div>`}
 function vRec(){const R=[...db.receipts].sort((a,b)=>b.date.localeCompare(a.date));
- return R.map(r=>`<div class="card">${recRow(r)}<details><summary>Show items</summary><table>${r.items.map(i=>{const sz=size(i.name),u=num(i.total)/(num(i.qty)||1);return `<tr><td>${esc(i.name)}${i.note?`<br><span class="mut">${esc(i.note)}</span>`:""}</td><td class="r">${i.qty}×${eur(u)}</td><td class="r">${sz?eur(u/sz.v)+"/"+sz.u:""}</td><td class="r"><b>${eur(num(i.total))}</b></td></tr>`}).join("")}</table>
+ return R.map(r=>`<div class="card">${recRow(r)}<details><summary>Show items</summary><table>${r.items.map(i=>{const sz=size(i.name),u=num(i.total)/(num(i.qty)||1);return `<tr><td>${esc(dn(i.name))}${(i.raw||i.name)!=dn(i.name)?`<br><span class="mut">🧾 ${esc(i.raw||i.name)}</span>`:""}${i.note?`<br><span class="mut">${esc(i.note)}</span>`:""}</td><td class="r">${i.qty}×${eur(u)}</td><td class="r">${sz?eur(u/sz.v)+"/"+sz.u:""}</td><td class="r"><b>${eur(num(i.total))}</b></td></tr>`}).join("")}</table>
  <div class="row" style="margin-top:8px"><button class="btn s sm" onclick="draft=JSON.parse(JSON.stringify(db.receipts.find(x=>x.id=='${r.id}')));tab='scan';render()">Edit</button><button class="btn d sm" onclick="if(confirm('Delete receipt?')){db.receipts=db.receipts.filter(x=>x.id!='${r.id}');save();render()}">Delete</button></div></details></div>`).join("")
  +`<div class="card"><h2>Backup</h2><p class="mut">Data lives only in this browser. Export regularly.</p><div class="row"><button class="btn s" onclick="exp()">⬇️ Export JSON</button><button class="btn s" onclick="imp()">⬆️ Import JSON</button><button class="btn s" onclick="csv()">⬇️ CSV</button><button class="btn s" onclick="exportWatch()">⬇️ Watchlist</button></div><p class="mut">Watchlist = your recurring & starred products, for the weekly sales check.</p></div>`}
 function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
 function exp(){dl("kosarica-backup.json",JSON.stringify(db,null,1),"application/json")}
-function csv(){dl("kosarica-items.csv","date;store;code;name;type;category;qty;total\n"+allItems().map(i=>[i.date,i.store,i.code,i.name,typeOf(i.name,keyOf(i)),CATNAME[catOf(i.name,keyOf(i))].replace(/^\S+ /,""),i.qty,String(i.total).replace(".",",")].join(";")).join("\n"),"text/csv")}
+function csv(){dl("kosarica-items.csv","date;store;code;name;type;category;qty;total;receipt_text\n"+allItems().map(i=>[i.date,i.store,i.code,dn(i.name),typeOf(i.name,keyOf(i)),CATNAME[catOf(i.name,keyOf(i))].replace(/^\S+ /,""),i.qty,String(i.total).replace(".",","),i.raw||i.name].join(";")).join("\n"),"text/csv")}
 function imp(){const f=document.createElement("input");f.type="file";f.accept=".json";f.onchange=async()=>{try{const d=JSON.parse(await f.files[0].text());if(!d.receipts)throw 0;db={...d};fixDb();save();render()}catch(e){alert("Invalid file")}};f.click()}
 
 /* =====================================================================
@@ -373,7 +375,7 @@ const allTypes=()=>[...new Set(TYPES.map(t=>t[0]).concat(Object.values(db.types)
 const typeList=()=>`<datalist id="tyl">${allTypes().map(t=>`<option>${esc(t)}`).join("")}</datalist>`;
 const typeInput=(x,w)=>`<input list="tyl" style="width:${w||"100%"}" placeholder="type, e.g. Jogurt" value="${esc(x.type)}" onchange="setType('${esc(x.key)}',this.value,'${esc(autoType(x.name))}')">`;
 function monthSpent(){const m1=iso(new Date()).slice(0,8)+"01";return db.receipts.filter(r=>r.date>=m1).reduce((s,r)=>s+r.total,0)}
-function monthByType(prefix){const o={};allItems().filter(i=>i.date.startsWith(prefix)).forEach(i=>{const t=typeOf(i.name,keyOf(i))||i.name;o[t]=(o[t]||0)+num(i.total)});return o}
+function monthByType(prefix){const o={};allItems().filter(i=>i.date.startsWith(prefix)).forEach(i=>{const t=typeOf(i.name,keyOf(i))||dn(i.name);o[t]=(o[t]||0)+num(i.total)});return o}
 function monthByCat(prefix){const o={};allItems().filter(i=>i.date.startsWith(prefix)).forEach(i=>{const c=catOf(i.name,keyOf(i));o[c]=(o[c]||0)+num(i.total)});return o}
 function budgetBar(compact){const B=db.budget.total;if(!B)return compact?"":`<p class="mut">No monthly budget set yet.</p>`;
  const now=new Date(),S=monthSpent(),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),proj=S/now.getDate()*dim,p=S/B;
@@ -395,7 +397,7 @@ function vBudget(){const pre=iso(new Date()).slice(0,7),bc=monthByCat(pre),cats=
 function alertsList(A){const lim=iso(new Date(Date.now()-60*864e5));return A.filter(a=>a.alert&&a.last>=lim).sort((x,y)=>y.alert-x.alert)}
 const alertTag=a=>a.alert?`<span class="tag" style="background:#fee2e2;color:#991b1b">📈 +${Math.round(a.alert*100)}% vs ${eur(a.usual)}</span>`:"";
 function vAlertsCard(){const L=alertsList(aggregate()).slice(0,5);if(!L.length)return"";
- return `<div class="card"><h2>📈 Price went up</h2>${L.map(a=>`<div class="row" style="padding:3px 0"><span class="grow">${esc(a.name)} <span class="mut">${esc(a.buys[a.buys.length-1].s)}</span></span><b>${eur(a.lastUnit)}</b><span class="mut">usual ${eur(a.usual)}</span></div>`).join("")}</div>`}
+ return `<div class="card"><h2>📈 Price went up</h2>${L.map(a=>`<div class="row" style="padding:3px 0"><span class="grow">${esc(dn(a.name))} <span class="mut">${esc(a.buys[a.buys.length-1].s)}</span></span><b>${eur(a.lastUnit)}</b><span class="mut">usual ${eur(a.usual)}</span></div>`).join("")}</div>`}
 
 /* =====================================================================
    Learned corrections (OCR name → your name, per store)
@@ -405,6 +407,81 @@ function applyAliases(d){d.items.forEach(i=>{const a=db.aliases[aliasKey(d.store
  if(a){i.name=a.name;if(a.code&&!i.code)i.code=a.code;i.learned=true}})}
 function learn(d){d.items.forEach(i=>{if(i.ocr&&i.ocr!==i.name&&i.name.trim()){db.aliases[aliasKey(d.store,i.ocr)]={name:i.name.trim(),code:i.code};db.aliases[aliasKey("",i.ocr)]={name:i.name.trim(),code:i.code}}
  delete i.ocr;delete i.learned})}
+
+/* =====================================================================
+   Readable names: "Indijs.oreški 200g" / "Indijski oreš. 200g" → "Indijski oreški 200g"
+   Receipt text stays in item.raw (and in db.aliases), so matching future receipts keeps working.
+   ===================================================================== */
+const fold=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+/* correctly spelled grocery words – a receipt word that matches one without č/š/ž gets the proper letters,
+   an abbreviation ending in "." is expanded when only one word starts with it */
+const VOCAB=("jogurt grški način krompir krompirjev krompirjeve pasiran paradižnik delikatesne kumarice kumare mešani mešanica oreški orehi oreh arašidi arašidove indijski "+
+ "karamelni suho suhe sadje hrustljavi potica rogljiči rogljič mlečni mlečna mlečno linške oči kruhki čokolada čokoladni čokoladna piščanec piščančji piščančje "+
+ "svinjina svinjski goveji govedina trajno toaletni jabolka banane čebula mleko smetana testenine papir čistilo čistila pistacijo pistacija palčke pokovko koruza "+
+ "vaflji piškoti kaša kašica sadna skuta pusta sir maslo jajca hlevske reje rumena rdeča rdeči zelena zeleni bela beli črna črni česen špinača brokoli cvetača "+
+ "bučke solata zelje korenje paprika grah fižol leča riž moka sladkor olje kis sol poper začimbe juha jušne kocke omaka pire šunka salama klobasa klobase hrenovke "+
+ "pašteta tuna losos ribji file zrezki mleto meso puran puranji pršut slanina kruh pecivo žemlje bageta polnozrnat polnozrnati ržen ajdov ajdova pšenični ovseni "+
+ "kosmiči müsli sok voda mineralna gazirana pivo vino kava čaj sirup napitek detergent pralni prašek mehčalec pomivanje tablete vrečke folija brisače robčki "+
+ "šampon tuširanje zobna pasta ščetka milo krema dezodorant plenice otroška otroški sladoled bonboni keksi napolitanke čips kreker metuljčki peresniki špageti "+
+ "polžki svedrčki rezanci njoki tortilje mak lešniki mandlji rozine slive marelice jagode borovnice maline grozdje limone pomaranče mandarine grenivke ananas "+
+ "hruške breskve češnje češnjev češnjevi češnjeva mešana mešane pečen pečena svež sveža slan slana avokado kisle vložene sladka sladke slani soljeni nesoljeni praženi dimljeni sveži sveže zamrznjeni zamrznjena domači domača "+
+ "kmečki kmečka naravni naravna navadni navadna lahki lahka posneto polnomastno laktoze družinsko pakiranje").split(" ");
+const VIX={};VOCAB.forEach(w=>VIX[fold(w)]=w);
+const DABBR={pok:"pokovko",suh:"suho",grs:"grški",nac:"način",hl:"hlevske",mes:"mešani",cok:"čokolada",ml:"mlečni"};
+const PRE=[[/\bhl\.\s*r\.?(?=\s|\d|$)/gi,"hlevske reje "],[/\bsuh\.\s*sa[a-zčšž]*/gi,"suho sadje"]];
+const POST=[[/\bkrompir pire/i,"krompirjev pire"],[/\bkrompir palčke/i,"krompirjeve palčke"],[/\bpalčke arašidi/i,"arašidove palčke"],[/\bjogurt grški način/i,"jogurt na grški način"]];
+function expandTok(w,dotted){const f=fold(w);
+ if(DABBR[f]&&(dotted||f.length>=4))return DABBR[f];
+ if(VIX[f])return VIX[f];
+ const a=ABBR[f];if(a&&(dotted||f.length>=4))return VIX[a]||a;
+ if(dotted&&f.length>=3){const c=VOCAB.filter(v=>fold(v).startsWith(f));if(c.length==1)return c[0]}
+ return null}
+const pcache=new Map();
+function pretty(name){name=String(name||"");if(pcache.has(name))return pcache.get(name);
+ const letters=name.replace(/[^\p{L}]/gu,""),caps=letters.length>2&&letters==letters.toUpperCase();
+ let s=name;PRE.forEach(([r,v])=>s=s.replace(r,v));
+ const T=s.match(/\p{L}+\.?|[^\p{L}]+/gu)||[];let out="";
+ T.forEach((t,k)=>{if(!/\p{L}/u.test(t)){out+=t;return}
+  const dotted=t.endsWith("."),w=dotted?t.slice(0,-1):t,x=expandTok(w,dotted);
+  if(x){out+=x;if(dotted&&T[k+1]&&/^\p{L}/u.test(T[k+1]))out+=" ";return}
+  out+=(caps?(w.length>2?w[0]+w.slice(1).toLowerCase():w.toLowerCase()):w)+(dotted?".":"")});
+ out=out.replace(/\s+/g," ").trim();POST.forEach(([r,v])=>out=out.replace(r,v));
+ out=out?out[0].toLocaleUpperCase("sl")+out.slice(1):name;pcache.set(name,out);return out}
+/* name to show: yours if you approved/typed it, otherwise the readable version */
+const dn=n=>n==null?"":ASIS.has(String(n).toLowerCase())?n:pretty(n);
+function addAsIs(n){const k=String(n).toLowerCase();if(!ASIS.has(k)){ASIS.add(k);db.asIs.push(k)}}
+/* move everything stored under product key bk (category, type, star, links, lock, lists) to ak */
+function moveKey(bk,ak,name){if(bk==ak)return;
+ ["cats","types"].forEach(f=>{if(db[f][bk]!=null&&db[f][ak]==null)db[f][ak]=db[f][bk];delete db[f][bk]});
+ if(db.lock[bk]!=null){if(db.lock[ak]==null)db.lock[ak]=db.lock[bk];delete db.lock[bk]}
+ if(db.pinned.includes(bk)){db.pinned=db.pinned.filter(k=>k!=bk);if(!db.pinned.includes(ak))db.pinned.push(ak)}
+ if(db.groups[bk]&&!db.groups[ak]&&db.groups[bk]!=ak)db.groups[ak]=db.groups[bk];delete db.groups[bk];for(const k in db.groups)if(db.groups[k]==bk)db.groups[k]=ak;
+ if(db.groups[ak]==ak)delete db.groups[ak];
+ db.noMatch=db.noMatch.map(s=>s.split("~").map(k=>k==bk?ak:k).join("~"));
+ [db.list,db.regular].forEach(L=>L.forEach(l=>{if(l.key==bk){l.key=ak;l.name=name}}))}
+/* rename one product on every past receipt + learn it for future receipts (original receipt text kept in i.raw) */
+function renameProd(key,nn,quiet){nn=String(nn||"").replace(/\s+/g," ").trim();if(!nn)return 0;let n=0,nk=null;
+ db.receipts.forEach(r=>r.items.forEach(i=>{if(keyOf(i)!=key)return;const raw=i.raw||i.name,al={name:nn,code:i.code};
+  new Set([raw,i.name]).forEach(t=>{db.aliases[aliasKey(r.store,t)]=al;db.aliases[aliasKey("",t)]=al});
+  i.name=nn;if(raw!==nn)i.raw=raw;else delete i.raw;nk=keyOf(i);n++}));
+ if(!n)return 0;addAsIs(nn);moveKey(key,nk,nn);
+ if(!quiet){save();render();toast(`✏️ ${n} receipt line(s) now read “${nn}”. Future receipts get this name automatically.`)}return n}
+function renameAsk(key){const a=aggregate().find(x=>x.key==key);if(!a)return;
+ const v=prompt(`Rename “${dn(a.name)}”\nAll past receipt lines are renamed; future receipts get the new name automatically.`,dn(a.name));
+ if(v!=null&&v.trim())renameProd(key,v)}
+/* "Fix names" card: products whose receipt spelling can be improved */
+let fixList=[],showAllFix=0;
+const fixCands=all=>all.filter(x=>!ASIS.has(x.name.toLowerCase())&&pretty(x.name)!==x.name).sort((a,b)=>b.spent-a.spent);
+function vFix(all){const F=fixCands(all);fixList=F.map(x=>({key:x.key,name:x.name}));if(!F.length)return"";
+ return `<div class="card"><h2>🔤 Fix names (${F.length})</h2><p class="mut">Receipts shorten names and drop č/š/ž. Check the spelling, change it if needed, then ✓ – all past receipt lines get the new name and future receipts are renamed automatically. ✕ keeps the receipt spelling.</p>
+ ${F.slice(0,showAllFix?F.length:8).map((x,k)=>`<div style="padding:6px 0;border-bottom:1px solid var(--b)"><span class="mut">🧾 ${esc(x.name)} · ${esc([...x.stores].join(", "))}</span>
+ <div class="row" style="margin-top:3px"><input id="fn${k}" class="grow" value="${esc(pretty(x.name))}" onkeydown="if(event.key=='Enter')fixOne(${k})"><button class="btn sm" onclick="fixOne(${k})">✓</button><button class="btn s sm" title="Keep receipt spelling" onclick="keepName(${k})">✕</button></div></div>`).join("")}
+ <div class="row" style="margin-top:8px"><button class="btn sm" onclick="fixAll()">✓ Apply all ${F.length}</button>${F.length>8&&!showAllFix?`<button class="btn s sm" onclick="showAllFix=1;render()">Show all</button>`:""}</div></div>`}
+function fixOne(k){const f=fixList[k],e=$("#fn"+k);if(f&&e)renameProd(f.key,e.value)}
+function keepName(k){const f=fixList[k];if(!f)return;addAsIs(f.name);save();render()}
+function fixAll(){const F=fixList.slice();if(!confirm(`Rename ${F.length} product(s) to the suggested names?`))return;let n=0;
+ F.forEach((f,k)=>{const e=$("#fn"+k);n+=renameProd(f.key,e?e.value:pretty(f.name),true)});
+ showAllFix=0;save();render();toast(`✏️ Fixed ${F.length} name(s) on ${n} receipt line(s)`)}
 
 /* =====================================================================
    Crop & rotate before OCR, offline photo queue
@@ -542,7 +619,7 @@ function saveODraft(){const d=odraft,kept=d.items.filter(i=>i.keep&&i.name.trim(
 function addOfferToList(id){const o=db.offers.find(x=>x.id==id);if(!o)return;const m=matchOffer(o,aggregate());
  db.list.push({id:uid(),key:m?m.a.key:"",name:m?m.a.name:o.name,amount:"akcija do "+o.to.split("-").reverse().slice(0,2).join("."),qty:1,price:o.price,store:o.store,done:false});save();toast("Added to list");render()}
 function vOfferEdit(){const d=odraft,M=d.items.filter(i=>i.match),O=d.items.filter(i=>!i.match);
- const row=(i)=>{const k=d.items.indexOf(i);return `<tr><td style="width:26px"><input type="checkbox" style="width:20px;height:20px" ${i.keep?"checked":""} onchange="odraft.items[${k}].keep=this.checked"></td><td><input value="${esc(i.name)}" oninput="odraft.items[${k}].name=this.value">${i.match?`<span class="mut">≈ ${esc(i.match)}</span>`:""}</td><td style="width:72px"><input inputmode="decimal" value="${String(i.price).replace(".",",")}" onchange="odraft.items[${k}].price=num(this.value)">${i.reg?`<span class="mut"><s>${eur(i.reg)}</s></span>`:""}</td></tr>`};
+ const row=(i)=>{const k=d.items.indexOf(i);return `<tr><td style="width:26px"><input type="checkbox" style="width:20px;height:20px" ${i.keep?"checked":""} onchange="odraft.items[${k}].keep=this.checked"></td><td><input value="${esc(i.name)}" oninput="odraft.items[${k}].name=this.value">${i.match?`<span class="mut">≈ ${esc(dn(i.match))}</span>`:""}</td><td style="width:72px"><input inputmode="decimal" value="${String(i.price).replace(".",",")}" onchange="odraft.items[${k}].price=num(this.value)">${i.reg?`<span class="mut"><s>${eur(i.reg)}</s></span>`:""}</td></tr>`};
  return `<div class="card"><h2>Check leaflet offers</h2>
  <div class="row"><div class="grow"><span class="mut">Store</span><input list="stl2" value="${esc(d.store)}" oninput="odraft.store=this.value"><datalist id="stl2">${STORES.map(s=>`<option>${s}`).join("")}</datalist></div></div>
  <div class="row" style="margin-top:6px"><div class="grow"><span class="mut">Valid from</span><input type="date" value="${d.from}" oninput="odraft.from=this.value"></div><div class="grow"><span class="mut">until</span><input type="date" value="${d.to}" oninput="odraft.to=this.value"></div></div>
@@ -561,7 +638,7 @@ function vOffers(){if(odraft)return vOfferEdit();const A=aggregate(),act=activeO
  <div class="row" style="margin-top:8px"><input id="lurl" class="grow" placeholder="…or paste a leaflet PDF link (tus.si, mercator.si, spar.si…)"><button class="btn s sm" onclick="importLeafletUrl($('#lurl').value.trim())">Load</button></div>
  ${tusList?`<ul class="list">${tusList.map(t=>`<li><span class="grow" style="font-size:13px">${esc(t.title)}</span><button class="btn sm" onclick="importLeafletUrl('${esc(t.url)}')">Import</button></li>`).join("")||"<li class='mut'>None found</li>"}</ul>`:""}
  <div id="ost" class="mut" style="margin-top:6px"></div></div>
- <div class="card"><h2>🔥 Deals on what you buy</h2>${deals.length?deals.map(x=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--b)"><div class="grow"><b>${esc(x.a.name)}</b><br><span class="mut">${esc(x.o.store)}: ${esc(x.o.name)} · until ${x.o.to.split("-").reverse().slice(0,2).join(".")}</span></div><div class="r"><b>${eur(x.p)}${x.u}</b><br><span class="tag">−${Math.round(x.save*100)}%</span> <span class="mut">usual ${eur(x.m)}${x.u}</span></div><button class="btn s sm" onclick="addOfferToList('${x.o.id}')">＋🛒</button></div>`).join(""):`<p class="mut">${act.length?"No current offers beat what you usually pay.":"No leaflets imported yet."}</p>`}</div>
+ <div class="card"><h2>🔥 Deals on what you buy</h2>${deals.length?deals.map(x=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--b)"><div class="grow"><b>${esc(dn(x.a.name))}</b><br><span class="mut">${esc(x.o.store)}: ${esc(x.o.name)} · until ${x.o.to.split("-").reverse().slice(0,2).join(".")}</span></div><div class="r"><b>${eur(x.p)}${x.u}</b><br><span class="tag">−${Math.round(x.save*100)}%</span> <span class="mut">usual ${eur(x.m)}${x.u}</span></div><button class="btn s sm" onclick="addOfferToList('${x.o.id}')">＋🛒</button></div>`).join(""):`<p class="mut">${act.length?"No current offers beat what you usually pay.":"No leaflets imported yet."}</p>`}</div>
  <div class="card"><h2>Search current offers</h2><input id="oqs" placeholder="e.g. skuta, kava, olje…" value="${esc(oq)}" oninput="oq=this.value;render();const e=$('#oqs');e.focus();e.setSelectionRange(e.value.length,e.value.length)">
  ${found.map(o=>`<div class="row" style="padding:5px 0;border-bottom:1px solid var(--b)"><span class="grow" style="font-size:13px">${esc(o.name)}<br><span class="mut">${esc(o.store)} · until ${o.to.split("-").reverse().slice(0,2).join(".")}</span></span><b>${eur(o.price)}</b><button class="btn s sm" onclick="addOfferToList('${o.id}')">＋🛒</button></div>`).join("")}
  <p class="mut">${act.length} current offers stored.</p></div>
