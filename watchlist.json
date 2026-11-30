@@ -1,0 +1,25 @@
+{
+ "note": "Products the weekly sales check looks for. Replace with the app's Receipts → ⬇️ Watchlist export whenever you like.",
+ "stores": ["Hofer", "Lidl", "Spar", "Mercator", "Tuš", "Eurospin"],
+ "products": [
+  {"name": "Pusta skuta 1kg", "lastPrice": 3.38, "store": "Hofer"},
+  {"name": "Paradižnik 1kg", "lastPrice": 2.49, "store": "Hofer"},
+  {"name": "Pasirani paradižnik 700g", "lastPrice": 1.05, "store": "Hofer"},
+  {"name": "Kisle kumarice 670g", "lastPrice": 1.25, "store": "Hofer"},
+  {"name": "Krompirjev pire 345g", "lastPrice": 1.28, "store": "Hofer"},
+  {"name": "Linške oči 400g", "lastPrice": 2.19, "store": "Hofer"},
+  {"name": "Cottage sir 200g", "lastPrice": 0.74, "store": "Hofer"},
+  {"name": "Potica mak/oreh 600g", "lastPrice": 3.29, "store": "Hofer"},
+  {"name": "Mlečni kruhki 480g", "lastPrice": 1.99, "store": "Hofer"},
+  {"name": "Grški jogurt 4x150g", "lastPrice": 1.79, "store": "Hofer"},
+  {"name": "Testenine (metuljčki, peresniki) 500g", "lastPrice": 0.95, "store": "Hofer"},
+  {"name": "Rogljički s pistacijo", "lastPrice": 0.69, "store": "Hofer"},
+  {"name": "Jajca 10 kos", "lastPrice": 2.30, "store": "Hofer"},
+  {"name": "Indijski oreščki 200g", "lastPrice": 1.99, "store": "Hofer"},
+  {"name": "Mešani oreščki in suho sadje", "lastPrice": 2.42, "store": "Hofer"},
+  {"name": "Koruza za pokovko 500g", "lastPrice": 1.19, "store": "Hofer"},
+  {"name": "Čebula rumena 2kg", "lastPrice": 1.89, "store": "Hofer"},
+  {"name": "Sadna kaša 100g", "lastPrice": 0.47, "store": "Hofer"},
+  {"name": "Detergent", "lastPrice": 0.95, "store": "Hofer"}
+ ]
+}

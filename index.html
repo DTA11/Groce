@@ -47,6 +47,7 @@ const SEED={receipts:[{id:"r1",store:"Hofer",address:"Kranjska cesta 1, 1225 Luk
 ["310889","Pusta skuta 1kg",4,6.76,"Popust 50% (−6,76)"],["166620","Paradižnik 1kg",1,2.49],["193905","Pas.paradižnik 700g",1,1.05],["511918","Delikat.kumar. 670g",1,1.25],["106968","Kromp.pire 345g",1,1.28],["310849","Linške oči 400g",1,2.19],["202687","Cottage sir 200g",2,1.48],["151829","Mak/oreh pot. 600g",1,3.29],["522010","Mlečni kruhki 480g",1,1.99],["521541","Jog.grš.nač. 4x150g",1,1.79],["631900","Metuljčki 500g",1,0.95],["669220","Peresniki 500g",1,0.99],["644536","Roglj. s pistacijo",3,2.07],["510108","Hurricorn 125g",1,1.29],["156292","Kromp. palčke 125g",1,0.77],["692818","Detergent",1,0.95],["310822","Jajca hl.r. 10/1 L",1,2.30],["626750","Meš.oreš.in suh.sa",1,2.42],["310584","Palčke arašid. 150g",1,0.65],["154214","Indijs.oreški 200g",1,1.99],["108077","Karamel.vaflji 80g",2,1.30],["504905","Koruza za pok. 500g",1,1.19],["157241","Hrust.mix 300g",1,0.99],["156489","Indijski oreš. 200g",1,2.07],["745724","Čebula rumena 2kg",1,1.89],["112058","Sadna kaša 100g",2,0.94]
 ].map(([code,name,qty,total,note])=>({code,name,qty,total,note:note||""}))}],list:[],pinned:[]};
 let db;try{db=JSON.parse(localStorage.getItem(KEY))||SEED}catch(e){db=SEED}
+db.groups=db.groups||{};db.noMatch=db.noMatch||[];let linkOpen=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};save();
 const $=s=>document.querySelector(s),eur=n=>(n||0).toFixed(2).replace(".",",")+" €",esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const num=s=>parseFloat(String(s).replace(/\s/g,"").replace(",","."))||0;
@@ -168,24 +169,65 @@ function vStats(){const by=f=>db.receipts.reduce((o,r)=>(o[f(r)]=(o[f(r)]||0)+r.
  <div class="card"><h2>Daily</h2>${bars(by(r=>r.date.slice(5)),10)}</div>
  <div class="card"><h2>By store</h2>${Object.entries(st).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar"><span class="l">${esc(k)}</span><span class="grow"><i style="width:${v/tot*100}%"></i></span><span class="v">${eur(v)}</span></div>`).join("")}</div>`}
 
+/* ---------- cross-store comparison ---------- */
+/* products are "the same" when linked (db.groups: key → root key). Suggestions come from fuzzy name match + same size. */
+const words=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\d+([.,]\d+)?\s*(x\s*\d+\s*)?(kg|g|ml|l|kos)?\b/g," ").replace(/[^a-z ]/g," ").split(/\s+/).filter(w=>w.length>2);
+function sim(a,b){const A=words(a),B=words(b);if(!A.length||!B.length)return 0;
+ const hit=w=>B.some(v=>v==w||(w.length>=4&&v.length>=4&&(v.startsWith(w.slice(0,5))||w.startsWith(v.slice(0,5)))));
+ const i=A.filter(hit).length;return i/Math.max(A.length,B.length)}
+const root=k=>{let r=k,n=0;while(db.groups[r]&&db.groups[r]!=r&&n++<20)r=db.groups[r];return r};
+function link(a,b){db.groups[root(a)]=root(b);linkOpen=null;save();render()}
+function unlink(k){const r=root(k);for(const x in db.groups)if(x==k||root(x)==r)delete db.groups[x];save();render()}
+function noMatch(a,b){db.noMatch.push(a+"~"+b);save();render()}
+/* comparable price of one aggregated product: €/kg·l if size known, else per piece */
+const cmpPrice=a=>a.perKg!=null?a.perKg:a.lastUnit;
+function withCompare(list){const g={};list.forEach(a=>{a.root=root(a.key);(g[a.root]=g[a.root]||[]).push(a)});
+ list.forEach(a=>{const grp=g[a.root],useKg=grp.every(x=>x.perKg!=null);
+  const offers=[];grp.forEach(x=>x.lastByStore.forEach(o=>offers.push({...o,p:useKg?o.u/(size(x.name)||{v:1}).v:o.u,name:x.name,key:x.key})));
+  offers.sort((x,y)=>x.p-y.p);a.offers=offers;a.useKg=useKg;a.best=offers[0];
+  const mine=useKg?a.perKg:a.lastUnit;a.saving=a.best&&a.best.s!=a.buys[a.buys.length-1].s&&mine>a.best.p+0.005?1-a.best.p/mine:0});
+ return list}
+function suggestions(list){const out=[],nm=new Set(db.noMatch);
+ for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j];
+  if(root(a.key)==root(b.key)||nm.has(a.key+"~"+b.key)||nm.has(b.key+"~"+a.key))continue;
+  if([...a.stores].some(s=>b.stores.has(s)))continue; // same store → different products
+  const sa=size(a.name),sb=size(b.name);if(sa&&sb&&(sa.u!=sb.u))continue;
+  const sc=sim(a.name,b.name)+(sa&&sb&&Math.abs(sa.v-sb.v)<0.001?0.25:0);if(sc>=0.75)out.push({a,b,sc})}
+ return out.sort((x,y)=>y.sc-x.sc).slice(0,6)}
+
 function aggregate(){const m={};
  for(const i of allItems()){const k=keyOf(i);const a=m[k]||(m[k]={key:k,name:i.name,code:i.code,stores:new Set(),dates:[],qty:0,spent:0,buys:[]});
   a.stores.add(i.store);a.dates.push(i.date);a.qty+=num(i.qty);a.spent+=num(i.total);a.buys.push({d:i.date,u:num(i.total)/(num(i.qty)||1),s:i.store});}
  const now=Date.now();
  return Object.values(m).map(a=>{const ds=[...new Set(a.dates)].sort();a.times=ds.length;a.last=ds[ds.length-1];a.buys.sort((x,y)=>x.d.localeCompare(y.d));
-  a.lastUnit=a.buys[a.buys.length-1].u;a.minUnit=Math.min(...a.buys.map(b=>b.u));a.maxUnit=Math.max(...a.buys.map(b=>b.u));
+  a.lastUnit=a.buys[a.buys.length-1].u;const lb={};a.buys.forEach(b=>lb[b.s]=b);a.lastByStore=Object.values(lb);a.minUnit=Math.min(...a.buys.map(b=>b.u));a.maxUnit=Math.max(...a.buys.map(b=>b.u));
   const sz=size(a.name);a.perKg=sz?a.lastUnit/sz.v:null;a.sizeU=sz?sz.u:"";
   a.interval=ds.length>1?(new Date(ds[ds.length-1])-new Date(ds[0]))/864e5/(ds.length-1):null;
   a.recurring=ds.length>=2&&a.interval<=45;a.pinned=db.pinned.includes(a.key);
   const span=Math.max(30,(now-new Date(ds[0]))/864e5);a.perMonth=a.qty/span*30;return a})}
-function vItems(){let a=aggregate();const s={spent:(x,y)=>y.spent-x.spent,times:(x,y)=>y.times-x.times,name:(x,y)=>x.name.localeCompare(y.name),last:(x,y)=>y.last.localeCompare(x.last)}[itemSort];a.sort(s);
+const aggregateC=()=>withCompare(aggregate());
+function vItems(){let a=aggregateC();const sug=suggestions(a);const s={spent:(x,y)=>y.spent-x.spent,times:(x,y)=>y.times-x.times,name:(x,y)=>x.name.localeCompare(y.name),last:(x,y)=>y.last.localeCompare(x.last)}[itemSort];a.sort(s);
  const f=($("#flt")||{}).value||"";if(f)a=a.filter(x=>x.name.toLowerCase().includes(f.toLowerCase()));
- return `<div class="card"><div class="row"><input id="flt" class="grow" placeholder="Search product…" value="${esc(f)}" oninput="render(true)">
+ return (sug.length?`<div class="card"><h2>Same product?</h2><p class="mut">Link products from different stores to compare prices.</p>${sug.map(({a,b})=>`<div class="row" style="padding:5px 0;border-bottom:1px solid var(--b)"><div class="grow" style="font-size:13px">${esc(a.name)} <span class="mut">(${esc([...a.stores][0])})</span><br>= ${esc(b.name)} <span class="mut">(${esc([...b.stores][0])})</span></div><button class="btn sm" onclick="link('${esc(a.key)}','${esc(b.key)}')">Link</button><button class="btn s sm" onclick="noMatch('${esc(a.key)}','${esc(b.key)}')">No</button></div>`).join("")}</div>`:"")+`<div class="card"><div class="row"><input id="flt" class="grow" placeholder="Search product…" value="${esc(f)}" oninput="render(true)">
  <select style="width:130px" onchange="itemSort=this.value;render()">${[["spent","Most spent"],["times","Most bought"],["last","Recent"],["name","A–Z"]].map(([v,l])=>`<option value="${v}" ${v==itemSort?"selected":""}>${l}</option>`).join("")}</select></div>
  <table style="margin-top:8px"><tr><th>Product</th><th class="r">Price</th><th class="r">€/kg·l</th><th class="r">Spent</th></tr>
- ${a.map(x=>`<tr><td>${esc(x.name)}${x.recurring?'<span class="tag">recurring</span>':""}<br><span class="mut">${x.code?"#"+esc(x.code)+" · ":""}${[...x.stores].join(", ")} · ${x.times}× · qty ${+x.qty.toFixed(2)}${x.interval?" · every ~"+Math.round(x.interval)+"d":""}${x.minUnit!=x.maxUnit?" · "+eur(x.minUnit)+"–"+eur(x.maxUnit):""}</span></td>
- <td class="r">${eur(x.lastUnit)}</td><td class="r">${x.perKg?eur(x.perKg)+"<br><span class='mut'>/"+x.sizeU+"</span>":"–"}</td><td class="r">${eur(x.spent)}<br><button class="btn s sm" onclick="pin('${esc(x.key)}')">${x.pinned?"★":"☆"}</button></td></tr>`).join("")}</table>
- <p class="mut">★ = always put on shopping list. Recurring = bought on 2+ days, about every ≤45 days.</p></div>`}
+ ${a.map(x=>`<tr><td>${esc(x.name)}${x.recurring?'<span class="tag">recurring</span>':""}<br>${x.saving?`<br><span class="tag" style="background:#fef3c7;color:#92400e">💸 ${esc(x.best.s)} ${eur(x.best.p)}${x.useKg?"/"+x.sizeU:""} · −${Math.round(x.saving*100)}%</span>`:x.offers.length>1&&x.best.key==x.key?'<span class="tag">✓ cheapest</span>':""}
+ <br><span class="mut">${x.code?"#"+esc(x.code)+" · ":""}${[...x.stores].join(", ")} · ${x.times}× · qty ${+x.qty.toFixed(2)}${x.interval?" · every ~"+Math.round(x.interval)+"d":""}${x.minUnit!=x.maxUnit?" · "+eur(x.minUnit)+"–"+eur(x.maxUnit):""}</span></td>
+ <td class="r">${eur(x.lastUnit)}</td><td class="r">${x.perKg?eur(x.perKg)+"<br><span class='mut'>/"+x.sizeU+"</span>":"–"}</td><td class="r">${eur(x.spent)}<br><button class="btn s sm" onclick="pin('${esc(x.key)}')">${x.pinned?"★":"☆"}</button> <button class="btn s sm" onclick="linkOpen=linkOpen=='${esc(x.key)}'?null:'${esc(x.key)}';render()">🔗</button></td></tr>
+ ${linkOpen==x.key?`<tr><td colspan="4" style="background:#fafaf9">${vLinkPanel(x,a)}</td></tr>`:""}`).join("")}</table>
+ <p class="mut">🔗 = mark as the same product at another store, so prices can be compared (💸 shows where it was cheaper). ★ = always put on shopping list. Recurring = bought on 2+ days, about every ≤45 days.</p></div>`}
+function vLinkPanel(x,all){const grp=all.filter(y=>y.root==x.root&&y.key!=x.key);
+ const cand=all.filter(y=>y.root!=x.root).map(y=>({y,sc:sim(x.name,y.name)})).sort((p,q)=>q.sc-p.sc).slice(0,5);
+ return `${grp.length?`<b>Linked:</b> ${grp.map(y=>esc(y.name)+" ("+esc([...y.stores].join(", "))+")").join(" · ")} <button class="btn s sm" onclick="unlink('${esc(x.key)}')">Unlink all</button><br>`:""}
+ <span class="mut">Same product as…</span>${cand.map(({y})=>`<div class="row" style="padding:3px 0"><span class="grow" style="font-size:13px">${esc(y.name)} <span class="mut">${esc([...y.stores].join(", "))} · ${eur(y.lastUnit)}</span></span><button class="btn sm" onclick="link('${esc(x.key)}','${esc(y.key)}')">Link</button></div>`).join("")}
+ ${x.offers.length>1?`<br><b>Last price per store</b>${x.offers.map(o=>`<div class="mut">${esc(o.s)}: ${eur(o.p)}${x.useKg?"/"+x.sizeU:""} · ${o.d.split("-").reverse().join(".")}</div>`).join("")}`:""}`}
+function optimiseList(){const A=Object.fromEntries(aggregateC().map(a=>[a.key,a]));let saved=0,moved=0;
+ db.list.forEach(l=>{const a=A[l.key];if(!a||!a.best||l.done)return;const b=a.best;
+  const unitThere=a.useKg?b.p*(size(b.name)||{v:1}).v:b.p;
+  if(b.s!=l.store&&unitThere<(l.price||Infinity)-0.005){saved+=((l.price||0)-unitThere)*(l.qty||1);moved++;l.was=(l.store||"?")+" "+eur(l.price);l.store=b.s;l.price=+unitThere.toFixed(2);if(b.name!=l.name)l.name=b.name}});
+ save();render();alert(moved?`Moved ${moved} item(s) to the cheapest store you've seen – about ${eur(saved)} less.`:"Your list already uses the cheapest stores you've seen. Link more products in Products (🔗) to compare.")}
+function exportWatch(){const a=aggregate().filter(x=>x.recurring||x.pinned);
+ dl("watchlist.json",JSON.stringify({updated:iso(new Date()),products:a.map(x=>({name:x.name,stores:[...x.stores],lastPrice:+x.lastUnit.toFixed(2),perKg:x.perKg?+x.perKg.toFixed(2):null}))},null,1),"application/json")}
 function pin(k){const i=db.pinned.indexOf(k);i>=0?db.pinned.splice(i,1):db.pinned.push(k);save();render()}
 
 function genList(){const a=aggregate().filter(x=>x.recurring||x.pinned);
@@ -195,9 +237,9 @@ function genList(){const a=aggregate().filter(x=>x.recurring||x.pinned);
  save();render()}
 function vList(){const L=db.list,est=L.filter(l=>!l.done).reduce((s,l)=>s+(l.price||0)*(l.qty||1),0);
  const byStore={};L.forEach(l=>(byStore[l.store||"Other"]=byStore[l.store||"Other"]||[]).push(l));
- return `<div class="card"><h2>Shopping list</h2><div class="row"><button class="btn" onclick="genList()">✨ Build from history</button><button class="btn s" onclick="db.list=db.list.filter(l=>!l.done);save();render()">Clear ticked</button><button class="btn s" onclick="if(confirm('Empty list?')){db.list=[];save();render()}">Empty</button></div>
+ return `<div class="card"><h2>Shopping list</h2><div class="row"><button class="btn" onclick="genList()">✨ Build from history</button><button class="btn s" onclick="optimiseList()">💸 Cheapest stores</button><button class="btn s" onclick="db.list=db.list.filter(l=>!l.done);save();render()">Clear ticked</button><button class="btn s" onclick="if(confirm('Empty list?')){db.list=[];save();render()}">Empty</button></div>
  <div class="row" style="margin-top:8px"><input id="nl" class="grow" placeholder="Add item…" onkeydown="if(event.key=='Enter')addL()"><button class="btn sm" onclick="addL()">Add</button></div>
- ${Object.entries(byStore).map(([s,ls])=>`<h3>${esc(s)}</h3><ul class="list">${ls.map(l=>`<li class="${l.done?"done":""}"><input type="checkbox" ${l.done?"checked":""} onchange="tg('${l.id}')"><span class="grow">${esc(l.name)}</span><span class="mut">${l.qty}×${l.price?" · "+eur(l.price*l.qty):""}</span><button class="btn s sm" onclick="db.list=db.list.filter(x=>x.id!='${l.id}');save();render()">✕</button></li>`).join("")}</ul>`).join("")||"<p class='mut'>Empty. Tap “Build from history”.</p>"}
+ ${Object.entries(byStore).map(([s,ls])=>`<h3>${esc(s)}</h3><ul class="list">${ls.map(l=>`<li class="${l.done?"done":""}"><input type="checkbox" ${l.done?"checked":""} onchange="tg('${l.id}')"><span class="grow">${esc(l.name)}${l.was?`<br><span class="mut">was ${esc(l.was)}</span>`:""}</span><span class="mut">${l.qty}×${l.price?" · "+eur(l.price*l.qty):""}</span><button class="btn s sm" onclick="db.list=db.list.filter(x=>x.id!='${l.id}');save();render()">✕</button></li>`).join("")}</ul>`).join("")||"<p class='mut'>Empty. Tap “Build from history”.</p>"}
  <p>Estimated: <b>${eur(est)}</b></p></div>`}
 function addL(){const v=$("#nl").value.trim();if(!v)return;const a=aggregate().find(x=>x.name.toLowerCase().includes(v.toLowerCase()));
  db.list.push({id:uid(),key:a?a.key:"",name:a?a.name:v,qty:1,price:a?a.lastUnit:0,store:a?[...a.stores][0]:"",done:false});save();render()}
@@ -207,7 +249,7 @@ function recRow(r){return `<div class="row"><div class="grow"><b>${esc(r.store||
 function vRec(){const R=[...db.receipts].sort((a,b)=>b.date.localeCompare(a.date));
  return R.map(r=>`<div class="card">${recRow(r)}<details><summary>Show items</summary><table>${r.items.map(i=>{const sz=size(i.name),u=num(i.total)/(num(i.qty)||1);return `<tr><td>${esc(i.name)}${i.note?`<br><span class="mut">${esc(i.note)}</span>`:""}</td><td class="r">${i.qty}×${eur(u)}</td><td class="r">${sz?eur(u/sz.v)+"/"+sz.u:""}</td><td class="r"><b>${eur(num(i.total))}</b></td></tr>`}).join("")}</table>
  <div class="row" style="margin-top:8px"><button class="btn s sm" onclick="draft=JSON.parse(JSON.stringify(db.receipts.find(x=>x.id=='${r.id}')));tab='scan';render()">Edit</button><button class="btn d sm" onclick="if(confirm('Delete receipt?')){db.receipts=db.receipts.filter(x=>x.id!='${r.id}');save();render()}">Delete</button></div></details></div>`).join("")
- +`<div class="card"><h2>Backup</h2><p class="mut">Data lives only in this browser. Export regularly.</p><div class="row"><button class="btn s" onclick="exp()">⬇️ Export JSON</button><button class="btn s" onclick="imp()">⬆️ Import JSON</button><button class="btn s" onclick="csv()">⬇️ CSV</button></div></div>`}
+ +`<div class="card"><h2>Backup</h2><p class="mut">Data lives only in this browser. Export regularly.</p><div class="row"><button class="btn s" onclick="exp()">⬇️ Export JSON</button><button class="btn s" onclick="imp()">⬆️ Import JSON</button><button class="btn s" onclick="csv()">⬇️ CSV</button><button class="btn s" onclick="exportWatch()">⬇️ Watchlist</button></div><p class="mut">Watchlist = your recurring & starred products, for the weekly sales check.</p></div>`}
 function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
 function exp(){dl("kosarica-backup.json",JSON.stringify(db,null,1),"application/json")}
 function csv(){dl("kosarica-items.csv","date;store;code;name;qty;total\n"+allItems().map(i=>[i.date,i.store,i.code,i.name,i.qty,String(i.total).replace(".",",")].join(";")).join("\n"),"text/csv")}
