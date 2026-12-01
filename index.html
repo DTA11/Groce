@@ -86,13 +86,46 @@ const fixGlyphs=s=>s.replace(/(\p{L})[$§](?=\p{L})/gu,(m,c)=>c+(c==c.toUpperCas
 function cleanLine(l){return l.replace(/\s+/g," ").trim()
  .replace(/(\d)\s*[,.]\s+(\d{2})(?=\D*$)/,"$1,$2")             // "1, 29" → "1,29"
  .replace(/(\d[.,]\d?)[Oo](?=\D*$)/,"$10").replace(/(\d[.,])[Oo](\d)/,"$10$2")} // "1,2O" → "1,20"
+/* ---------- receipt date ----------
+ Finds the purchase date among all dates on the receipt. Handles OCR slips (3O.11.2O26, 3O,1l,26), 2-digit years,
+ ISO dates and month names (SI/HR/EN). Prefers lines with "Datum"/"Čas"/a time; avoids best-before, coupon and offer
+ dates ("rok", "velja do", "uporabno do") and dates in the future. Returns {date:"YYYY-MM-DD", txt} or null. */
+const MONTHS={jan:1,januar:1,sij:1,feb:2,februar:2,velj:2,mar:3,marec:3,ožu:3,ozu:3,apr:4,april:4,tra:4,maj:5,may:5,svi:5,jun:6,junij:6,lip:6,jul:7,julij:7,srp:7,avg:8,aug:8,kol:8,sep:9,rujan:9,ruj:9,okt:10,oct:10,lis:10,nov:11,stu:11,dec:12,pro:12};
+function findReceiptDate(lines,now){now=now||new Date();const today=iso(now),old=iso(new Date(now-400*864e5)),soon=iso(new Date(+now+864e5));
+ const D="[0-9OoIl|]",dig=t=>t.replace(/[Oo]/g,"0").replace(/[Il|]/g,"1"),c=[];
+ const add=(y,mo,d,txt,l,i,bonus)=>{y=+y;mo=+mo;d=+d;if(y<100)y+=2000;if(y<2000||y>2099||mo<1||mo>12||d<1||d>new Date(y,mo,0).getDate())return;
+  const ds=`${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`,U=l.toUpperCase();let s=bonus||0;
+  if(/DATUM|DATE|[ČC]AS\b|VRIJEME|IZDAN|TIME/.test(U))s+=3;
+  if(/(?:^|[^\d:.])[0-2]?\d[:][0-5]\d(?![\d])/.test(l.replace(txt,"")))s+=3;               // a time next to it
+  if(/ROK|VELJA|VALID|UPORAB|GARANC|NAJBOLJ|BEST|EXP|POTE[ČC]|\bDO\b|ZAMENJ|VRA[ČC]IL/.test(U))s-=6; // best before / valid until
+  if(ds>soon)s-=10;else if(ds<old)s-=3;
+  c.push({date:ds,txt:txt.trim(),s,i})};
+ lines.forEach((l,i)=>{let m;
+  const R1=new RegExp(`(?<![0-9])(${D}{1,2}) ?[.,/-] ?(${D}{1,2}) ?[.,/-] ?((?:2${D})?${D}{2})(?![0-9])`,"g");
+  while((m=R1.exec(l))){const ok=/[0-9]/.test(m[0]),y=dig(m[3]);if(!ok||y.length==3)continue;
+   const y2=y.length==4&&!/^20/.test(y)&&y[0]=="2"?"20"+y.slice(2):y;   // OCR: 2926 → 2026
+   add(y2,dig(m[2]),dig(m[1]),m[0],l,i,(y.length==4?1:0)-(/,/.test(m[0])?1:0)-(/[OoIl|]/.test(m[0])?1:0)-(y2!=y?2:0))}
+  const R2=/(?<![0-9])(20\d{2})[-./](\d{1,2})[-./](\d{1,2})(?![0-9])/g;
+  while((m=R2.exec(l)))add(m[1],m[2],m[3],m[0],l,i,1);
+  const R3=/(?<![0-9])(\d{1,2})\.?\s*([a-zčšž]{3,9})\.?\s*(20\d{2})(?![0-9])/gi;
+  while((m=R3.exec(l))){const w=m[2].toLowerCase(),k=Object.keys(MONTHS).sort((a,b)=>b.length-a.length).find(k=>w.startsWith(k));if(k)add(m[3],MONTHS[k],m[1],m[0],l,i,1)}});
+ if(!c.length)return null;
+ c.sort((a,b)=>b.s-a.s||a.i-b.i);return c[0].s>-5?{date:c[0].date,txt:c[0].txt}:null}
+/* photo date from the JPEG's EXIF (DateTimeOriginal / DateTime) – fallback when the receipt date can't be read */
+async function photoDate(blob){try{const b=new DataView(await blob.slice(0,131072).arrayBuffer());if(b.getUint16(0)!=0xFFD8)return null;
+ let o=2;while(o+4<b.byteLength){const mk=b.getUint16(o),len=b.getUint16(o+2);
+  if(mk==0xFFE1&&b.getUint32(o+4)==0x45786966){const t=o+10,le=b.getUint16(t)==0x4949,u16=p=>b.getUint16(t+p,le),u32=p=>b.getUint32(t+p,le);
+   const ifd=(p,want)=>{const n=u16(p);for(let k=0;k<n;k++){const e=p+2+k*12;if(u16(e)==want)return e}return -1};
+   const str=e=>{const n=u32(e+4),p=u32(e+8);let s="";for(let k=0;k<Math.min(n,19);k++)s+=String.fromCharCode(b.getUint8(t+p+k));return s};
+   const i0=u32(4);let e=-1;const ex=ifd(i0,0x8769);if(ex>=0)e=ifd(u32(ex+8),0x9003);if(e<0)e=ifd(i0,0x0132);
+   if(e>=0){const m=str(e).match(/^(\d{4}):(\d{2}):(\d{2})/);if(m&&m[1]>"2000")return `${m[1]}-${m[2]}-${m[3]}`}return null}
+  if((mk&0xFF00)!=0xFF00)break;o+=2+len}}catch(e){}return null}
 function parseText(t){
  const lines=t.split(/\n/).map(cleanLine).filter(Boolean);
  let store="",date="",total=0,address="",afterTotal=false;const items=[],unparsed=[];let pending=null,lastWasItem=false;
  for(const l of lines){const U=l.toUpperCase();
   if(!store){const s=STORE_RX.find(s=>s[1].test(U));if(s)store=s[0]}
   if(!address&&/\d{4}\s+[A-ZČŠŽ][a-zčšž]+/.test(l)&&/cesta|ulica|ul\.|trg|\d{4}/i.test(l)&&!PRICE_TAIL.test(l))address=l;
-  const d=l.match(/(\d{1,2})\s*[.\/-]\s*(\d{1,2})\s*[.\/-]\s*(20\d{2})/);if(d&&!date&&+d[2]<=12&&+d[1]<=31)date=`${d[3]}-${d[2].padStart(2,"0")}-${d[1].padStart(2,"0")}`;
   if(afterTotal)continue;
   if(TOTAL_RX.test(U)&&DISC_RX.test(U)){lastWasItem=false;continue} // "skupaj prihranek" = savings summary, not a line
   if(TOTAL_RX.test(U)){const m=l.match(PRICE_TAIL);if(m){total=Math.abs(num(m[1]));afterTotal=true}lastWasItem=false;continue}
@@ -120,7 +153,8 @@ function parseText(t){
   else items.push({code,name,ocr:name,qty,total:price,note:""});
   lastWasItem=true;
  }
- return{id:uid(),store,address,date:date||new Date().toISOString().slice(0,10),total,items,unparsed};
+ const fd=findReceiptDate(lines);if(fd)date=fd.date;
+ return{id:uid(),store,address,date:date||iso(new Date()),dateSrc:fd?"receipt":"today",dateTxt:fd?fd.txt:"",total,items,unparsed};
 }
 async function scan(file){startCrop(file)}
 
@@ -133,11 +167,12 @@ function vScan(){
  ${db.budget.total?`<div class="card">${budgetBar(1)}</div>`:""}
  ${vKpis()}${vAlertsCard()}
  <div class="card"><h2>Latest receipt</h2>${db.receipts.length?recRow([...db.receipts].sort((a,b)=>b.date.localeCompare(a.date))[0]):"<p class='mut'>None yet</p>"}</div>`}
-function newManual(){draft={id:uid(),store:"",address:"",date:new Date().toISOString().slice(0,10),total:0,items:[{code:"",name:"",qty:1,total:0,note:""}]};render()}
+function newManual(){draft={id:uid(),store:"",address:"",date:iso(new Date()),total:0,items:[{code:"",name:"",qty:1,total:0,note:""}]};render()}
 function vEdit(){const d=draft,sum=d.items.reduce((s,i)=>s+num(i.total),0),diff=d.total?Math.abs(sum-d.total):0,AM=Object.fromEntries(aggregate().map(a=>[a.key,a]));
  const chk=i=>(i.name&&dn(i.name)!=i.name?`<span class="mut">→ ${esc(dn(i.name))} </span>`:'')+chk0(i),chk0=i=>{const a=AM[keyOf(i)];if(!a||!i.name)return i.learned?'<span class="mut">✓ name learned</span>':'';const u=num(i.total)/(num(i.qty)||1),ref=a.usual||a.lastUnit,r=u/ref-1;return (i.learned?'<span class="mut">✓ learned · </span>':'')+(r>0.1?`<span style="color:var(--r);font-size:12px">📈 +${Math.round(r*100)}% vs ${eur(ref)}</span>`:r<-0.1?`<span style="color:var(--g2);font-size:12px">📉 ${Math.round(r*100)}% vs ${eur(ref)}</span>`:'')};
  return `<div class="card"><h2>Check & save</h2>
- <div class="row"><div class="grow"><span class="mut">Store</span><input value="${esc(d.store)}" oninput="draft.store=this.value" list="stl"></div><div style="width:150px"><span class="mut">Date</span><input type="date" value="${d.date}" oninput="draft.date=this.value"></div></div>
+ <div class="row"><div class="grow"><span class="mut">Store</span><input value="${esc(d.store)}" oninput="draft.store=this.value" list="stl"></div><div style="width:150px"><span class="mut">Date</span><input type="date" value="${d.date}" oninput="draft.date=this.value;draft.dateSrc='';const h=$('#dhint');if(h)h.remove()"></div></div>
+ ${d.dateSrc?`<p id="dhint" style="margin:4px 0 0;font-size:13px${d.dateSrc=="receipt"?"":";color:var(--r)"}">${d.dateSrc=="receipt"?`📅 Date read from receipt <span class="mut">(${esc(d.dateTxt)})</span>`:d.dateSrc=="photo"?"📷 Date not found on the receipt – used the photo's date. Please check.":"⚠️ Date not found on the receipt – set to today. Please check."}</p>`:""}
  <datalist id="stl">${[...new Set(db.receipts.map(r=>r.store).concat(STORES))].map(s=>`<option>${esc(s)}`).join("")}</datalist>
  <table class="ed" style="margin-top:8px"><tr><th style="width:62px">Code</th><th>Product</th><th style="width:46px">Qty</th><th style="width:70px">Total €</th><th></th></tr>
  ${d.items.map((i,k)=>`<tr><td><input value="${esc(i.code)}" oninput="draft.items[${k}].code=this.value"></td><td><input value="${esc(i.name)}" oninput="draft.items[${k}].name=this.value">${chk(i)}</td><td><input inputmode="decimal" value="${i.qty}" oninput="draft.items[${k}].qty=num(this.value)"></td><td><input inputmode="decimal" value="${String(i.total).replace(".",",")}" onchange="draft.items[${k}].total=num(this.value);render()"></td><td><button class="btn s sm" onclick="draft.items.splice(${k},1);render()">✕</button></td></tr>`).join("")}
@@ -151,13 +186,13 @@ function vEdit(){const d=draft,sum=d.items.reduce((s,i)=>s+num(i.total),0),diff=
 function addUnparsed(k){const l=draft.unparsed.splice(k,1)[0],m=l.match(PRICE_TAIL);
  draft.items.push({code:"",name:(m?l.slice(0,m.index):l).trim()||"?",qty:1,total:m?num(m[1]):0,note:""});render()}
 function saveDraft(){const d=draft;d.items=d.items.filter(i=>i.name.trim());if(!d.items.length)return alert("No items");
- if(!d.total)d.total=+d.items.reduce((s,i)=>s+num(i.total),0).toFixed(2);delete d.raw;delete d.unparsed;learn(d);
+ if(!d.total)d.total=+d.items.reduce((s,i)=>s+num(i.total),0).toFixed(2);delete d.raw;delete d.unparsed;delete d.dateSrc;delete d.dateTxt;learn(d);
  const i=db.receipts.findIndex(r=>r.id==d.id);i>=0?db.receipts[i]=d:db.receipts.push(d);draft=null;save();tab="rec";render();
  const cs={};d.items.forEach(x=>{const c=catOf(x.name,keyOf(x));cs[c]=(cs[c]||0)+1});const o=cs.other||0;delete cs.other;
  toast(`Saved · sorted: ${Object.entries(cs).map(([c,n])=>CATNAME[c].split(" ")[0]+n).join(" ")}${o?` · 📦 ${o} not sorted – see Products`:""}`)}
 
 function inRange(d,from){return d>=from}
-function iso(dt){return dt.toISOString().slice(0,10)}
+function iso(dt){dt=new Date(dt);return new Date(dt-dt.getTimezoneOffset()*6e4).toISOString().slice(0,10)} // local date, not UTC
 function vKpis(){const now=new Date(),today=iso(now),mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));
  const m1=today.slice(0,8)+"01",sumF=f=>db.receipts.filter(r=>r.date>=f).reduce((s,r)=>s+r.total,0);
  return `<div class="kpis"><div class="kpi"><span>Today</span><b>${eur(sumF(today))}</b></div><div class="kpi"><span>This week</span><b>${eur(sumF(iso(mon)))}</b></div><div class="kpi"><span>This month</span><b>${eur(sumF(m1))}</b></div></div><br>`}
@@ -530,7 +565,8 @@ function fixAll(){const F=fixList.slice();if(!confirm(`Rename ${F.length} produc
 let crop=null; // {src:canvas, r:{x0,y0,x1,y1}|null (0..1), pid}
 async function fileToCanvas(blob,max){const img=await createImageBitmap(blob),sc=Math.min(1,(max||3200)/Math.max(img.width,img.height));
  const c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c}
-async function startCrop(blob,pid){crop={src:await fileToCanvas(blob),r:null,pid,blob};draft=null;tab="scan";render()}
+async function startCrop(blob,pid,qdate){const pdate=await photoDate(blob)||qdate||(blob.lastModified?iso(blob.lastModified):null);
+ crop={src:await fileToCanvas(blob),r:null,pid,blob,pdate};draft=null;tab="scan";render()}
 function rotCrop(){const s=crop.src,c=document.createElement("canvas");c.width=s.height;c.height=s.width;const x=c.getContext("2d");x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(s,0,0);crop.src=c;crop.r=null;render()}
 function drawCrop(){const cv=$("#cv");if(!cv||!crop)return;const s=crop.src,sc=Math.min(1,900/s.width);cv.width=s.width*sc;cv.height=s.height*sc;
  const x=cv.getContext("2d");x.drawImage(s,0,0,cv.width,cv.height);const r=crop.r;if(!r)return;
@@ -549,34 +585,76 @@ function cropped(){const s=crop.src,r=crop.r;if(!r)return s;const X=Math.min(r.x
  const c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(s,X,Y,W,H,0,0,W,H);return c}
 function prepCanvas(src,targetW){const sc=Math.min(2.5,(targetW||2000)/src.width),c=document.createElement("canvas");c.width=src.width*sc;c.height=src.height*sc;
  const x=c.getContext("2d");x.filter="grayscale(1) contrast(1.6)";x.drawImage(src,0,0,c.width,c.height);return c}
-/* receipt photo → clean grey image: divides by the local paper brightness (removes shadows / uneven light) and stretches contrast.
-   Plain JS on purpose: iOS Safari ignores canvas ctx.filter, so the old grayscale/contrast step did nothing there. Leaflets keep prepCanvas. */
-function prepReceipt(src,targetW){
+/* receipt photo → clean grey image for OCR (tested on synthetic phone photos: clean, shadow, dim, blur, faded, skewed, cropped, white/wood table).
+   1. local paper brightness = brightest pixel per 8×8 block, widened and smoothed
+   2. paper mask: blocks bright compared with their surroundings, biggest bright region = the receipt; table/background → white
+      (without this the dark table is brightened into noise that Tesseract reads as letters – the regression of the first version)
+   3. divide by the paper brightness, but never brighten more than 2× (o.cap) – removes shadows without amplifying noise
+   4. near-white (> 90 % of paper, o.knee) → pure white, then stretch so the darkest ink is black
+   Plain JS on purpose: iOS Safari ignores canvas ctx.filter. Leaflets keep prepCanvas. */
+function prepReceipt(src,targetW,o){o=Object.assign({cap:.5,mask:.45,knee:.9},o);
  const sc=Math.min(2.5,(targetW||1800)/src.width),W=Math.max(1,Math.round(src.width*sc)),H=Math.max(1,Math.round(src.height*sc)),
   c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(src,0,0,W,H);
  const im=x.getImageData(0,0,W,H),d=im.data,N=W*H,g=new Uint8ClampedArray(N);
  for(let i=0,p=0;i<N;i++,p+=4)g[i]=(d[p]*77+d[p+1]*150+d[p+2]*29)>>8;
- const gw=(W+7)>>3,gh=(H+7)>>3;let m=new Uint8Array(gw*gh);
- for(let y=0;y<H;y++){const r=(y>>3)*gw,o=y*W;for(let xx=0;xx<W;xx++){const k=r+(xx>>3),v=g[o+xx];if(v>m[k])m[k]=v}}   // brightest pixel of every 8×8 block ≈ paper
- const sep=(a,R,fn)=>{const t=new Uint8Array(a.length),u=new Uint8Array(a.length);
+ const gw=(W+7)>>3,gh=(H+7)>>3,G=gw*gh;let m=new Uint8Array(G);
+ for(let y=0;y<H;y++){const r=(y>>3)*gw,o2=y*W;for(let xx=0;xx<W;xx++){const k=r+(xx>>3),v=g[o2+xx];if(v>m[k])m[k]=v}}
+ const sep=(a,R,fn)=>{const t=new Float32Array(a.length),u=new Float32Array(a.length);
   for(let y=0;y<gh;y++)for(let xx=0;xx<gw;xx++){let v=fn.i;for(let k=Math.max(0,xx-R);k<=Math.min(gw-1,xx+R);k++)v=fn.f(v,a[y*gw+k]);t[y*gw+xx]=fn.o?fn.o(v,Math.min(gw-1,xx+R)-Math.max(0,xx-R)+1):v}
   for(let y=0;y<gh;y++)for(let xx=0;xx<gw;xx++){let v=fn.i;for(let k=Math.max(0,y-R);k<=Math.min(gh-1,y+R);k++)v=fn.f(v,t[k*gw+xx]);u[y*gw+xx]=fn.o?fn.o(v,Math.min(gh-1,y+R)-Math.max(0,y-R)+1):v}
   return u};
- m=sep(m,3,{i:0,f:Math.max});                                           // widen over the ink strokes (window ≈ 56 px)
- m=sep(m,2,{i:0,f:(a,b)=>a+b,o:(v,n)=>v/n});                            // smooth
+ const raw=m.slice();m=sep(m,3,{i:0,f:Math.max});m=sep(m,2,{i:0,f:(a,b)=>a+b,o:(v,n)=>v/n});
+ // overall paper level = 90th percentile of the local-background map
+ const srt=Float32Array.from(m).sort(),P=Math.max(60,srt[Math.floor(G*.9)]);
+ let keep=null;
+ if(o.mask){ // paper = blocks bright compared with their surroundings (works in shadow too); pick the receipt region; close holes; shrink 1 block
+  const sepU=(a,R,f,i0)=>{const t=new Uint8Array(G),u=new Uint8Array(G);
+   for(let y=0;y<gh;y++)for(let xx=0;xx<gw;xx++){let v=i0;for(let k=Math.max(0,xx-R);k<=Math.min(gw-1,xx+R);k++)v=f(v,a[y*gw+k]);t[y*gw+xx]=v}
+   for(let y=0;y<gh;y++)for(let xx=0;xx<gw;xx++){let v=i0;for(let k=Math.max(0,y-R);k<=Math.min(gh-1,y+R);k++)v=f(v,t[k*gw+xx]);u[y*gw+xx]=v}return u};
+  const big=sepU(raw,o.R||12,Math.max,0),b=new Uint8Array(G);for(let i=0;i<G;i++)b[i]=raw[i]>=big[i]*o.mask&&raw[i]>=40?1:0;
+  const lab=new Int32Array(G),st=[];let best=0,bs=0,L=0,bn=0;
+  for(let i=0;i<G;i++)if(b[i]&&!lab[i]){L++;let n=0,s2=0;st.push(i);lab[i]=L;
+   while(st.length){const j=st.pop();n++;s2+=raw[j];const jx=j%gw,jy=(j/gw)|0;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=jx+dx,ny=jy+dy;if(nx<0||ny<0||nx>=gw||ny>=gh)continue;const q=ny*gw+nx;if(b[q]&&!lab[q]){lab[q]=L;st.push(q)}}}
+   const sc2=n*(s2/n)*(s2/n);if(sc2>bs){bs=sc2;best=L;bn=n}}
+  if(bn>G*.06){let k2=new Uint8Array(G);for(let i=0;i<G;i++)k2[i]=lab[i]==best?1:0;
+   k2=sepU(sepU(k2,3,Math.max,0),3,Math.min,1);   // close holes (text-heavy spots, shadow edges)
+   keep=sepU(k2,1,Math.min,1)}                     // shrink: no dark table edge left
+ }
+ const cap=o.cap?P*o.cap:0,knee=o.knee||1;
  const out=new Uint8ClampedArray(N),hist=new Uint32Array(256),X0=new Int32Array(W),XW=new Float32Array(W);
  for(let xx=0;xx<W;xx++){const f=Math.min(gw-1,Math.max(0,(xx+.5)/8-.5)),i=Math.min(gw-2<0?0:gw-2,f|0);X0[xx]=i;XW[xx]=gw>1?f-i:0}
- for(let y=0;y<H;y++){const f=Math.min(gh-1,Math.max(0,(y+.5)/8-.5)),j=Math.min(gh-2<0?0:gh-2,f|0),wy=gh>1?f-j:0,r0=j*gw,r1=Math.min(gh-1,j+1)*gw;
-  for(let xx=0;xx<W;xx++){const i=X0[xx],w=XW[xx],i1=Math.min(gw-1,i+1),bg=Math.max(50,(m[r0+i]*(1-w)+m[r0+i1]*w)*(1-wy)+(m[r1+i]*(1-w)+m[r1+i1]*w)*wy);
-   const v=Math.min(255,g[y*W+xx]*255/bg)|0;out[y*W+xx]=v;hist[v]++}}
- let acc=0,lo=0;for(let v=0;v<256;v++){acc+=hist[v];if(acc>=N*.01){lo=v;break}}lo=Math.min(lo,170);        // darkest 1% of pixels = ink
- const k=255/(255-lo);for(let i=0,p=0;i<N;i++,p+=4){const v=Math.max(0,Math.min(255,(out[i]-lo)*k))|0;d[p]=d[p+1]=d[p+2]=v;d[p+3]=255}
+ for(let y=0;y<H;y++){const f=Math.min(gh-1,Math.max(0,(y+.5)/8-.5)),j=Math.min(gh-2<0?0:gh-2,f|0),wy=gh>1?f-j:0,r0=j*gw,r1=Math.min(gh-1,j+1)*gw,by=(y>>3)*gw;
+  for(let xx=0;xx<W;xx++){const i=X0[xx],w=XW[xx],i1=Math.min(gw-1,i+1);
+   if(keep&&!keep[by+(xx>>3)]){out[y*W+xx]=255;continue}
+   const bg=Math.max(50,cap,(m[r0+i]*(1-w)+m[r0+i1]*w)*(1-wy)+(m[r1+i]*(1-w)+m[r1+i1]*w)*wy);
+   let v=g[y*W+xx]/bg;v=v>=knee?255:Math.min(255,v/knee*255)|0;out[y*W+xx]=v;hist[v]++}}
+ let n0=0;for(let v=0;v<255;v++)n0+=hist[v];
+ let acc=0,lo=0;for(let v=0;v<256;v++){acc+=hist[v];if(acc>=Math.max(1,n0)*.02){lo=v;break}}lo=Math.min(lo,170);
+ const k=255/(255-lo);for(let i=0,p=0;i<N;i++,p+=4){const v=out[i]==255?255:Math.max(0,Math.min(255,(out[i]-lo)*k))|0;d[p]=d[p+1]=d[p+2]=v;d[p+3]=255}
  x.putImageData(im,0,0);return c}
+/* OCR words → text, dropping junk: words outside the receipt's text column (table texture next to the receipt)
+   and low-confidence letter crumbs at line starts/ends ("MM", "|", "@"). Prices, codes and confident words always stay. */
+function receiptText(r){const d=r&&r.data||{};
+ let L=d.lines&&d.lines.length?d.lines:(d.blocks||[]).flatMap(b=>(b.paragraphs||[]).flatMap(p=>p.lines||[]));
+ L=L.map(l=>(l.words||[]).filter(w=>w&&w.text&&w.text.trim()&&w.bbox)).filter(l=>l.length);
+ const W=L.flat(),core=W.filter(w=>w.confidence>=75&&w.text.replace(/[^\p{L}\p{N}]/gu,"").length>=2);
+ if(core.length<6)return d.text||"";
+ const q=(a,p)=>a[Math.min(a.length-1,Math.floor(a.length*p))],x0=core.map(w=>w.bbox.x0).sort((a,b)=>a-b),x1=core.map(w=>w.bbox.x1).sort((a,b)=>a-b),
+  hs=core.map(w=>w.bbox.y1-w.bbox.y0).sort((a,b)=>a-b),m=q(hs,.5)*1.2,lo=q(x0,.03)-m,hi=q(x1,.97)+m;
+ const PRICE=/^-?\d+[.,]\d{2}$/,junk=w=>w.confidence<60&&!/\d/.test(w.text)&&w.text.length<=4,out=[];
+ for(const l of L){const ws=l.filter(w=>{const c=(w.bbox.x0+w.bbox.x1)/2;return c>=lo&&c<=hi});
+  while(ws.length&&junk(ws[0]))ws.shift();
+  while(ws.length&&junk(ws[ws.length-1])&&!(ws.length>1&&PRICE.test(ws[ws.length-2].text)&&/^[A-Z]$/.test(ws[ws.length-1].text)))ws.pop();
+  if(!ws.length)continue;
+  if(ws.reduce((s,w)=>s+w.confidence,0)/ws.length<35&&!ws.some(w=>PRICE.test(w.text)))continue;
+  out.push(ws.map(w=>w.text).join(" "))}
+ return out.join("\n")}
 async function runCrop(){const st=$("#st"),pg=$("#prog i");$("#prog").classList.remove("hide");st.textContent="Preparing…";
  try{if(!window.Tesseract||!navigator.onLine&&!(await ocrReady()))throw new Error("offline");
   let img;try{img=prepReceipt(cropped(),1800)}catch(e){img=prepCanvas(cropped(),1800)}
   const r=await ocrReceipt(img,m=>{pg.style.width=(m.progress*100)+"%";st.textContent=m.status+"…"});
-  draft=parseText(r.data.text);draft.raw=r.data.text;applyAliases(draft);if(crop.pid)await pq("del",crop.pid).catch(()=>{});crop=null;await refreshPending();render();
+  draft=parseText(receiptText(r)||r.data.text);draft.raw=r.data.text;if(draft.dateSrc!="receipt"&&crop.pdate){draft.date=crop.pdate;draft.dateSrc="photo"}applyAliases(draft);if(crop.pid)await pq("del",crop.pid).catch(()=>{});crop=null;await refreshPending();render();
  }catch(e){if(/offline|fetch|network|load/i.test(e.message)&&!crop.pid){const id=uid();await pq("put",{id,blob:crop.blob,date:iso(new Date())}).catch(()=>{});crop=null;await refreshPending();render();toast("No connection – photo saved. Read it later from the Scan tab.")}
   else st.textContent="⚠️ "+e.message}}
 /* slv has č š ž but no ć đ (Croatian/Bosnian products); hrv adds them. If hrv cannot be loaded we fall back to slv+eng. */
@@ -588,7 +666,7 @@ async function ocrReceipt(canvas,onp){const run=l=>Tesseract.recognize(canvas,l,
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open("kosarica",1);r.onupgradeneeded=()=>r.result.createObjectStore("pending",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function pq(op,val){const d=await idb();return new Promise((ok,no)=>{const s=d.transaction("pending",op=="list"?"readonly":"readwrite").objectStore("pending");const r=op=="put"?s.put(val):op=="del"?s.delete(val):s.getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 let pendingN=0;async function refreshPending(){try{pendingN=(await pq("list")).length}catch(e){pendingN=0}}
-async function readPending(){const L=await pq("list");if(L.length)startCrop(L[0].blob,L[0].id)}
+async function readPending(){const L=await pq("list");if(L.length)startCrop(L[0].blob,L[0].id,L[0].date)}
 window.addEventListener("online",()=>{refreshPending().then(()=>render())});
 
 /* =====================================================================
