@@ -265,6 +265,7 @@ function dupSuggestions(list){const out=[],nm=new Set(db.noMatch);
   if(nm.has(a.key+"~"+b.key)||nm.has(b.key+"~"+a.key)||root(a.key)==root(b.key))continue;
   if(![...a.stores].some(s=>b.stores.has(s)))continue;
   if(a.code&&b.code&&a.code!=b.code)continue; // different article codes = different products
+  {const SZ=/\b(mala|mali|majhna|majhen|srednja|srednji|velika|veliki|mini|maxi)\b/g,sz=n=>String(n).toLowerCase().replace(SZ,"").replace(/\s+/g," ").trim();if(a.name!=b.name&&sz(a.name)==sz(b.name))continue} // sizes differ = different product
   {const sv=n=>String(n).toLowerCase().replace(/\s+\S{1,2}$/,"");if(a.name!=b.name&&sv(a.name)==sv(b.name))continue} // "Nogavice č" / "Nogavice b" = colour or size variants
   if(a.code&&a.code==b.code){out.push({a,b});continue}
   if(flat(dn(a.name))==flat(dn(b.name))){out.push({a,b});continue} // same readable name, e.g. "Indijs.oreški" / "Indijski oreš."
@@ -782,7 +783,10 @@ $("#file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)scan(f)
 async function loadScanned(){try{const r=await fetch("data/receipts.json",{cache:"no-cache"});if(!r.ok)return;const d=await r.json();if(!d.receipts||!d.receipts.length)return;
  const ver=d.receipts.length+"|"+d.receipts.reduce((a,x)=>a+(x.total||0),0).toFixed(2)+"|"+d.receipts.map(x=>x.id).join(",").length;
  if(db.scanVer===ver)return;db.receipts=d.receipts;db.scanVer=ver;
- db.aliases={};db.groups={};db.noMatch=[];db.asIs=[...new Set(d.receipts.flatMap(r=>r.items.map(i=>String(i.name).toLowerCase())))]; // names in the data file are final; learned corrections and merges are reset
+ db.aliases={};db.groups={};db.noMatch=[];
+ {const K=n=>{const it=d.receipts.flatMap(r=>r.items).find(i=>i.name===n);return it?keyOf(it):null}; // kept apart on purpose (different sizes / unsure): never suggested for merging
+  [["Nakupovalna vrečka","Mala nakupovalna vrečka"],["Žvečljivi bonboni","Žvečljivi bonboni s ta"]].forEach(([x,y])=>{const p=K(x),q=K(y);if(p&&q)db.noMatch.push(p+"~"+q)})}
+db.asIs=[...new Set(d.receipts.flatMap(r=>r.items.map(i=>String(i.name).toLowerCase())))]; // names in the data file are final; learned corrections and merges are reset
  fixDb();save();render()}catch(e){}}
 importFromLink();render();refreshPending().then(()=>{if(pendingN&&tab=="scan")render()});loadScanned();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
