@@ -720,7 +720,11 @@ function render(keepFocus){
  if(tab=="scan"&&crop&&!draft)setupCrop();
  if(pos!=null){const f=$("#flt");f.focus();f.setSelectionRange(pos,pos)}}
 $("#file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)scan(f)};
-importFromLink();render();refreshPending().then(()=>{if(pendingN&&tab=="scan")render()});
+/* Scanned receipts shipped with the site (data/receipts.json): when the file changes, it REPLACES db.receipts once on each device; lists, aliases, categories and other settings stay */
+async function loadScanned(){try{const r=await fetch("data/receipts.json",{cache:"no-cache"});if(!r.ok)return;const d=await r.json();if(!d.receipts||!d.receipts.length)return;
+ const ver=d.receipts.length+"|"+d.receipts.reduce((a,x)=>a+(x.total||0),0).toFixed(2)+"|"+d.receipts.map(x=>x.id).join(",").length;
+ if(db.scanVer===ver)return;db.receipts=d.receipts;db.scanVer=ver;fixDb();save();render()}catch(e){}}
+importFromLink();render();refreshPending().then(()=>{if(pendingN&&tab=="scan")render()});loadScanned();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
