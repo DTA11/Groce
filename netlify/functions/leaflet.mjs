@@ -3,7 +3,7 @@
 //   GET /api/leaflet?page=<web page> → reads an online leaflet page: {title, pdfs[], images[], offers[{name,price,reg}]} (PDF links, leaflet page images, product data embedded in the page)
 //   GET /api/leaflet?url=<pdf>  → streams a leaflet PDF/image from an allowed store site (browsers can't fetch it directly: CORS)
 // Only fetches public leaflet files from the stores below, for the user's own price comparison.
-const ALLOWED = ["tus.si", "mercator.si", "spar.si", "hofer.si", "lidl.si", "eurospin.si", "jager.si"];
+const ALLOWED = ["tus.si", "mercator.si", "spar.si", "hofer.si", "lidl.si", "eurospin.si", "jager.si", "publitas.com"];
 const LISTS = {
   tus: { page: "https://www.tus.si/aktualno/katalogi-in-revije/", rx: /https?:\/\/(?:www\.)?tus\.si\/app\/uploads\/catalogues\/[^"'\s<>]+?\.pdf|\/app\/uploads\/catalogues\/[^"'\s<>]+?\.pdf/gi, base: "https://www.tus.si" }
 };
@@ -32,9 +32,13 @@ export function extractPage(html, baseUrl) {
   const abs = u => { try { return new URL(String(u).replace(/&amp;/g, "&").replace(/\\\//g, "/"), baseUrl).href; } catch { return null; } };
   const title = ((html.match(/<title[^>]*>([^<]*)/i) || [])[1] || "").replace(/\s+/g, " ").trim();
   const pdfs = [...new Set([...html.matchAll(/["'(=]\s*([^"'()\s<>]+?\.pdf(?:\?[^"'()\s<>]*)?)/gi)].map(m => abs(m[1])).filter(u => u && allowed(u)))];
-  const images = [...new Set([...html.matchAll(/(?:src|data-src|data-original|content|srcset)=["']([^"']+)["']/gi)]
+  const imgAll = [...new Set([...html.matchAll(/(?:src|data-src|data-original|content|srcset|href)=["']([^"']+)["']/gi)]
     .flatMap(m => m[1].split(",").map(x => x.trim().split(/\s+/)[0])).map(abs)
-    .filter(u => u && allowed(u) && /\.(jpe?g|png|webp)(\?|$)/i.test(u) && /letak|leaflet|katalog|flyer|flipbook|stran|ponudb|page[-_]?\d/i.test(u)))].slice(0, 80);
+    .filter(u => u && allowed(u) && /\.(jpe?g|png|webp)(\?|$)/i.test(u) && (/letak|leaflet|katalog|flyer|flipbook|stran|ponudb|page[-_]?\d/i.test(u) || /publitas\.com\/.+\/pages\//i.test(u))))];
+  // Publitas serves every page in several sizes (…-at500.jpg, …-at1600.jpg): keep one file per page, the largest
+  const best = new Map();
+  for (const u of imgAll) { const k = u.replace(/-at\d+(?=\.)/, ""), w = +((u.match(/-at(\d+)\./) || [])[1] || 0), c = best.get(k); if (!c || w > c.w) best.set(k, { u, w }); }
+  const images = [...best.values()].map(x => x.u).slice(0, 80);
   const blobs = [];
   for (const m of html.matchAll(/<script[^>]*(?:type=["']application\/(?:ld\+)?json["']|id=["']__NEXT_DATA__["'])[^>]*>([\s\S]*?)<\/script>/gi)) { try { blobs.push(JSON.parse(m[1])); } catch {} }
   const raw = []; blobs.forEach(b => walkOffers(b, raw));

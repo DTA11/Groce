@@ -731,6 +731,29 @@ async function importLeafletPage(url){ost("Reading the web page…");const r=awa
    for(const u of d.images){try{const x=await fetch("/api/leaflet?url="+encodeURIComponent(u));if(x.ok)bl.push(new Blob([await x.arrayBuffer()]))}catch(e){}}
    if(bl.length){const pages=await imagePages(bl);return makeODraft(pages,d.title+" "+url)}}
   throw new Error("No leaflet found on that page. Open the leaflet, take screenshots of the pages and import them with “Screenshots / photos”.")}
+/* link → PDF: downloads an online leaflet (PDF, or the page images of a flip-book) and saves it as ONE PDF you can keep or import with “PDF file” */
+async function imgToJpeg(blob,maxW){const bm=await createImageBitmap(blob),k=Math.min(1,maxW/bm.width),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);
+ const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));return{w:c.width,h:c.height,bytes:new Uint8Array(await b.arrayBuffer())}}
+function buildPdf(pg){const enc=new TextEncoder(),parts=[],offs=[];let len=0;const add=d=>{const u=typeof d=="string"?enc.encode(d):d;parts.push(u);len+=u.length};
+ const obj=(n,body)=>{offs[n]=len;add(n+" 0 obj\n");add(body);add("\nendobj\n")};
+ add("%PDF-1.4\n");const N=pg.length,kids=pg.map((_,i)=>(3+i*3)+" 0 R").join(" ");
+ obj(1,"<< /Type /Catalog /Pages 2 0 R >>");obj(2,`<< /Type /Pages /Kids [${kids}] /Count ${N} >>`);
+ pg.forEach((q,i)=>{const a=3+i*3,c=a+1,m=a+2,st=`q ${q.w} 0 0 ${q.h} 0 0 cm /Im0 Do Q`;
+  obj(a,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${q.w} ${q.h}] /Contents ${c} 0 R /Resources << /XObject << /Im0 ${m} 0 R >> >> >>`);
+  obj(c,`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);
+  offs[m]=len;add(`${m} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${q.w} /Height ${q.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${q.bytes.length} >>\nstream\n`);add(q.bytes);add("\nendstream\nendobj\n")});
+ const xr=len,T=3+N*3;add(`xref\n0 ${T}\n0000000000 65535 f \n`);for(let n=1;n<T;n++)add(String(offs[n]).padStart(10,"0")+" 00000 n \n");
+ add(`trailer\n<< /Size ${T} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);return new Blob(parts,{type:"application/pdf"})}
+function saveBlob(b,name){const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+async function leafletToPdf(url){if(!url)return ost("Paste a leaflet link first.");try{
+  const api=async u=>{const r=await fetch("/api/leaflet?"+u);if(!r.ok){let m=r.status==404?"Needs the Netlify function (deploy from GitHub).":"";try{m=m||(await r.json()).error}catch(e){}throw new Error(m||"Download failed")}return r};
+  let d={pdfs:[],images:[],title:""};if(/\.pdf(\?|$)/i.test(url))d.pdfs=[url];else if(/\.(jpe?g|png|webp)(\?|$)/i.test(url))d.images=[url];else{ost("Reading the web page…");d=await(await api("page="+encodeURIComponent(url))).json()}
+  const nm=(d.title||url.split("/").filter(Boolean).pop()||"leaflet").replace(/[^A-Za-z0-9ČŠŽčšž._ -]+/g," ").replace(/\s+/g," ").trim().slice(0,50)||"leaflet";
+  if(d.pdfs&&d.pdfs.length){ost("Downloading PDF…");saveBlob(await(await api("url="+encodeURIComponent(d.pdfs[0]))).blob(),nm+".pdf");return ost("✅ PDF saved"+(d.pdfs.length>1?` (first of ${d.pdfs.length} found)`:"")+".")}
+  if(!d.images||!d.images.length)throw new Error("No leaflet pages found on that page. Open the leaflet, take screenshots and use “Screenshots / photos”.");
+  const pg=[];let i=0;const work=async()=>{while(i<d.images.length){const k=i++;try{const r=await api("url="+encodeURIComponent(d.images[k]));pg[k]=await imgToJpeg(await r.blob(),1600)}catch(e){}ost(`Downloading pages… ${pg.filter(Boolean).length}/${d.images.length}`)}};
+  await Promise.all([work(),work(),work(),work()]);const ok=pg.filter(Boolean);if(!ok.length)throw new Error("Could not download the page images.");
+  saveBlob(buildPdf(ok),nm+".pdf");ost(`✅ PDF with ${ok.length} pages saved.`)}catch(e){ost("⚠️ "+e.message)}}
 async function loadTusList(){ost("Looking for current Tuš leaflets…");try{const r=await fetch("/api/leaflet?list=tus");if(!r.ok)throw new Error(r.status==404?"Needs the Netlify function – deploy from GitHub first.":"Tuš site not reachable");tusList=await r.json();render()}catch(e){ost("⚠️ "+e.message)}}
 const wcache=new Map(),OSTOP=new Set(["tus","spar","hofer","lidl","mercator","eurospin","vec","vrst","super","cena","akcija","kos","kom","pak","izbrani","razlicni","razlicne"]);
 const wordsC=s=>{let w=wcache.get(s);if(!w){w=words(s).filter(x=>!OSTOP.has(x));wcache.set(s,w)}return w};
@@ -763,7 +786,7 @@ function vOffers(){if(odraft)return vOfferEdit();const A=aggregate(),act=activeO
  <div class="row">${LEAFLETS.map(([s,u])=>`<a class="btn s sm" style="text-decoration:none" href="${u}" target="_blank" rel="noopener">${s} ↗</a>`).join("")}</div>
  <div class="row" style="margin-top:10px"><button class="btn" onclick="$('#lfi').click()">📷 Screenshots / photos</button><button class="btn s" onclick="$('#lfp').click()">📄 PDF file</button><button class="btn s" onclick="loadTusList()">⚡ Latest Tuš</button></div>
  <input type="file" id="lfi" accept="image/*" multiple class="hide" onchange="importLeafletFiles([...this.files]);this.value=''"><input type="file" id="lfp" accept="application/pdf,.pdf" class="hide" onchange="importLeafletFiles([...this.files]);this.value=''">
- <div class="row" style="margin-top:8px"><input id="lurl" class="grow" placeholder="…or paste a leaflet link – PDF or web page (lidl.si, spar.si, hofer.si, mercator.si…)"><button class="btn s sm" onclick="importLeafletUrl($('#lurl').value.trim())">Load</button></div>
+ <div class="row" style="margin-top:8px"><input id="lurl" class="grow" placeholder="…or paste a leaflet link – PDF or web page (lidl.si, spar.si, hofer.si, mercator.si…)"><button class="btn s sm" onclick="importLeafletUrl($('#lurl').value.trim())">Load</button><button class="btn s sm" onclick="leafletToPdf($('#lurl').value.trim())">🔗→📄 PDF</button></div>
  ${pageChoice?`<ul class="list">${pageChoice.pdfs.map(u=>`<li><span class="grow" style="font-size:13px">${esc(decodeURIComponent(u.split("/").pop()).slice(0,60))}</span><button class="btn sm" onclick="pageChoice=null;importLeafletUrl('${esc(u)}')">Import</button></li>`).join("")}</ul>`:""}${tusList?`<ul class="list">${tusList.map(t=>`<li><span class="grow" style="font-size:13px">${esc(t.title)}</span><button class="btn sm" onclick="importLeafletUrl('${esc(t.url)}')">Import</button></li>`).join("")||"<li class='mut'>None found</li>"}</ul>`:""}
  <label class="mut" style="display:block;margin-top:8px"><input type="checkbox" style="width:auto" ${db.ocrAcc?"checked":""} onchange="db.ocrAcc=this.checked;save()"> Accurate mode (slower – for small print)</label><div id="ost" class="mut" style="margin-top:6px"></div></div>
  <div class="card"><h2>🔥 Deals on what you buy</h2>${deals.length?deals.map(x=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--b)"><div class="grow"><b>${esc(dn(x.a.name))}</b><br><span class="mut">${esc(x.o.store)}: ${esc(x.o.name)} · until ${x.o.to.split("-").reverse().slice(0,2).join(".")}</span></div><div class="r"><b>${eur(x.p)}${x.u}</b><br><span class="tag">−${Math.round(x.save*100)}%</span> <span class="mut">usual ${eur(x.m)}${x.u}</span></div><button class="btn s sm" onclick="addOfferToList('${x.o.id}')">＋🛒</button></div>`).join(""):`<p class="mut">${act.length?"No current offers beat what you usually pay.":"No leaflets imported yet."}</p>`}</div>
