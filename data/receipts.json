@@ -25,7 +25,7 @@
     },
     {
      "code": "",
-     "name": "Skuta 25%",
+     "name": "Skuta 25 %",
      "qty": 1,
      "total": 2.19,
      "note": "",
@@ -49,7 +49,7 @@
     },
     {
      "code": "",
-     "name": "Rogljiček s pistacij",
+     "name": "Rogljiček s pistacijo",
      "qty": 1,
      "total": 0.69,
      "note": "",
@@ -66,7 +66,7 @@
    "items": [
     {
      "code": "",
-     "name": "Nakup. vrečka pap.",
+     "name": "Nakupovalna vrečka papirnata",
      "qty": 2,
      "total": 0.46,
      "note": "",
@@ -74,7 +74,7 @@
     },
     {
      "code": "",
-     "name": "Pišč. bedra ik",
+     "name": "Piščančja bedra IK",
      "qty": 1.408,
      "total": 4.21,
      "note": "1,408 kg × 3,99 €/kg; Akcija −1,41",
@@ -82,7 +82,7 @@
     },
     {
      "code": "",
-     "name": "Pišč. bedra ik",
+     "name": "Piščančja bedra IK",
      "qty": 1.363,
      "total": 4.08,
      "note": "1,363 kg × 3,99 €/kg; Akcija −1,36",
@@ -90,7 +90,7 @@
     },
     {
      "code": "",
-     "name": "Van. korneti",
+     "name": "Vanilijevi korneti",
      "qty": 1,
      "total": 2.69,
      "note": "",
@@ -106,7 +106,7 @@
     },
     {
      "code": "",
-     "name": "Pišč. peruti ik",
+     "name": "Piščančje peruti IK",
      "qty": 1.266,
      "total": 4.42,
      "note": "1,266 kg × 3,49 €/kg",
@@ -114,7 +114,7 @@
     },
     {
      "code": "",
-     "name": "Pišč. peruti ik",
+     "name": "Piščančje peruti IK",
      "qty": 1.312,
      "total": 4.58,
      "note": "1,312 kg × 3,49 €/kg",
@@ -130,7 +130,7 @@
     },
     {
      "code": "",
-     "name": "Energi. napitek",
+     "name": "Energijski napitek",
      "qty": 2,
      "total": 0.7,
      "note": "",
@@ -138,7 +138,7 @@
     },
     {
      "code": "",
-     "name": "Kisl.smet.20%",
+     "name": "Kisla smetana 20 %",
      "qty": 1,
      "total": 1.29,
      "note": "",
@@ -187,7 +187,7 @@
     },
     {
      "code": "",
-     "name": "Srednja nakup.vrečka",
+     "name": "Srednja nakupovalna vrečka",
      "qty": 1,
      "total": 0.2,
      "note": "",
@@ -195,7 +195,7 @@
     },
     {
      "code": "",
-     "name": "Jajca h.reja",
+     "name": "Jajca hlevska reja 10 kos",
      "qty": 1,
      "total": 2.3,
      "note": "",
@@ -203,7 +203,7 @@
     },
     {
      "code": "",
-     "name": "Pražena mleta kav",
+     "name": "Pražena mleta kava",
      "qty": 1,
      "total": 4.19,
      "note": "",
@@ -211,7 +211,7 @@
     },
     {
      "code": "",
-     "name": "Ind.oreščki",
+     "name": "Indijski oreški",
      "qty": 1,
      "total": 1.99,
      "note": "",
@@ -219,7 +219,7 @@
     },
     {
      "code": "",
-     "name": "Rogljiček s pistacij",
+     "name": "Rogljiček s pistacijo",
      "qty": 2,
      "total": 0.98,
      "note": "",
@@ -235,7 +235,7 @@
     },
     {
      "code": "",
-     "name": "Maggi zel. kocke",
+     "name": "Maggi zeliščne kocke",
      "qty": 1,
      "total": 1.69,
      "note": "",
@@ -243,7 +243,7 @@
     },
     {
      "code": "",
-     "name": "Energi. napitek",
+     "name": "Energijski napitek",
      "qty": 1,
      "total": 0.29,
      "note": "",
@@ -276,7 +276,7 @@
     },
     {
      "code": "",
-     "name": "Smetana za kuhanj",
+     "name": "Smetana za kuhanje",
      "qty": 2,
      "total": 3.28,
      "note": "",
@@ -324,7 +324,7 @@
     },
     {
      "code": "",
-     "name": "Bio r. vaflji",
+     "name": "Bio rižni vaflji",
      "qty": 1,
      "total": 1.59,
      "note": "",
@@ -357,14 +357,15 @@
    "items": [
     {
      "code": "",
-     "name": "POR",
+     "name": "Por",
      "qty": 1,
      "total": 0.79,
-     "note": ""
+     "note": "",
+     "raw": "POR"
     },
     {
      "code": "",
-     "name": "Lahki nav. tek. j",
+     "name": "Lahki navadni tekoči jogurt",
      "qty": 1,
      "total": 0.55,
      "note": "",
@@ -405,7 +406,7 @@
    "items": [
     {
      "code": "",
-     "name": "Parad.v grozdu nep.",
+     "name": "Paradižnik v grozdu nepakiran",
      "qty": 0.864,
      "total": 1.89,
      "note": "0,864 kg × 3,49 €/kg; Prihranek −1,13",
@@ -421,7 +422,7 @@
     },
     {
      "code": "",
-     "name": "Pap. rum. kon.",
+     "name": "Paprika rumena konična",
      "qty": 1,
      "total": 1.49,
      "note": "",
@@ -445,7 +446,7 @@
     },
     {
      "code": "",
-     "name": "Dolg. riž a.",
+     "name": "Dolgozrnati riž",
      "qty": 1,
      "total": 2.09,
      "note": "Prihranek −0,66",
@@ -469,7 +470,7 @@
     },
     {
      "code": "",
-     "name": "Sadno-ž.rezina",
+     "name": "Sadno-žitna rezina",
      "qty": 1,
      "total": 0.79,
      "note": "",
@@ -494,7 +495,7 @@
    "items": [
     {
      "code": "",
-     "name": "Smetana kisla miler 4",
+     "name": "Kisla smetana Miler 4",
      "qty": 2,
      "total": 3.18,
      "note": "Popust −0,80",
@@ -502,7 +503,7 @@
     },
     {
      "code": "",
-     "name": "Sb jajca l 18/1",
+     "name": "S-Budget jajca L 18 kos",
      "qty": 1,
      "total": 4.09,
      "note": "",
@@ -510,7 +511,7 @@
     },
     {
      "code": "",
-     "name": "Čok.mle.schogetten 10",
+     "name": "Čokolada mlečna Schogetten",
      "qty": 1,
      "total": 1.59,
      "note": "",
@@ -526,7 +527,7 @@
     },
     {
      "code": "",
-     "name": "Kava zlatna džez.907g",
+     "name": "Kava Zlatna džezva 907 g",
      "qty": 1,
      "total": 11.84,
      "note": "Popust −3,95",
@@ -592,7 +593,7 @@
     },
     {
      "code": "",
-     "name": "Delik. majoneza",
+     "name": "Delikatesna majoneza",
      "qty": 1,
      "total": 4.58,
      "note": "Prihranek −0,11",
@@ -624,7 +625,7 @@
     },
     {
      "code": "",
-     "name": "Rogljiček s pistacij",
+     "name": "Rogljiček s pistacijo",
      "qty": 1,
      "total": 0.69,
      "note": "",
@@ -632,7 +633,7 @@
     },
     {
      "code": "",
-     "name": "Nakup.vrečka",
+     "name": "Nakupovalna vrečka",
      "qty": 1,
      "total": 0.1,
      "note": "",
@@ -649,7 +650,7 @@
    "items": [
     {
      "code": "",
-     "name": "Štruca bela rustik. 5",
+     "name": "Štruca bela rustikalna 5",
      "qty": 1,
      "total": 1.24,
      "note": "Popust −0,30",
@@ -665,7 +666,7 @@
     },
     {
      "code": "",
-     "name": "Čok.kinder mlečna 100",
+     "name": "Čokolada Kinder mlečna 100 g",
      "qty": 1,
      "total": 1.89,
      "note": "",
@@ -673,7 +674,7 @@
     },
     {
      "code": "",
-     "name": "Sb jajca hlevska l 10",
+     "name": "S-Budget jajca hlevska reja L 10 kos",
      "qty": 2,
      "total": 4.6,
      "note": "",
@@ -681,7 +682,7 @@
     },
     {
      "code": "",
-     "name": "Sb nektarine 1kg",
+     "name": "S-Budget nektarine 1 kg",
      "qty": 1,
      "total": 1.99,
      "note": "",
@@ -714,7 +715,7 @@
     },
     {
      "code": "",
-     "name": "Indijski oreščki",
+     "name": "Indijski oreški",
      "qty": 1,
      "total": 1.55,
      "note": "",
@@ -730,7 +731,7 @@
     },
     {
      "code": "",
-     "name": "Žv. bonoboni s ta",
+     "name": "Žvečljivi bonboni s ta",
      "qty": 1,
      "total": 0.99,
      "note": "",
@@ -738,14 +739,15 @@
     },
     {
      "code": "",
-     "name": "MILKA Jagoda",
+     "name": "Milka jagoda",
      "qty": 1,
      "total": 1.99,
-     "note": ""
+     "note": "",
+     "raw": "MILKA Jagoda"
     },
     {
      "code": "",
-     "name": "Sad.jog.g.sad.",
+     "name": "Sadni jogurt gozdno sadje",
      "qty": 2,
      "total": 0.58,
      "note": "",
@@ -753,7 +755,7 @@
     },
     {
      "code": "",
-     "name": "Sad.jog.višnja",
+     "name": "Sadni jogurt višnja",
      "qty": 1,
      "total": 0.29,
      "note": "",
@@ -761,7 +763,7 @@
     },
     {
      "code": "",
-     "name": "Koruz. storžki",
+     "name": "Koruzni storžki",
      "qty": 2,
      "total": 2.18,
      "note": "",
@@ -769,7 +771,7 @@
     },
     {
      "code": "",
-     "name": "Mentol.bonboni",
+     "name": "Mentol bonboni",
      "qty": 1,
      "total": 0.49,
      "note": "",
@@ -793,7 +795,7 @@
     },
     {
      "code": "",
-     "name": "Bio r. vaflji",
+     "name": "Bio rižni vaflji",
      "qty": 1,
      "total": 1.59,
      "note": "",
@@ -801,7 +803,7 @@
     },
     {
      "code": "",
-     "name": "Lahki nav. tek. j",
+     "name": "Lahki navadni tekoči jogurt",
      "qty": 1,
      "total": 0.55,
      "note": "",
@@ -809,7 +811,7 @@
     },
     {
      "code": "",
-     "name": "Krompir za pečenj",
+     "name": "Krompir za pečenje",
      "qty": 1,
      "total": 2.69,
      "note": "",
@@ -833,7 +835,7 @@
     },
     {
      "code": "",
-     "name": "Č.jaj.kinder joy",
+     "name": "Čokoladno jajčko Kinder Joy",
      "qty": 1,
      "total": 1.69,
      "note": "",
@@ -899,7 +901,7 @@
    "items": [
     {
      "code": "",
-     "name": "Nakup. vrečka pap.",
+     "name": "Nakupovalna vrečka papirnata",
      "qty": 1,
      "total": 0.23,
      "note": "",
@@ -939,7 +941,7 @@
     },
     {
      "code": "",
-     "name": "Sad.jog.g.sad.",
+     "name": "Sadni jogurt gozdno sadje",
      "qty": 2,
      "total": 0.58,
      "note": "",
@@ -947,7 +949,7 @@
     },
     {
      "code": "",
-     "name": "Sad.jog.jagoda",
+     "name": "Sadni jogurt jagoda",
      "qty": 2,
      "total": 0.58,
      "note": "",
@@ -955,7 +957,7 @@
     },
     {
      "code": "",
-     "name": "Sad.jog.višnja",
+     "name": "Sadni jogurt višnja",
      "qty": 2,
      "total": 0.58,
      "note": "",
@@ -963,7 +965,7 @@
     },
     {
      "code": "",
-     "name": "Pap. rum. kon.",
+     "name": "Paprika rumena konična",
      "qty": 1,
      "total": 1.49,
      "note": "",
@@ -1003,7 +1005,7 @@
     },
     {
      "code": "",
-     "name": "Čok. z lešniki",
+     "name": "Čokolada z lešniki",
      "qty": 1,
      "total": 1.19,
      "note": "",
@@ -1011,7 +1013,7 @@
     },
     {
      "code": "",
-     "name": "Poln. pecivo",
+     "name": "Polnjeno pecivo",
      "qty": 1,
      "total": 1.09,
      "note": "",
@@ -1060,7 +1062,7 @@
     },
     {
      "code": "",
-     "name": "Poln. pecivo",
+     "name": "Polnjeno pecivo",
      "qty": 2,
      "total": 2.18,
      "note": "",
@@ -1068,7 +1070,7 @@
     },
     {
      "code": "",
-     "name": "Cvetlične čebulic",
+     "name": "Cvetlične čebulice",
      "qty": 1,
      "total": 1.99,
      "note": "",
@@ -1084,7 +1086,7 @@
     },
     {
      "code": "",
-     "name": "Cvet. čebulice",
+     "name": "Cvetlične čebulice",
      "qty": 1,
      "total": 1.99,
      "note": "",
@@ -1092,7 +1094,7 @@
     },
     {
      "code": "",
-     "name": "Čok. z lešniki",
+     "name": "Čokolada z lešniki",
      "qty": 2,
      "total": 2.38,
      "note": "",
@@ -1100,7 +1102,7 @@
     },
     {
      "code": "",
-     "name": "Čok.z drob.l",
+     "name": "Čokolada z drobljenimi lešniki",
      "qty": 3,
      "total": 2.55,
      "note": "",
@@ -1116,7 +1118,7 @@
     },
     {
      "code": "",
-     "name": "Sadno-ž.rezina",
+     "name": "Sadno-žitna rezina",
      "qty": 2,
      "total": 1.58,
      "note": "",
@@ -1124,7 +1126,7 @@
     },
     {
      "code": "",
-     "name": "Vafelj rolice van",
+     "name": "Vafelj rolice vanilija",
      "qty": 1,
      "total": 1.69,
      "note": "",
@@ -1132,7 +1134,7 @@
     },
     {
      "code": "",
-     "name": "Čoko.vaf.rolice",
+     "name": "Čokoladni vaflji rolice",
      "qty": 1,
      "total": 1.35,
      "note": "",
@@ -1157,7 +1159,7 @@
    "items": [
     {
      "code": "",
-     "name": "Nakup. vrečka pap.",
+     "name": "Nakupovalna vrečka papirnata",
      "qty": 1,
      "total": 0.23,
      "note": "",
@@ -1205,7 +1207,7 @@
     },
     {
      "code": "",
-     "name": "Čok. kinder",
+     "name": "Čokolada Kinder",
      "qty": 1,
      "total": 1.19,
      "note": "",
@@ -1213,7 +1215,7 @@
     },
     {
      "code": "",
-     "name": "Meš. oreš&suh. sa",
+     "name": "Mešani oreški in suho sadje",
      "qty": 1,
      "total": 1.89,
      "note": "",
@@ -1237,7 +1239,7 @@
     },
     {
      "code": "",
-     "name": "Bio jog. jagoda",
+     "name": "Bio jogurt jagoda",
      "qty": 1,
      "total": 0.59,
      "note": "",
@@ -1245,7 +1247,7 @@
     },
     {
      "code": "",
-     "name": "Sadno-ž.rezina",
+     "name": "Sadno-žitna rezina",
      "qty": 4,
      "total": 3.16,
      "note": "",
@@ -1253,7 +1255,7 @@
     },
     {
      "code": "",
-     "name": "Lahki nav.tek.jog",
+     "name": "Lahki navadni tekoči jogurt",
      "qty": 1,
      "total": 0.84,
      "note": "",
@@ -1261,7 +1263,7 @@
     },
     {
      "code": "",
-     "name": "Jajca h.reja",
+     "name": "Jajca hlevska reja 10 kos",
      "qty": 1,
      "total": 2.3,
      "note": "",
@@ -1278,7 +1280,7 @@
    "items": [
     {
      "code": "",
-     "name": "Sb mleko trajno 1,5%m",
+     "name": "S-Budget trajno mleko 1,5 %",
      "qty": 3,
      "total": 2.37,
      "note": "",
@@ -1286,7 +1288,7 @@
     },
     {
      "code": "",
-     "name": "Vafelj knoppers 3x25g",
+     "name": "Vafelj Knoppers 3 x 25 g",
      "qty": 1,
      "total": 1.0,
      "note": "Popust −0,18",
@@ -1294,7 +1296,7 @@
     },
     {
      "code": "",
-     "name": "Coca cola pl.0,25l",
+     "name": "Coca Cola 0,25 l pločevinka",
      "qty": 1,
      "total": 0.99,
      "note": "",
@@ -1335,7 +1337,7 @@
     },
     {
      "code": "",
-     "name": "Smetana za kuhanj",
+     "name": "Smetana za kuhanje",
      "qty": 2,
      "total": 3.28,
      "note": "",
@@ -1391,7 +1393,7 @@
     },
     {
      "code": "",
-     "name": "Čokol banane",
+     "name": "Čokolada banane",
      "qty": 1,
      "total": 2.49,
      "note": "",
@@ -1407,7 +1409,7 @@
     },
     {
      "code": "",
-     "name": "Č.jaj.kinder joy",
+     "name": "Čokoladno jajčko Kinder Joy",
      "qty": 2,
      "total": 3.38,
      "note": "",
@@ -1423,7 +1425,7 @@
     },
     {
      "code": "",
-     "name": "Pišč. prsni file",
+     "name": "Piščančji prsni file",
      "qty": 1.255,
      "total": 7.52,
      "note": "1,255 kg × 5,99 €/kg",
@@ -1431,7 +1433,7 @@
     },
     {
      "code": "",
-     "name": "Pišč. prsni file",
+     "name": "Piščančji prsni file",
      "qty": 0.992,
      "total": 5.94,
      "note": "0,992 kg × 5,99 €/kg",
@@ -1464,7 +1466,7 @@
    "items": [
     {
      "code": "",
-     "name": "S-budget toast 500g",
+     "name": "S-Budget toast 500 g",
      "qty": 1,
      "total": 1.23,
      "note": "",
@@ -1472,7 +1474,7 @@
     },
     {
      "code": "",
-     "name": "Sp krpa za okna zelen",
+     "name": "Spar krpa za okna zelena",
      "qty": 1,
      "total": 1.99,
      "note": "",
@@ -1496,7 +1498,7 @@
     },
     {
      "code": "",
-     "name": "Kava zlatna džez.907g",
+     "name": "Kava Zlatna džezva 907 g",
      "qty": 1,
      "total": 11.84,
      "note": "Popust −3,95",
@@ -1553,7 +1555,7 @@
     },
     {
      "code": "",
-     "name": "Pražena mleta kav",
+     "name": "Pražena mleta kava",
      "qty": 1,
      "total": 4.29,
      "note": "",
@@ -1569,7 +1571,7 @@
     },
     {
      "code": "",
-     "name": "Nakup. vrečka pap.",
+     "name": "Nakupovalna vrečka papirnata",
      "qty": 1,
      "total": 0.23,
      "note": "",
@@ -1577,7 +1579,7 @@
     },
     {
      "code": "",
-     "name": "Wc obešanka power",
+     "name": "WC obešanka Power",
      "qty": 1,
      "total": 5.99,
      "note": "",
@@ -1593,7 +1595,7 @@
     },
     {
      "code": "0516751",
-     "name": "M.majica č",
+     "name": "Moška majica č",
      "qty": 1,
      "total": 1.49,
      "note": "",
@@ -1601,7 +1603,7 @@
     },
     {
      "code": "0514186",
-     "name": "M.majica m",
+     "name": "Moška majica m",
      "qty": 1,
      "total": 2.49,
      "note": "",
@@ -1609,7 +1611,7 @@
     },
     {
      "code": "0516751",
-     "name": "M.majica v",
+     "name": "Moška majica v",
      "qty": 1,
      "total": 1.49,
      "note": "",
@@ -1650,7 +1652,7 @@
     },
     {
      "code": "",
-     "name": "Nakup. vrečka pap.",
+     "name": "Nakupovalna vrečka papirnata",
      "qty": 1,
      "total": 0.23,
      "note": "",
@@ -1658,7 +1660,7 @@
     },
     {
      "code": "",
-     "name": "Rezine kumar",
+     "name": "Rezine kumaric",
      "qty": 1,
      "total": 1.59,
      "note": "",
@@ -1697,7 +1699,7 @@
     },
     {
      "code": "",
-     "name": "Meš. oreš&suh. sa",
+     "name": "Mešani oreški in suho sadje",
      "qty": 1,
      "total": 1.89,
      "note": "",
@@ -1721,7 +1723,7 @@
     },
     {
      "code": "",
-     "name": "Bio mand. nap",
+     "name": "Bio mandljev napitek",
      "qty": 1,
      "total": 1.19,
      "note": "",
@@ -1729,7 +1731,7 @@
     },
     {
      "code": "",
-     "name": "Olive polnj.",
+     "name": "Polnjene olive",
      "qty": 1,
      "total": 2.69,
      "note": "",
@@ -1737,7 +1739,7 @@
     },
     {
      "code": "",
-     "name": "Pasir. paradižnik",
+     "name": "Pasirani paradižnik",
      "qty": 1,
      "total": 1.05,
      "note": "",
@@ -1785,7 +1787,7 @@
     },
     {
      "code": "0523533",
-     "name": "Otr.hlače1",
+     "name": "Otroške hlače",
      "qty": 1,
      "total": 4.99,
      "note": "",
@@ -1793,7 +1795,7 @@
     },
     {
      "code": "0523526",
-     "name": "Otr.nogavi",
+     "name": "Otroške nogavice",
      "qty": 1,
      "total": 3.49,
      "note": "",
@@ -1817,7 +1819,7 @@
     },
     {
      "code": "",
-     "name": "Rogljiček s pistacij",
+     "name": "Rogljiček s pistacijo",
      "qty": 1,
      "total": 0.69,
      "note": "",
@@ -1849,7 +1851,7 @@
     },
     {
      "code": "",
-     "name": "Indijski oreščki",
+     "name": "Indijski oreški",
      "qty": 1,
      "total": 1.55,
      "note": "",
@@ -1930,7 +1932,7 @@
     },
     {
      "code": "",
-     "name": "Energijski napite",
+     "name": "Energijski napitek",
      "qty": 2,
      "total": 0.98,
      "note": "",
@@ -1986,7 +1988,7 @@
     },
     {
      "code": "",
-     "name": "Sadno-ž.rezina",
+     "name": "Sadno-žitna rezina",
      "qty": 2,
      "total": 1.58,
      "note": "",
@@ -2034,7 +2036,7 @@
     },
     {
      "code": "",
-     "name": "Kisla smetana 18%",
+     "name": "Kisla smetana 18 %",
      "qty": 1,
      "total": 1.39,
      "note": "",
@@ -2067,7 +2069,7 @@
    "items": [
     {
      "code": "",
-     "name": "Kisl.smet.20%",
+     "name": "Kisla smetana 20 %",
      "qty": 1,
      "total": 1.29,
      "note": "",
@@ -2075,7 +2077,7 @@
     },
     {
      "code": "",
-     "name": "Mini zagr. rezina",
+     "name": "Mini zagrebška rezina",
      "qty": 1,
      "total": 2.69,
      "note": "",
@@ -2083,7 +2085,7 @@
     },
     {
      "code": "",
-     "name": "Trdi sir 12m zorj",
+     "name": "Trdi sir 12 m zorjen",
      "qty": 1,
      "total": 2.69,
      "note": "",
@@ -2099,7 +2101,7 @@
     },
     {
      "code": "",
-     "name": "Paradiž.v olju",
+     "name": "Paradižnik v olju",
      "qty": 1,
      "total": 1.29,
      "note": "",
@@ -2123,7 +2125,7 @@
     },
     {
      "code": "",
-     "name": "Mala nakup.vrečka",
+     "name": "Mala nakupovalna vrečka",
      "qty": 1,
      "total": 0.18,
      "note": "",
@@ -2148,7 +2150,7 @@
     },
     {
      "code": "",
-     "name": "Smetana za kuhanj",
+     "name": "Smetana za kuhanje",
      "qty": 2,
      "total": 3.28,
      "note": "",
@@ -2196,7 +2198,7 @@
     },
     {
      "code": "",
-     "name": "Krompir za pečenj",
+     "name": "Krompir za pečenje",
      "qty": 1,
      "total": 2.79,
      "note": "",
@@ -2261,7 +2263,7 @@
     },
     {
      "code": "",
-     "name": "Mehčalec ornel 1,6l",
+     "name": "Mehčalec Ornel 1,6 l",
      "qty": 2,
      "total": 6.96,
      "note": "Popust −4,01 ×2",
@@ -2277,7 +2279,7 @@
     },
     {
      "code": "",
-     "name": "Frizbi summer 27 cm",
+     "name": "Frizbi Summer 27 cm",
      "qty": 1,
      "total": 1.0,
      "note": "",
@@ -2302,7 +2304,7 @@
    "items": [
     {
      "code": "",
-     "name": "Čaj met.teekanne 30g",
+     "name": "Čaj meta Teekanne 30 g",
      "qty": 1,
      "total": 1.69,
      "note": "",
@@ -2310,7 +2312,7 @@
     },
     {
      "code": "",
-     "name": "Sir mozzarella 200g",
+     "name": "Sir mozzarella 200 g",
      "qty": 1,
      "total": 1.39,
      "note": "Popust −1,40",
@@ -2318,7 +2320,7 @@
     },
     {
      "code": "",
-     "name": "Sp testo za piz.500g",
+     "name": "Spar testo za pico 500 g",
      "qty": 1,
      "total": 1.29,
      "note": "Popust −1,30",
@@ -2359,14 +2361,15 @@
     },
     {
      "code": "",
-     "name": "Bio Chia",
+     "name": "Bio chia",
      "qty": 1,
      "total": 2.39,
-     "note": ""
+     "note": "",
+     "raw": "Bio Chia"
     },
     {
      "code": "",
-     "name": "Pražena mleta kav",
+     "name": "Pražena mleta kava",
      "qty": 1,
      "total": 4.19,
      "note": "",
@@ -2382,7 +2385,7 @@
     },
     {
      "code": "",
-     "name": "Jog.na gr.nač",
+     "name": "Jogurt na grški način",
      "qty": 1,
      "total": 1.49,
      "note": "",
@@ -2398,7 +2401,7 @@
     },
     {
      "code": "",
-     "name": "Meš. oreš&suh. sa",
+     "name": "Mešani oreški in suho sadje",
      "qty": 1,
      "total": 1.89,
      "note": "",
@@ -2406,7 +2409,7 @@
     },
     {
      "code": "",
-     "name": "Čok. ploščice",
+     "name": "Čokoladne ploščice",
      "qty": 1,
      "total": 1.85,
      "note": "",
@@ -2438,7 +2441,7 @@
     },
     {
      "code": "",
-     "name": "Meš.suho sadje",
+     "name": "Mešano suho sadje",
      "qty": 1,
      "total": 1.49,
      "note": "",
@@ -2446,7 +2449,7 @@
     },
     {
      "code": "",
-     "name": "Meš. oreš.m/s20",
+     "name": "Mešani oreški m/s20",
      "qty": 1,
      "total": 2.19,
      "note": "",
@@ -2462,7 +2465,7 @@
     },
     {
      "code": "",
-     "name": "Sadno-ž.rezina",
+     "name": "Sadno-žitna rezina",
      "qty": 3,
      "total": 2.37,
      "note": "",
@@ -2470,7 +2473,7 @@
     },
     {
      "code": "",
-     "name": "Indijski oreščki",
+     "name": "Indijski oreški",
      "qty": 1,
      "total": 1.55,
      "note": "",
@@ -2478,7 +2481,7 @@
     },
     {
      "code": "",
-     "name": "Rogljiček s pistacij",
+     "name": "Rogljiček s pistacijo",
      "qty": 3,
      "total": 2.07,
      "note": "",
@@ -2486,7 +2489,7 @@
     },
     {
      "code": "",
-     "name": "Bio mand. nap",
+     "name": "Bio mandljev napitek",
      "qty": 1,
      "total": 0.99,
      "note": "",
@@ -2510,7 +2513,7 @@
     },
     {
      "code": "",
-     "name": "Ind.oreš-brus.",
+     "name": "Indijski oreški in brusnice",
      "qty": 1,
      "total": 2.25,
      "note": "",
@@ -2526,7 +2529,7 @@
     },
     {
      "code": "",
-     "name": "Čokol. schogetten",
+     "name": "Čokolada Schogetten",
      "qty": 1,
      "total": 1.59,
      "note": "",
@@ -2534,7 +2537,7 @@
     },
     {
      "code": "",
-     "name": "Čokolada schoget.",
+     "name": "Čokolada Schogetten",
      "qty": 1,
      "total": 1.59,
      "note": "",
@@ -2607,7 +2610,7 @@
     },
     {
      "code": "",
-     "name": "Srednja nakup.vrečka",
+     "name": "Srednja nakupovalna vrečka",
      "qty": 1,
      "total": 0.2,
      "note": "",
@@ -2632,7 +2635,7 @@
     },
     {
      "code": "",
-     "name": "Spar solata ledenka k",
+     "name": "Spar solata ledenka",
      "qty": 1,
      "total": 1.19,
      "note": "Popust −0,50",
@@ -2657,7 +2660,7 @@
    "items": [
     {
      "code": "",
-     "name": "Kisl.smet.20%",
+     "name": "Kisla smetana 20 %",
      "qty": 1,
      "total": 1.29,
      "note": "",
@@ -2705,7 +2708,7 @@
     },
     {
      "code": "",
-     "name": "Ovs.keksi z ml. č",
+     "name": "Ovseni keksi z mlečno čokolado",
      "qty": 1,
      "total": 1.49,
      "note": "",
@@ -2713,7 +2716,7 @@
     },
     {
      "code": "",
-     "name": "Bio r. vaflji",
+     "name": "Bio rižni vaflji",
      "qty": 1,
      "total": 1.39,
      "note": "",
@@ -2721,7 +2724,7 @@
     },
     {
      "code": "",
-     "name": "Masl.čok.keksi",
+     "name": "Maslen čokoladni keksi",
      "qty": 1,
      "total": 1.25,
      "note": "",
@@ -2729,7 +2732,7 @@
     },
     {
      "code": "",
-     "name": "Nakup.vrečka",
+     "name": "Nakupovalna vrečka",
      "qty": 1,
      "total": 0.1,
      "note": "",
@@ -2754,7 +2757,7 @@
     },
     {
      "code": "",
-     "name": "Goveje ml.meso",
+     "name": "Goveje mleto meso",
      "qty": 2,
      "total": 8.98,
      "note": "",
@@ -2819,7 +2822,7 @@
    "items": [
     {
      "code": "",
-     "name": "Barvice castell jum",
+     "name": "Barvice Castell jumbo",
      "qty": 1,
      "total": 8.49,
      "note": "",
@@ -2836,80 +2839,91 @@
    "items": [
     {
      "code": "310889",
-     "name": "Pusta skuta 1kg",
+     "name": "Pusta skuta 1 kg",
      "qty": 4,
      "total": 6.76,
-     "note": "Popust 50% −6,76"
+     "note": "Popust 50% −6,76",
+     "raw": "Pusta skuta 1kg"
     },
     {
      "code": "166620",
-     "name": "Paradižnik 1kg",
+     "name": "Paradižnik 1 kg",
      "qty": 1,
      "total": 2.49,
-     "note": ""
+     "note": "",
+     "raw": "Paradižnik 1kg"
     },
     {
      "code": "193905",
-     "name": "Pas.paradižnik700g",
+     "name": "Pasirani paradižnik 700 g",
      "qty": 1,
      "total": 1.05,
-     "note": ""
+     "note": "",
+     "raw": "Pas.paradižnik700g"
     },
     {
      "code": "511918",
-     "name": "Delikat.kumar.670g",
+     "name": "Delikatesne kumarice 670 g",
      "qty": 1,
      "total": 1.25,
-     "note": ""
+     "note": "",
+     "raw": "Delikat.kumar.670g"
     },
     {
      "code": "106968",
-     "name": "Kromp.pire 345g",
+     "name": "Krompirjev pire 345 g",
      "qty": 1,
      "total": 1.28,
-     "note": ""
+     "note": "",
+     "raw": "Kromp.pire 345g"
     },
     {
      "code": "310849",
-     "name": "Linške oči 400g",
+     "name": "Linške oči 400 g",
      "qty": 1,
      "total": 2.19,
-     "note": ""
+     "note": "",
+     "raw": "Linške oči 400g"
     },
     {
      "code": "202687",
-     "name": "Cottage sir 200g",
+     "name": "Cottage sir 200 g",
      "qty": 2,
      "total": 1.48,
-     "note": ""
+     "note": "",
+     "raw": "Cottage sir 200g"
     },
     {
      "code": "151829",
-     "name": "Mak/oreh pot.600g",
+     "name": "Makova/orehova potica 600 g",
      "qty": 1,
      "total": 3.29,
-     "note": ""
+     "note": "",
+     "raw": "Mak/oreh pot.600g"
     },
     {
      "code": "522010",
-     "name": "Mlečni kruhki 480g",
+     "name": "Mlečni kruhki 480 g",
      "qty": 1,
      "total": 1.99,
-     "note": ""
+     "note": "",
+     "raw": "Mlečni kruhki 480g"
     },
     {
      "code": "521541",
-     "name": "Jog.grš.nač.4x150g",
+     "name": "Jogurt grški način 4 x 150 g",
      "qty": 1,
      "total": 1.79,
-     "note": ""
+     "note": "",
+     "raw": "Jog.grš.nač.4x150g"
     },
     {
      "code": "631900",
-     "name": "Metuljčki 500g",
+     "name": "Metuljčki 500 g",
      "qty": 1,
      "total": 0.95,
-     "note": ""
+     "note": "",
+     "raw": "Metuljčki 500g"
     },
     {
      "code": "669220",
@@ -2920,10 +2934,11 @@
     },
     {
      "code": "644536",
-     "name": "Roglj. s pistacijo",
+     "name": "Rogljiček s pistacijo",
      "qty": 3,
      "total": 2.07,
-     "note": ""
+     "note": "",
+     "raw": "Roglj. s pistacijo"
     },
     {
      "code": "510108",
@@ -2934,10 +2949,11 @@
     },
     {
      "code": "156292",
-     "name": "Kromp. palčke 125g",
+     "name": "Krompirjeve palčke 125 g",
      "qty": 1,
      "total": 0.77,
-     "note": ""
+     "note": "",
+     "raw": "Kromp. palčke 125g"
     },
     {
      "code": "692818",
@@ -2948,73 +2964,83 @@
     },
     {
      "code": "310822",
-     "name": "Jajca hl.r. 10/1 L",
+     "name": "Jajca hlevska reja L 10 kos",
      "qty": 1,
      "total": 2.3,
-     "note": ""
+     "note": "",
+     "raw": "Jajca hl.r. 10/1 L"
     },
     {
      "code": "626750",
-     "name": "Meš.oreš.in suh.sa",
+     "name": "Mešani oreški in suho sadje",
      "qty": 1,
      "total": 2.42,
-     "note": ""
+     "note": "",
+     "raw": "Meš.oreš.in suh.sa"
     },
     {
      "code": "310584",
-     "name": "Palčke arašid.150g",
+     "name": "Arašidove palčke 150 g",
      "qty": 1,
      "total": 0.65,
-     "note": ""
+     "note": "",
+     "raw": "Palčke arašid.150g"
     },
     {
      "code": "154214",
-     "name": "Indijs.oreški 200g",
+     "name": "Indijski oreški 200 g",
      "qty": 1,
      "total": 1.99,
-     "note": ""
+     "note": "",
+     "raw": "Indijs.oreški 200g"
     },
     {
      "code": "108077",
-     "name": "Karamel.vaflji 80g",
+     "name": "Karamelni vaflji 80 g",
      "qty": 2,
      "total": 1.3,
-     "note": ""
+     "note": "",
+     "raw": "Karamel.vaflji 80g"
     },
     {
      "code": "504905",
-     "name": "Koruza za pok.500g",
+     "name": "Koruza za pokovko 500 g",
      "qty": 1,
      "total": 1.19,
-     "note": ""
+     "note": "",
+     "raw": "Koruza za pok.500g"
     },
     {
      "code": "157241",
-     "name": "Hrust.mix 300g",
+     "name": "Hrustljavi mix 300 g",
      "qty": 1,
      "total": 0.99,
-     "note": ""
+     "note": "",
+     "raw": "Hrust.mix 300g"
     },
     {
      "code": "156489",
-     "name": "Indijski oreš.200g",
+     "name": "Indijski oreški 200 g",
      "qty": 1,
      "total": 2.07,
-     "note": ""
+     "note": "",
+     "raw": "Indijski oreš.200g"
     },
     {
      "code": "745724",
-     "name": "čebula rumena 2kg",
+     "name": "Čebula rumena 2 kg",
      "qty": 1,
      "total": 1.89,
-     "note": ""
+     "note": "",
+     "raw": "čebula rumena 2kg"
     },
     {
      "code": "112058",
-     "name": "Sadna kaša 100g",
+     "name": "Sadna kaša 100 g",
      "qty": 2,
      "total": 0.94,
-     "note": ""
+     "note": "",
+     "raw": "Sadna kaša 100g"
     }
    ]
   },
@@ -3035,7 +3061,7 @@
     },
     {
      "code": "",
-     "name": "Test.svedri",
+     "name": "Testenine svedri",
      "qty": 1,
      "total": 1.99,
      "note": "",
@@ -3067,17 +3093,19 @@
     },
     {
      "code": "784689",
-     "name": "Gosp. pripomočki",
+     "name": "Gospodinjski pripomočki",
      "qty": 2,
      "total": 1.0,
-     "note": "Takojšnja unovčitev −1,00"
+     "note": "Takojšnja unovčitev −1,00",
+     "raw": "Gosp. pripomočki"
     },
     {
      "code": "715390",
-     "name": "Gospodinjski pripo",
+     "name": "Gospodinjski pripomočki",
      "qty": 1,
      "total": 1.0,
-     "note": ""
+     "note": "",
+     "raw": "Gospodinjski pripo"
     },
     {
      "code": "749984",
@@ -3088,45 +3116,51 @@
     },
     {
      "code": "155741",
-     "name": "Čips v tulcu 175g",
+     "name": "Čips v tulcu 175 g",
      "qty": 1,
      "total": 1.47,
-     "note": ""
+     "note": "",
+     "raw": "Čips v tulcu 175g"
     },
     {
      "code": "616902",
-     "name": "Vrečke z ročaj.25l",
+     "name": "Vrečke z ročajem 25 l",
      "qty": 1,
      "total": 0.79,
-     "note": ""
+     "note": "",
+     "raw": "Vrečke z ročaj.25l"
     },
     {
      "code": "644536",
-     "name": "Roglj. s pistacijo",
+     "name": "Rogljiček s pistacijo",
      "qty": 2,
      "total": 1.38,
-     "note": ""
+     "note": "",
+     "raw": "Roglj. s pistacijo"
     },
     {
      "code": "616728",
-     "name": "Vrečke 60/120l",
+     "name": "Vrečke 60/120 l",
      "qty": 1,
      "total": 1.25,
-     "note": ""
+     "note": "",
+     "raw": "Vrečke 60/120l"
     },
     {
      "code": "108077",
-     "name": "Karamel.vaflji 80g",
+     "name": "Karamelni vaflji 80 g",
      "qty": 1,
      "total": 0.65,
-     "note": ""
+     "note": "",
+     "raw": "Karamel.vaflji 80g"
     },
     {
      "code": "156489",
-     "name": "Indijski oreš.200g",
+     "name": "Indijski oreški 200 g",
      "qty": 1,
      "total": 2.07,
-     "note": ""
+     "note": "",
+     "raw": "Indijski oreš.200g"
     },
     {
      "code": "636389",
@@ -3144,24 +3178,27 @@
     },
     {
      "code": "157266",
-     "name": "Meš.ind./araš.200g",
+     "name": "Mešani indijski oreški/arašidi 200 g",
      "qty": 1,
      "total": 1.79,
-     "note": ""
+     "note": "",
+     "raw": "Meš.ind./araš.200g"
     },
     {
      "code": "317703",
-     "name": "Bio sola.miks 125g",
+     "name": "Bio solata mix 125 g",
      "qty": 1,
      "total": 0.79,
-     "note": "Popust 50% −0,80"
+     "note": "Popust 50% −0,80",
+     "raw": "Bio sola.miks 125g"
     },
     {
      "code": "166655",
-     "name": "Rdeča paprika 500g",
+     "name": "Rdeča paprika 500 g",
      "qty": 1,
      "total": 1.79,
-     "note": ""
+     "note": "",
+     "raw": "Rdeča paprika 500g"
     }
    ]
   },
@@ -3207,7 +3244,7 @@
     },
     {
      "code": "",
-     "name": "Čokol banane",
+     "name": "Čokolada banane",
      "qty": 1,
      "total": 1.69,
      "note": "Lidl Plus popust −0,80",
@@ -3215,7 +3252,7 @@
     },
     {
      "code": "",
-     "name": "Čok. kinder",
+     "name": "Čokolada Kinder",
      "qty": 1,
      "total": 1.32,
      "note": "Lidl Plus popust −0,57",
@@ -3223,7 +3260,7 @@
     },
     {
      "code": "",
-     "name": "Č.jaj.kinder joy",
+     "name": "Čokoladno jajčko Kinder Joy",
      "qty": 1,
      "total": 1.18,
      "note": "Lidl Plus popust −0,51",
@@ -3231,7 +3268,7 @@
     },
     {
      "code": "",
-     "name": "Ind.oreščki",
+     "name": "Indijski oreški",
      "qty": 1,
      "total": 1.99,
      "note": "Lidl Plus popust −0,50",
@@ -3247,7 +3284,7 @@
     },
     {
      "code": "",
-     "name": "Čokoladne zvezdic",
+     "name": "Čokoladne zvezdice",
      "qty": 1,
      "total": 1.59,
      "note": "",
@@ -3255,7 +3292,7 @@
     },
     {
      "code": "",
-     "name": "Srednja nakup.vrečka",
+     "name": "Srednja nakupovalna vrečka",
      "qty": 1,
      "total": 0.2,
      "note": "",
@@ -3288,7 +3325,7 @@
    "items": [
     {
      "code": "",
-     "name": "Rogljiček pist. 80g",
+     "name": "Rogljiček s pistacijo 80 g",
      "qty": 1,
      "total": 0.65,
      "note": "",
@@ -3296,7 +3333,7 @@
     },
     {
      "code": "",
-     "name": "Žepek jag.-van.95g",
+     "name": "Žepek jagoda-vanilija 95 g",
      "qty": 2,
      "total": 1.18,
      "note": "2 kos × 0,59 €",
@@ -3304,7 +3341,7 @@
     },
     {
      "code": "",
-     "name": "Fitness mix 150g",
+     "name": "Fitness mix 150 g",
      "qty": 1,
      "total": 1.99,
      "note": "",

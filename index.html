@@ -264,6 +264,8 @@ function dupSuggestions(list){const out=[],nm=new Set(db.noMatch);
  for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j];
   if(nm.has(a.key+"~"+b.key)||nm.has(b.key+"~"+a.key)||root(a.key)==root(b.key))continue;
   if(![...a.stores].some(s=>b.stores.has(s)))continue;
+  if(a.code&&b.code&&a.code!=b.code)continue; // different article codes = different products
+  {const sv=n=>String(n).toLowerCase().replace(/\s+\S{1,2}$/,"");if(a.name!=b.name&&sv(a.name)==sv(b.name))continue} // "Nogavice č" / "Nogavice b" = colour or size variants
   if(a.code&&a.code==b.code){out.push({a,b});continue}
   if(flat(dn(a.name))==flat(dn(b.name))){out.push({a,b});continue} // same readable name, e.g. "Indijs.oreški" / "Indijski oreš."
   if(a.code&&b.code&&lev(a.code,b.code)>1)continue;
@@ -495,7 +497,7 @@ VOCAB.push(...("čokoladni namaz žitarice žitni žitna žitno ovsena ovsene ku
 const VIX={};VOCAB.forEach(w=>VIX[fold(w)]=w);const VKEYS=Object.keys(VIX);
 const DABBR={pok:"pokovko",suh:"suho",grs:"grški",nac:"način",hl:"hlevske",mes:"mešani",cok:"čokolada",ml:"mlečni"};
 const PRE=[[/\bhl\.\s*r\.?(?=\s|\d|$)/gi,"hlevske reje "],[/\bsuh\.\s*sa[a-zčšž]*/gi,"suho sadje"]];
-const POST=[[/\bkrompir pire/i,"krompirjev pire"],[/\bkrompir palčke/i,"krompirjeve palčke"],[/\bpalčke arašidi/i,"arašidove palčke"],[/\bjogurt grški način/i,"jogurt na grški način"]];
+const POST=[[/\brogljiči s pistac/i,"rogljiček s pistac"],[/\bkisle smet/i,"kisla smet"],[/\bdelikatesne majonez/i,"delikatesna majonez"],[/\bkrompir pire/i,"krompirjev pire"],[/\bkrompir palčke/i,"krompirjeve palčke"],[/\bpalčke arašidi/i,"arašidove palčke"],[/\bjogurt grški način/i,"jogurt na grški način"]];
 function expandTok(w,dotted){const f=fold(w);
  if(DABBR[f]&&(dotted||f.length>=4))return DABBR[f];
  if(VIX[f])return VIX[f];
@@ -513,7 +515,7 @@ function pretty(name){name=String(name||"");if(pcache.has(name))return pcache.ge
   const dotted=t.endsWith("."),w=dotted?t.slice(0,-1):t,x=expandTok(w,dotted);
   if(x){out+=x;if(dotted&&T[k+1]&&/^\p{L}/u.test(T[k+1]))out+=" ";return}
   out+=(caps?(w.length>2?w[0]+w.slice(1).toLowerCase():w.toLowerCase()):w)+(dotted?".":"")});
- out=out.replace(/\s+/g," ").trim();POST.forEach(([r,v])=>out=out.replace(r,v));
+ out=out.replace(/\s+/g," ").trim();POST.forEach(([r,v])=>out=out.replace(r,v));out=out.replace(/(\p{L})(\d)/gu,"$1 $2").replace(/(\d)(kg|g|ml|dl|cl|l)\b/gi,"$1 $2");
  out=out?out[0].toLocaleUpperCase("sl")+out.slice(1):name;pcache.set(name,out);return out}
 /* name to show: yours if you approved/typed it, otherwise the readable version */
 const dn=n=>n==null?"":ASIS.has(String(n).toLowerCase())?n:pretty(n);
@@ -779,7 +781,9 @@ $("#file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)scan(f)
 /* Scanned receipts shipped with the site (data/receipts.json): when the file changes, it REPLACES db.receipts once on each device; lists, aliases, categories and other settings stay */
 async function loadScanned(){try{const r=await fetch("data/receipts.json",{cache:"no-cache"});if(!r.ok)return;const d=await r.json();if(!d.receipts||!d.receipts.length)return;
  const ver=d.receipts.length+"|"+d.receipts.reduce((a,x)=>a+(x.total||0),0).toFixed(2)+"|"+d.receipts.map(x=>x.id).join(",").length;
- if(db.scanVer===ver)return;db.receipts=d.receipts;db.scanVer=ver;fixDb();save();render()}catch(e){}}
+ if(db.scanVer===ver)return;db.receipts=d.receipts;db.scanVer=ver;
+ db.aliases={};db.groups={};db.noMatch=[];db.asIs=[...new Set(d.receipts.flatMap(r=>r.items.map(i=>String(i.name).toLowerCase())))]; // names in the data file are final; learned corrections and merges are reset
+ fixDb();save();render()}catch(e){}}
 importFromLink();render();refreshPending().then(()=>{if(pendingN&&tab=="scan")render()});loadScanned();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
