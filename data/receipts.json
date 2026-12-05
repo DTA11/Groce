@@ -1,0 +1,3324 @@
+{
+ "receipts": [
+  {
+   "id": "lidl-2026-07-07",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-07-07",
+   "total": 10.75,
+   "items": [
+    {
+     "code": "",
+     "name": "Banane",
+     "qty": 0.996,
+     "total": 0.98,
+     "note": "0,996 kg × 1,39 €/kg; Lidl Plus popust −0,40",
+     "raw": "BANANE"
+    },
+    {
+     "code": "",
+     "name": "Sveži sir",
+     "qty": 1,
+     "total": 0.82,
+     "note": "",
+     "raw": "SVEŽI SIR"
+    },
+    {
+     "code": "",
+     "name": "Skuta 25%",
+     "qty": 1,
+     "total": 2.19,
+     "note": "",
+     "raw": "SKUTA 25%"
+    },
+    {
+     "code": "",
+     "name": "Sveža jajca 18 kos",
+     "qty": 1,
+     "total": 4.09,
+     "note": "",
+     "raw": "SVEŽA JAJCA"
+    },
+    {
+     "code": "",
+     "name": "Jabolčni žepek",
+     "qty": 2,
+     "total": 1.98,
+     "note": "",
+     "raw": "JABOLČNI ŽEPEK"
+    },
+    {
+     "code": "",
+     "name": "Rogljiček s pistacij",
+     "qty": 1,
+     "total": 0.69,
+     "note": "",
+     "raw": "ROGLJIČEK S PISTACIJ"
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-07-09",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-07-09",
+   "total": 33.69,
+   "items": [
+    {
+     "code": "",
+     "name": "Nakup. vrečka pap.",
+     "qty": 2,
+     "total": 0.46,
+     "note": "",
+     "raw": "NAKUP. VREČKA PAP."
+    },
+    {
+     "code": "",
+     "name": "Pišč. bedra ik",
+     "qty": 1.408,
+     "total": 4.21,
+     "note": "1,408 kg × 3,99 €/kg; Akcija −1,41",
+     "raw": "PIŠČ. BEDRA IK"
+    },
+    {
+     "code": "",
+     "name": "Pišč. bedra ik",
+     "qty": 1.363,
+     "total": 4.08,
+     "note": "1,363 kg × 3,99 €/kg; Akcija −1,36",
+     "raw": "PIŠČ. BEDRA IK"
+    },
+    {
+     "code": "",
+     "name": "Van. korneti",
+     "qty": 1,
+     "total": 2.69,
+     "note": "",
+     "raw": "VAN. KORNETI"
+    },
+    {
+     "code": "",
+     "name": "Dvojni burger",
+     "qty": 1,
+     "total": 2.89,
+     "note": "",
+     "raw": "DVOJNI BURGER"
+    },
+    {
+     "code": "",
+     "name": "Pišč. peruti ik",
+     "qty": 1.266,
+     "total": 4.42,
+     "note": "1,266 kg × 3,49 €/kg",
+     "raw": "PIŠČ. PERUTI IK"
+    },
+    {
+     "code": "",
+     "name": "Pišč. peruti ik",
+     "qty": 1.312,
+     "total": 4.58,
+     "note": "1,312 kg × 3,49 €/kg",
+     "raw": "PIŠČ. PERUTI IK"
+    },
+    {
+     "code": "",
+     "name": "Coca Cola 1 l",
+     "qty": 2,
+     "total": 2.18,
+     "note": "",
+     "raw": "COCA COLA"
+    },
+    {
+     "code": "",
+     "name": "Energi. napitek",
+     "qty": 2,
+     "total": 0.7,
+     "note": "",
+     "raw": "ENERGI. NAPITEK"
+    },
+    {
+     "code": "",
+     "name": "Kisl.smet.20%",
+     "qty": 1,
+     "total": 1.29,
+     "note": "",
+     "raw": "KISL.SMET.20%"
+    },
+    {
+     "code": "",
+     "name": "Banane",
+     "qty": 1.058,
+     "total": 1.05,
+     "note": "1,058 kg × 0,99 €/kg",
+     "raw": "BANANE"
+    },
+    {
+     "code": "",
+     "name": "Jabolčni žepek",
+     "qty": 2,
+     "total": 1.98,
+     "note": "",
+     "raw": "JABOLČNI ŽEPEK"
+    },
+    {
+     "code": "",
+     "name": "Kokošja pašteta",
+     "qty": 4,
+     "total": 3.16,
+     "note": "",
+     "raw": "KOKOŠJA PAŠTETA"
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-07-14",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-07-14",
+   "total": 14.94,
+   "items": [
+    {
+     "code": "",
+     "name": "Mineralna voda",
+     "qty": 12,
+     "total": 2.4,
+     "note": "",
+     "raw": "MINERALNA VODA"
+    },
+    {
+     "code": "",
+     "name": "Srednja nakup.vrečka",
+     "qty": 1,
+     "total": 0.2,
+     "note": "",
+     "raw": "SREDNJA NAKUP.VREČKA"
+    },
+    {
+     "code": "",
+     "name": "Jajca h.reja",
+     "qty": 1,
+     "total": 2.3,
+     "note": "",
+     "raw": "JAJCA H.REJA"
+    },
+    {
+     "code": "",
+     "name": "Pražena mleta kav",
+     "qty": 1,
+     "total": 4.19,
+     "note": "",
+     "raw": "PRAŽENA MLETA KAV"
+    },
+    {
+     "code": "",
+     "name": "Ind.oreščki",
+     "qty": 1,
+     "total": 1.99,
+     "note": "",
+     "raw": "IND.OREŠČKI"
+    },
+    {
+     "code": "",
+     "name": "Rogljiček s pistacij",
+     "qty": 2,
+     "total": 0.98,
+     "note": "",
+     "raw": "ROGLJIČEK S PISTACIJ"
+    },
+    {
+     "code": "",
+     "name": "Topljeni sir",
+     "qty": 1,
+     "total": 0.9,
+     "note": "",
+     "raw": "TOPLJENI SIR"
+    },
+    {
+     "code": "",
+     "name": "Maggi zel. kocke",
+     "qty": 1,
+     "total": 1.69,
+     "note": "",
+     "raw": "MAGGI ZEL. KOCKE"
+    },
+    {
+     "code": "",
+     "name": "Energi. napitek",
+     "qty": 1,
+     "total": 0.29,
+     "note": "",
+     "raw": "ENERGI. NAPITEK"
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-08-10",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-08-10",
+   "total": 26.12,
+   "items": [
+    {
+     "code": "",
+     "name": "Trajno mleko",
+     "qty": 12,
+     "total": 7.8,
+     "note": "",
+     "raw": "TRAJNO MLEKO"
+    },
+    {
+     "code": "",
+     "name": "Jogurt 1,3%",
+     "qty": 2,
+     "total": 2.68,
+     "note": "",
+     "raw": "JOGURT 1,3%"
+    },
+    {
+     "code": "",
+     "name": "Smetana za kuhanj",
+     "qty": 2,
+     "total": 3.28,
+     "note": "",
+     "raw": "SMETANA ZA KUHANJ"
+    },
+    {
+     "code": "",
+     "name": "Maslo",
+     "qty": 1,
+     "total": 1.34,
+     "note": "",
+     "raw": "MASLO"
+    },
+    {
+     "code": "",
+     "name": "Sirni namaz",
+     "qty": 1,
+     "total": 1.19,
+     "note": "",
+     "raw": "SIRNI NAMAZ"
+    },
+    {
+     "code": "",
+     "name": "Mehki sir 45%",
+     "qty": 1,
+     "total": 1.49,
+     "note": "",
+     "raw": "MEHKI SIR 45%"
+    },
+    {
+     "code": "",
+     "name": "Čistilo za steklo",
+     "qty": 1,
+     "total": 1.25,
+     "note": "",
+     "raw": "ČISTILO ZA STEKLO"
+    },
+    {
+     "code": "",
+     "name": "Skuta nepasirana",
+     "qty": 2,
+     "total": 3.98,
+     "note": "Popust 20% −0,50 ×2",
+     "raw": "SKUTA NEPASIRANA"
+    },
+    {
+     "code": "",
+     "name": "Bio r. vaflji",
+     "qty": 1,
+     "total": 1.59,
+     "note": "",
+     "raw": "BIO R. VAFLJI"
+    },
+    {
+     "code": "",
+     "name": "Mozzarella",
+     "qty": 1,
+     "total": 0.75,
+     "note": "",
+     "raw": "MOZZARELLA"
+    },
+    {
+     "code": "",
+     "name": "Mozzarella l.",
+     "qty": 1,
+     "total": 0.77,
+     "note": "",
+     "raw": "MOZZARELLA L."
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-08-11",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-08-11",
+   "total": 11.34,
+   "items": [
+    {
+     "code": "",
+     "name": "POR",
+     "qty": 1,
+     "total": 0.79,
+     "note": ""
+    },
+    {
+     "code": "",
+     "name": "Lahki nav. tek. j",
+     "qty": 1,
+     "total": 0.55,
+     "note": "",
+     "raw": "LAHKI NAV. TEK. J"
+    },
+    {
+     "code": "",
+     "name": "Kokošja pašteta",
+     "qty": 7,
+     "total": 5.53,
+     "note": "",
+     "raw": "KOKOŠJA PAŠTETA"
+    },
+    {
+     "code": "",
+     "name": "Panache",
+     "qty": 1,
+     "total": 3.18,
+     "note": "Prihranek −0,40; Lidl Plus popust −0,81",
+     "raw": "PANACHE"
+    },
+    {
+     "code": "",
+     "name": "Kruh štruca bela",
+     "qty": 1,
+     "total": 1.29,
+     "note": "",
+     "raw": "KRUH ŠTRUCA BELA"
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-08-13",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-08-13",
+   "total": 16.48,
+   "items": [
+    {
+     "code": "",
+     "name": "Parad.v grozdu nep.",
+     "qty": 0.864,
+     "total": 1.89,
+     "note": "0,864 kg × 3,49 €/kg; Prihranek −1,13",
+     "raw": "PARAD.V GROZDU NEP."
+    },
+    {
+     "code": "",
+     "name": "Bio kumare",
+     "qty": 1,
+     "total": 1.49,
+     "note": "",
+     "raw": "BIO KUMARE"
+    },
+    {
+     "code": "",
+     "name": "Pap. rum. kon.",
+     "qty": 1,
+     "total": 1.49,
+     "note": "",
+     "raw": "PAP. RUM. KON."
+    },
+    {
+     "code": "",
+     "name": "Tekoči jogurt",
+     "qty": 2,
+     "total": 2.7,
+     "note": "",
+     "raw": "TEKOČI JOGURT"
+    },
+    {
+     "code": "",
+     "name": "Puding vanilija",
+     "qty": 4,
+     "total": 1.96,
+     "note": "",
+     "raw": "PUDING VANILIJA"
+    },
+    {
+     "code": "",
+     "name": "Dolg. riž a.",
+     "qty": 1,
+     "total": 2.09,
+     "note": "Prihranek −0,66",
+     "raw": "DOLG. RIŽ A."
+    },
+    {
+     "code": "",
+     "name": "Masleni keksi",
+     "qty": 1,
+     "total": 1.69,
+     "note": "",
+     "raw": "MASLENI KEKSI"
+    },
+    {
+     "code": "",
+     "name": "Frutab. marelica",
+     "qty": 1,
+     "total": 0.79,
+     "note": "",
+     "raw": "FRUTAB. MARELICA"
+    },
+    {
+     "code": "",
+     "name": "Sadno-ž.rezina",
+     "qty": 1,
+     "total": 0.79,
+     "note": "",
+     "raw": "SADNO-Ž.REZINA"
+    },
+    {
+     "code": "",
+     "name": "Koruzni kruh",
+     "qty": 1,
+     "total": 1.59,
+     "note": "",
+     "raw": "KORUZNI KRUH"
+    }
+   ]
+  },
+  {
+   "id": "spar-2026-08-19",
+   "store": "Interspar",
+   "address": "Jamova cesta 105, 1000 Ljubljana",
+   "date": "2026-08-19",
+   "total": 22.06,
+   "items": [
+    {
+     "code": "",
+     "name": "Smetana kisla miler 4",
+     "qty": 2,
+     "total": 3.18,
+     "note": "Popust −0,80",
+     "raw": "SMETANA KISLA MILER 4"
+    },
+    {
+     "code": "",
+     "name": "Sb jajca l 18/1",
+     "qty": 1,
+     "total": 4.09,
+     "note": "",
+     "raw": "SB JAJCA L 18/1"
+    },
+    {
+     "code": "",
+     "name": "Čok.mle.schogetten 10",
+     "qty": 1,
+     "total": 1.59,
+     "note": "",
+     "raw": "ČOK.MLE.SCHOGETTEN 10"
+    },
+    {
+     "code": "",
+     "name": "Banane",
+     "qty": 0.812,
+     "total": 1.21,
+     "note": "0,812 kg × 1,49 €/kg",
+     "raw": "BANANE"
+    },
+    {
+     "code": "",
+     "name": "Kava zlatna džez.907g",
+     "qty": 1,
+     "total": 11.84,
+     "note": "Popust −3,95",
+     "raw": "KAVA ZLATNA DŽEZ.907G"
+    },
+    {
+     "code": "",
+     "name": "Vrečka ekspres",
+     "qty": 1,
+     "total": 0.15,
+     "note": "",
+     "raw": "VREČKA EKSPRES"
+    }
+   ]
+  },
+  {
+   "id": "spar-2026-08-22",
+   "store": "Spar",
+   "address": "C. komandanta Staneta 4, 1215 Medvode",
+   "date": "2026-08-22",
+   "total": 15.34,
+   "items": [
+    {
+     "code": "",
+     "name": "Rebra mlada goveja ik",
+     "qty": 1.706,
+     "total": 15.34,
+     "note": "1,706 kg × 10,99 €/kg; Popust −3,41",
+     "raw": "REBRA MLADA GOVEJA IK"
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-08-22",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-08-22",
+   "total": 13.34,
+   "items": [
+    {
+     "code": "",
+     "name": "Banane",
+     "qty": 1.236,
+     "total": 1.72,
+     "note": "1,236 kg × 1,39 €/kg",
+     "raw": "BANANE"
+    },
+    {
+     "code": "",
+     "name": "Jogurt 1,3%",
+     "qty": 1,
+     "total": 1.34,
+     "note": "",
+     "raw": "JOGURT 1,3%"
+    },
+    {
+     "code": "",
+     "name": "Tekoči jogurt",
+     "qty": 1,
+     "total": 1.35,
+     "note": "",
+     "raw": "TEKOČI JOGURT"
+    },
+    {
+     "code": "",
+     "name": "Delik. majoneza",
+     "qty": 1,
+     "total": 4.58,
+     "note": "Prihranek −0,11",
+     "raw": "DELIK. MAJONEZA"
+    },
+    {
+     "code": "",
+     "name": "Koruzni kruh",
+     "qty": 1,
+     "total": 1.59,
+     "note": "",
+     "raw": "KORUZNI KRUH"
+    },
+    {
+     "code": "",
+     "name": "Pinky donut",
+     "qty": 2,
+     "total": 0.98,
+     "note": "",
+     "raw": "PINKY DONUT"
+    },
+    {
+     "code": "",
+     "name": "Jabolčni žepek",
+     "qty": 1,
+     "total": 0.99,
+     "note": "",
+     "raw": "JABOLČNI ŽEPEK"
+    },
+    {
+     "code": "",
+     "name": "Rogljiček s pistacij",
+     "qty": 1,
+     "total": 0.69,
+     "note": "",
+     "raw": "ROGLJIČEK S PISTACIJ"
+    },
+    {
+     "code": "",
+     "name": "Nakup.vrečka",
+     "qty": 1,
+     "total": 0.1,
+     "note": "",
+     "raw": "NAKUP.VREČKA"
+    }
+   ]
+  },
+  {
+   "id": "spar-2026-08-24",
+   "store": "Interspar",
+   "address": "Moskovska ulica 4, 1000 Ljubljana",
+   "date": "2026-08-24",
+   "total": 10.26,
+   "items": [
+    {
+     "code": "",
+     "name": "Štruca bela rustik. 5",
+     "qty": 1,
+     "total": 1.24,
+     "note": "Popust −0,30",
+     "raw": "ŠTRUCA BELA RUSTIK. 5"
+    },
+    {
+     "code": "",
+     "name": "Donut pink 60 g",
+     "qty": 1,
+     "total": 0.54,
+     "note": "",
+     "raw": "DONUT PINK 60 G"
+    },
+    {
+     "code": "",
+     "name": "Čok.kinder mlečna 100",
+     "qty": 1,
+     "total": 1.89,
+     "note": "",
+     "raw": "ČOK.KINDER MLEČNA 100"
+    },
+    {
+     "code": "",
+     "name": "Sb jajca hlevska l 10",
+     "qty": 2,
+     "total": 4.6,
+     "note": "",
+     "raw": "SB JAJCA HLEVSKA L 10"
+    },
+    {
+     "code": "",
+     "name": "Sb nektarine 1kg",
+     "qty": 1,
+     "total": 1.99,
+     "note": "",
+     "raw": "SB NEKTARINE 1KG"
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-08-26",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-08-26",
+   "total": 26.05,
+   "items": [
+    {
+     "code": "",
+     "name": "Melona medena",
+     "qty": 2.382,
+     "total": 3.79,
+     "note": "2,382 kg × 1,59 €/kg",
+     "raw": "MELONA MEDENA"
+    },
+    {
+     "code": "",
+     "name": "Mini čokolada",
+     "qty": 1,
+     "total": 2.28,
+     "note": "Prihranek −0,01",
+     "raw": "MINI ČOKOLADA"
+    },
+    {
+     "code": "",
+     "name": "Indijski oreščki",
+     "qty": 1,
+     "total": 1.55,
+     "note": "",
+     "raw": "INDIJSKI OREŠČKI"
+    },
+    {
+     "code": "",
+     "name": "Listnato testo",
+     "qty": 3,
+     "total": 2.16,
+     "note": "Prihranek −0,10 ×3",
+     "raw": "LISTNATO TESTO"
+    },
+    {
+     "code": "",
+     "name": "Žv. bonoboni s ta",
+     "qty": 1,
+     "total": 0.99,
+     "note": "",
+     "raw": "ŽV. BONOBONI S TA"
+    },
+    {
+     "code": "",
+     "name": "MILKA Jagoda",
+     "qty": 1,
+     "total": 1.99,
+     "note": ""
+    },
+    {
+     "code": "",
+     "name": "Sad.jog.g.sad.",
+     "qty": 2,
+     "total": 0.58,
+     "note": "",
+     "raw": "SAD.JOG.G.SAD."
+    },
+    {
+     "code": "",
+     "name": "Sad.jog.višnja",
+     "qty": 1,
+     "total": 0.29,
+     "note": "",
+     "raw": "SAD.JOG.VIŠNJA"
+    },
+    {
+     "code": "",
+     "name": "Koruz. storžki",
+     "qty": 2,
+     "total": 2.18,
+     "note": "",
+     "raw": "KORUZ. STORŽKI"
+    },
+    {
+     "code": "",
+     "name": "Mentol.bonboni",
+     "qty": 1,
+     "total": 0.49,
+     "note": "",
+     "raw": "MENTOL.BONBONI"
+    },
+    {
+     "code": "",
+     "name": "Mini krof čokolada",
+     "qty": 2,
+     "total": 0.78,
+     "note": "",
+     "raw": "MINI KROF ČOKOLADA"
+    },
+    {
+     "code": "",
+     "name": "Pinky donut",
+     "qty": 1,
+     "total": 0.49,
+     "note": "",
+     "raw": "PINKY DONUT"
+    },
+    {
+     "code": "",
+     "name": "Bio r. vaflji",
+     "qty": 1,
+     "total": 1.59,
+     "note": "",
+     "raw": "BIO R. VAFLJI"
+    },
+    {
+     "code": "",
+     "name": "Lahki nav. tek. j",
+     "qty": 1,
+     "total": 0.55,
+     "note": "",
+     "raw": "LAHKI NAV. TEK. J"
+    },
+    {
+     "code": "",
+     "name": "Krompir za pečenj",
+     "qty": 1,
+     "total": 2.69,
+     "note": "",
+     "raw": "KROMPIR ZA PEČENJ"
+    },
+    {
+     "code": "",
+     "name": "Sončnična semena",
+     "qty": 2,
+     "total": 1.38,
+     "note": "",
+     "raw": "SONČNIČNA SEMENA"
+    },
+    {
+     "code": "",
+     "name": "Mlečni riž",
+     "qty": 1,
+     "total": 0.58,
+     "note": "Prihranek −0,03",
+     "raw": "MLEČNI RIŽ"
+    },
+    {
+     "code": "",
+     "name": "Č.jaj.kinder joy",
+     "qty": 1,
+     "total": 1.69,
+     "note": "",
+     "raw": "Č.JAJ.KINDER JOY"
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-08-29",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-08-29",
+   "total": 6.81,
+   "items": [
+    {
+     "code": "",
+     "name": "Melona medena",
+     "qty": 2.31,
+     "total": 2.06,
+     "note": "2,310 kg × 0,89 €/kg",
+     "raw": "MELONA MEDENA"
+    },
+    {
+     "code": "",
+     "name": "Limone",
+     "qty": 1,
+     "total": 0.99,
+     "note": "Lidl Plus popust −0,50",
+     "raw": "LIMONE"
+    },
+    {
+     "code": "",
+     "name": "Coca Cola 1 l",
+     "qty": 1,
+     "total": 1.19,
+     "note": "",
+     "raw": "COCA COLA"
+    },
+    {
+     "code": "",
+     "name": "Koruzni kruh",
+     "qty": 2,
+     "total": 1.98,
+     "note": "Lidl Plus popust −1,20",
+     "raw": "KORUZNI KRUH"
+    },
+    {
+     "code": "",
+     "name": "Zobotrebci",
+     "qty": 1,
+     "total": 0.59,
+     "note": "",
+     "raw": "ZOBOTREBCI"
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-09-01",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-09-01",
+   "total": 25.06,
+   "items": [
+    {
+     "code": "",
+     "name": "Nakup. vrečka pap.",
+     "qty": 1,
+     "total": 0.23,
+     "note": "",
+     "raw": "NAKUP. VREČKA PAP."
+    },
+    {
+     "code": "",
+     "name": "Nektarine",
+     "qty": 1.106,
+     "total": 1.87,
+     "note": "1,106 kg × 1,69 €/kg",
+     "raw": "NEKTARINE"
+    },
+    {
+     "code": "",
+     "name": "Kokošja pašteta",
+     "qty": 6,
+     "total": 4.74,
+     "note": "",
+     "raw": "KOKOŠJA PAŠTETA"
+    },
+    {
+     "code": "",
+     "name": "Češplje",
+     "qty": 1,
+     "total": 1.79,
+     "note": "",
+     "raw": "ČEŠPLJE"
+    },
+    {
+     "code": "",
+     "name": "Tekoči jogurt",
+     "qty": 2,
+     "total": 2.7,
+     "note": "",
+     "raw": "TEKOČI JOGURT"
+    },
+    {
+     "code": "",
+     "name": "Sad.jog.g.sad.",
+     "qty": 2,
+     "total": 0.58,
+     "note": "",
+     "raw": "SAD.JOG.G.SAD."
+    },
+    {
+     "code": "",
+     "name": "Sad.jog.jagoda",
+     "qty": 2,
+     "total": 0.58,
+     "note": "",
+     "raw": "SAD.JOG.JAGODA"
+    },
+    {
+     "code": "",
+     "name": "Sad.jog.višnja",
+     "qty": 2,
+     "total": 0.58,
+     "note": "",
+     "raw": "SAD.JOG.VIŠNJA"
+    },
+    {
+     "code": "",
+     "name": "Pap. rum. kon.",
+     "qty": 1,
+     "total": 1.49,
+     "note": "",
+     "raw": "PAP. RUM. KON."
+    },
+    {
+     "code": "",
+     "name": "Vegeta",
+     "qty": 1,
+     "total": 3.99,
+     "note": "",
+     "raw": "VEGETA"
+    },
+    {
+     "code": "",
+     "name": "Listnato testo",
+     "qty": 1,
+     "total": 1.19,
+     "note": "",
+     "raw": "LISTNATO TESTO"
+    },
+    {
+     "code": "",
+     "name": "Kruh štruca bela",
+     "qty": 1,
+     "total": 1.29,
+     "note": "",
+     "raw": "KRUH ŠTRUCA BELA"
+    },
+    {
+     "code": "",
+     "name": "Mlečna čokolada",
+     "qty": 1,
+     "total": 0.99,
+     "note": "",
+     "raw": "MLEČNA ČOKOLADA"
+    },
+    {
+     "code": "",
+     "name": "Čok. z lešniki",
+     "qty": 1,
+     "total": 1.19,
+     "note": "",
+     "raw": "ČOK. Z LEŠNIKI"
+    },
+    {
+     "code": "",
+     "name": "Poln. pecivo",
+     "qty": 1,
+     "total": 1.09,
+     "note": "",
+     "raw": "POLN. PECIVO"
+    },
+    {
+     "code": "",
+     "name": "Marelice",
+     "qty": 0.808,
+     "total": 0.76,
+     "note": "0,808 kg × 0,94 €/kg",
+     "raw": "MARELICE"
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-09-03",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-09-03",
+   "total": 29.9,
+   "items": [
+    {
+     "code": "",
+     "name": "Meden. s posipom",
+     "qty": 2,
+     "total": 1.98,
+     "note": "",
+     "raw": "MEDEN. S POSIPOM"
+    },
+    {
+     "code": "",
+     "name": "Čips",
+     "qty": 1,
+     "total": 1.47,
+     "note": "",
+     "raw": "ČIPS"
+    },
+    {
+     "code": "",
+     "name": "Krekerji slani",
+     "qty": 1,
+     "total": 0.49,
+     "note": "",
+     "raw": "KREKERJI SLANI"
+    },
+    {
+     "code": "",
+     "name": "Poln. pecivo",
+     "qty": 2,
+     "total": 2.18,
+     "note": "",
+     "raw": "POLN. PECIVO"
+    },
+    {
+     "code": "",
+     "name": "Cvetlične čebulic",
+     "qty": 1,
+     "total": 1.99,
+     "note": "",
+     "raw": "CVETLIČNE ČEBULIC"
+    },
+    {
+     "code": "",
+     "name": "Kristalni sladkor",
+     "qty": 2,
+     "total": 1.78,
+     "note": "",
+     "raw": "KRISTALNI SLADKOR"
+    },
+    {
+     "code": "",
+     "name": "Cvet. čebulice",
+     "qty": 1,
+     "total": 1.99,
+     "note": "",
+     "raw": "CVET. ČEBULICE"
+    },
+    {
+     "code": "",
+     "name": "Čok. z lešniki",
+     "qty": 2,
+     "total": 2.38,
+     "note": "",
+     "raw": "ČOK. Z LEŠNIKI"
+    },
+    {
+     "code": "",
+     "name": "Čok.z drob.l",
+     "qty": 3,
+     "total": 2.55,
+     "note": "",
+     "raw": "ČOK.Z DROB.L"
+    },
+    {
+     "code": "",
+     "name": "Bela čokolada",
+     "qty": 2,
+     "total": 1.58,
+     "note": "",
+     "raw": "BELA ČOKOLADA"
+    },
+    {
+     "code": "",
+     "name": "Sadno-ž.rezina",
+     "qty": 2,
+     "total": 1.58,
+     "note": "",
+     "raw": "SADNO-Ž.REZINA"
+    },
+    {
+     "code": "",
+     "name": "Vafelj rolice van",
+     "qty": 1,
+     "total": 1.69,
+     "note": "",
+     "raw": "VAFELJ ROLICE VAN"
+    },
+    {
+     "code": "",
+     "name": "Čoko.vaf.rolice",
+     "qty": 1,
+     "total": 1.35,
+     "note": "",
+     "raw": "ČOKO.VAF.ROLICE"
+    },
+    {
+     "code": "",
+     "name": "Teran elite",
+     "qty": 1,
+     "total": 6.89,
+     "note": "",
+     "raw": "TERAN ELITE"
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-09-22",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-09-22",
+   "total": 23.84,
+   "items": [
+    {
+     "code": "",
+     "name": "Nakup. vrečka pap.",
+     "qty": 1,
+     "total": 0.23,
+     "note": "",
+     "raw": "NAKUP. VREČKA PAP."
+    },
+    {
+     "code": "",
+     "name": "Nektarine",
+     "qty": 1,
+     "total": 1.99,
+     "note": "",
+     "raw": "NEKTARINE"
+    },
+    {
+     "code": "",
+     "name": "Hruške nepakirane",
+     "qty": 0.73,
+     "total": 1.82,
+     "note": "0,730 kg × 2,49 €/kg",
+     "raw": "HRUŠKE NEPAKIRANE"
+    },
+    {
+     "code": "",
+     "name": "Granatno jabolko",
+     "qty": 2,
+     "total": 1.78,
+     "note": "Lidl Plus popust −0,40 ×2",
+     "raw": "GRANATNO JABOLKO"
+    },
+    {
+     "code": "",
+     "name": "Pinky donut",
+     "qty": 1,
+     "total": 0.49,
+     "note": "",
+     "raw": "PINKY DONUT"
+    },
+    {
+     "code": "",
+     "name": "Banane",
+     "qty": 1.13,
+     "total": 1.57,
+     "note": "1,130 kg × 1,39 €/kg",
+     "raw": "BANANE"
+    },
+    {
+     "code": "",
+     "name": "Čok. kinder",
+     "qty": 1,
+     "total": 1.19,
+     "note": "",
+     "raw": "ČOK. KINDER"
+    },
+    {
+     "code": "",
+     "name": "Meš. oreš&suh. sa",
+     "qty": 1,
+     "total": 1.89,
+     "note": "",
+     "raw": "MEŠ. OREŠ&SUH. SA"
+    },
+    {
+     "code": "",
+     "name": "P.z. toast",
+     "qty": 1,
+     "total": 1.25,
+     "note": "",
+     "raw": "P.Z. TOAST"
+    },
+    {
+     "code": "",
+     "name": "Kremni jogurt",
+     "qty": 6,
+     "total": 4.74,
+     "note": "",
+     "raw": "KREMNI JOGURT"
+    },
+    {
+     "code": "",
+     "name": "Bio jog. jagoda",
+     "qty": 1,
+     "total": 0.59,
+     "note": "",
+     "raw": "BIO JOG. JAGODA"
+    },
+    {
+     "code": "",
+     "name": "Sadno-ž.rezina",
+     "qty": 4,
+     "total": 3.16,
+     "note": "",
+     "raw": "SADNO-Ž.REZINA"
+    },
+    {
+     "code": "",
+     "name": "Lahki nav.tek.jog",
+     "qty": 1,
+     "total": 0.84,
+     "note": "",
+     "raw": "LAHKI NAV.TEK.JOG"
+    },
+    {
+     "code": "",
+     "name": "Jajca h.reja",
+     "qty": 1,
+     "total": 2.3,
+     "note": "",
+     "raw": "JAJCA H.REJA"
+    }
+   ]
+  },
+  {
+   "id": "spar-2026-09-24",
+   "store": "Interspar",
+   "address": "Rakuševa ulica 1, 1000 Ljubljana",
+   "date": "2026-09-24",
+   "total": 21.35,
+   "items": [
+    {
+     "code": "",
+     "name": "Sb mleko trajno 1,5%m",
+     "qty": 3,
+     "total": 2.37,
+     "note": "",
+     "raw": "SB MLEKO TRAJNO 1,5%M"
+    },
+    {
+     "code": "",
+     "name": "Vafelj knoppers 3x25g",
+     "qty": 1,
+     "total": 1.0,
+     "note": "Popust −0,18",
+     "raw": "VAFELJ KNOPPERS 3X25G"
+    },
+    {
+     "code": "",
+     "name": "Coca cola pl.0,25l",
+     "qty": 1,
+     "total": 0.99,
+     "note": "",
+     "raw": "COCA COLA PL.0,25L"
+    },
+    {
+     "code": "",
+     "name": "Rebra mlada goveja ik",
+     "qty": 2.044,
+     "total": 16.84,
+     "note": "2,044 kg × 10,99 €/kg; Popust −5,62",
+     "raw": "REBRA MLADA GOVEJA IK"
+    },
+    {
+     "code": "",
+     "name": "Vrečka ekspres",
+     "qty": 1,
+     "total": 0.15,
+     "note": "",
+     "raw": "VREČKA EKSPRES"
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-09-26",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-09-26",
+   "total": 40.05,
+   "items": [
+    {
+     "code": "",
+     "name": "Krompir nepakiran",
+     "qty": 1.488,
+     "total": 1.32,
+     "note": "1,488 kg × 0,89 €/kg",
+     "raw": "KROMPIR NEPAKIRAN"
+    },
+    {
+     "code": "",
+     "name": "Smetana za kuhanj",
+     "qty": 2,
+     "total": 3.28,
+     "note": "",
+     "raw": "SMETANA ZA KUHANJ"
+    },
+    {
+     "code": "",
+     "name": "Coca Cola 1,5 l",
+     "qty": 1,
+     "total": 1.67,
+     "note": "",
+     "raw": "COCA COLA"
+    },
+    {
+     "code": "",
+     "name": "Fanta orange",
+     "qty": 1,
+     "total": 1.95,
+     "note": "",
+     "raw": "FANTA ORANGE"
+    },
+    {
+     "code": "",
+     "name": "Breskov nektar",
+     "qty": 1,
+     "total": 1.09,
+     "note": "",
+     "raw": "BRESKOV NEKTAR"
+    },
+    {
+     "code": "",
+     "name": "Pecilni prašek",
+     "qty": 1,
+     "total": 0.45,
+     "note": "",
+     "raw": "PECILNI PRAŠEK"
+    },
+    {
+     "code": "",
+     "name": "Torta",
+     "qty": 1,
+     "total": 6.59,
+     "note": "",
+     "raw": "TORTA"
+    },
+    {
+     "code": "",
+     "name": "Haribo bonboni",
+     "qty": 1,
+     "total": 1.05,
+     "note": "",
+     "raw": "HARIBO BONBONI"
+    },
+    {
+     "code": "",
+     "name": "Čokol banane",
+     "qty": 1,
+     "total": 2.49,
+     "note": "",
+     "raw": "ČOKOL BANANE"
+    },
+    {
+     "code": "",
+     "name": "Maoam bonboni",
+     "qty": 1,
+     "total": 0.69,
+     "note": "",
+     "raw": "MAOAM BONBONI"
+    },
+    {
+     "code": "",
+     "name": "Č.jaj.kinder joy",
+     "qty": 2,
+     "total": 3.38,
+     "note": "",
+     "raw": "Č.JAJ.KINDER JOY"
+    },
+    {
+     "code": "",
+     "name": "Pinky donut",
+     "qty": 1,
+     "total": 0.49,
+     "note": "",
+     "raw": "PINKY DONUT"
+    },
+    {
+     "code": "",
+     "name": "Pišč. prsni file",
+     "qty": 1.255,
+     "total": 7.52,
+     "note": "1,255 kg × 5,99 €/kg",
+     "raw": "PIŠČ. PRSNI FILE"
+    },
+    {
+     "code": "",
+     "name": "Pišč. prsni file",
+     "qty": 0.992,
+     "total": 5.94,
+     "note": "0,992 kg × 5,99 €/kg",
+     "raw": "PIŠČ. PRSNI FILE"
+    },
+    {
+     "code": "",
+     "name": "Kokošja pašteta",
+     "qty": 1,
+     "total": 0.85,
+     "note": "",
+     "raw": "KOKOŠJA PAŠTETA"
+    },
+    {
+     "code": "",
+     "name": "Kruh štruca bela",
+     "qty": 1,
+     "total": 1.29,
+     "note": "",
+     "raw": "KRUH ŠTRUCA BELA"
+    }
+   ]
+  },
+  {
+   "id": "spar-2026-09-28",
+   "store": "Interspar",
+   "address": "Jamova cesta 105, 1000 Ljubljana",
+   "date": "2026-09-28",
+   "total": 18.81,
+   "items": [
+    {
+     "code": "",
+     "name": "S-budget toast 500g",
+     "qty": 1,
+     "total": 1.23,
+     "note": "",
+     "raw": "S-BUDGET TOAST 500G"
+    },
+    {
+     "code": "",
+     "name": "Sp krpa za okna zelen",
+     "qty": 1,
+     "total": 1.99,
+     "note": "",
+     "raw": "SP KRPA ZA OKNA ZELEN"
+    },
+    {
+     "code": "",
+     "name": "Zelje sveže",
+     "qty": 1.674,
+     "total": 2.16,
+     "note": "1,674 kg × 1,29 €/kg",
+     "raw": "ZELJE SVEŽE"
+    },
+    {
+     "code": "",
+     "name": "Čebula",
+     "qty": 1.584,
+     "total": 1.41,
+     "note": "1,584 kg × 0,89 €/kg",
+     "raw": "ČEBULA"
+    },
+    {
+     "code": "",
+     "name": "Kava zlatna džez.907g",
+     "qty": 1,
+     "total": 11.84,
+     "note": "Popust −3,95",
+     "raw": "KAVA ZLATNA DŽEZ.907G"
+    },
+    {
+     "code": "",
+     "name": "Bio vrečka s/z nepovr",
+     "qty": 1,
+     "total": 0.03,
+     "note": "",
+     "raw": "BIO VREČKA S/Z NEPOVR"
+    },
+    {
+     "code": "",
+     "name": "Vrečka ekspres",
+     "qty": 1,
+     "total": 0.15,
+     "note": "",
+     "raw": "VREČKA EKSPRES"
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-09-29",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-09-29",
+   "total": 47.21,
+   "items": [
+    {
+     "code": "",
+     "name": "Telečji vrat",
+     "qty": 2.488,
+     "total": 16.14,
+     "note": "2,488 kg × 12,99 €/kg; Popust 50% −16,18",
+     "raw": "TELEČJI VRAT"
+    },
+    {
+     "code": "",
+     "name": "Sveža jajca 18 kos",
+     "qty": 1,
+     "total": 4.09,
+     "note": "",
+     "raw": "SVEŽA JAJCA"
+    },
+    {
+     "code": "",
+     "name": "Jušne kroglice",
+     "qty": 1,
+     "total": 0.89,
+     "note": "",
+     "raw": "JUŠNE KROGLICE"
+    },
+    {
+     "code": "",
+     "name": "Pražena mleta kav",
+     "qty": 1,
+     "total": 4.29,
+     "note": "",
+     "raw": "PRAŽENA MLETA KAV"
+    },
+    {
+     "code": "",
+     "name": "Kokošja pašteta",
+     "qty": 3,
+     "total": 2.55,
+     "note": "",
+     "raw": "KOKOŠJA PAŠTETA"
+    },
+    {
+     "code": "",
+     "name": "Nakup. vrečka pap.",
+     "qty": 1,
+     "total": 0.23,
+     "note": "",
+     "raw": "NAKUP. VREČKA PAP."
+    },
+    {
+     "code": "",
+     "name": "Wc obešanka power",
+     "qty": 1,
+     "total": 5.99,
+     "note": "",
+     "raw": "WC OBEŠANKA POWER"
+    },
+    {
+     "code": "",
+     "name": "Kuhinjske brisače",
+     "qty": 1,
+     "total": 4.59,
+     "note": "",
+     "raw": "KUHINJSKE BRISAČE"
+    },
+    {
+     "code": "0516751",
+     "name": "M.majica č",
+     "qty": 1,
+     "total": 1.49,
+     "note": "",
+     "raw": "M.MAJICA Č\" \"0516751"
+    },
+    {
+     "code": "0514186",
+     "name": "M.majica m",
+     "qty": 1,
+     "total": 2.49,
+     "note": "",
+     "raw": "M.MAJICA M\" \"0514186"
+    },
+    {
+     "code": "0516751",
+     "name": "M.majica v",
+     "qty": 1,
+     "total": 1.49,
+     "note": "",
+     "raw": "M.MAJICA V\" \"0516751"
+    },
+    {
+     "code": "0510290",
+     "name": "Nogavice b",
+     "qty": 2,
+     "total": 1.98,
+     "note": "",
+     "raw": "NOGAVICE B\" \"0510290"
+    },
+    {
+     "code": "0510290",
+     "name": "Nogavice č",
+     "qty": 1,
+     "total": 0.99,
+     "note": "",
+     "raw": "NOGAVICE Č\" \"0510290"
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-10-01",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-10-01",
+   "total": 62.87,
+   "items": [
+    {
+     "code": "",
+     "name": "Mineralna voda",
+     "qty": 12,
+     "total": 2.4,
+     "note": "",
+     "raw": "MINERALNA VODA"
+    },
+    {
+     "code": "",
+     "name": "Nakup. vrečka pap.",
+     "qty": 1,
+     "total": 0.23,
+     "note": "",
+     "raw": "NAKUP. VREČKA PAP."
+    },
+    {
+     "code": "",
+     "name": "Rezine kumar",
+     "qty": 1,
+     "total": 1.59,
+     "note": "",
+     "raw": "REZINE KUMAR"
+    },
+    {
+     "code": "",
+     "name": "Mini piškoti",
+     "qty": 1,
+     "total": 1.59,
+     "note": "",
+     "raw": "MINI PIŠKOTI"
+    },
+    {
+     "code": "",
+     "name": "Argeta pašteta 14 kos",
+     "qty": 1,
+     "total": 14.99,
+     "note": "Pack of 14 pcs (Argeta)",
+     "raw": "KOKOŠJA PAŠTETA"
+    },
+    {
+     "code": "",
+     "name": "Paprika",
+     "qty": 1.442,
+     "total": 2.87,
+     "note": "1,442 kg × 1,99 €/kg"
+    },
+    {
+     "code": "",
+     "name": "Listnato testo",
+     "qty": 2,
+     "total": 2.38,
+     "note": "",
+     "raw": "LISTNATO TESTO"
+    },
+    {
+     "code": "",
+     "name": "Meš. oreš&suh. sa",
+     "qty": 1,
+     "total": 1.89,
+     "note": "",
+     "raw": "MEŠ. OREŠ&SUH. SA"
+    },
+    {
+     "code": "",
+     "name": "Dimljena skuta",
+     "qty": 1,
+     "total": 1.59,
+     "note": "Popust 20% −0,40",
+     "raw": "DIMLJENA SKUTA"
+    },
+    {
+     "code": "",
+     "name": "Čips",
+     "qty": 1,
+     "total": 1.47,
+     "note": "",
+     "raw": "ČIPS"
+    },
+    {
+     "code": "",
+     "name": "Bio mand. nap",
+     "qty": 1,
+     "total": 1.19,
+     "note": "",
+     "raw": "BIO MAND. NAP"
+    },
+    {
+     "code": "",
+     "name": "Olive polnj.",
+     "qty": 1,
+     "total": 2.69,
+     "note": "",
+     "raw": "OLIVE POLNJ."
+    },
+    {
+     "code": "",
+     "name": "Pasir. paradižnik",
+     "qty": 1,
+     "total": 1.05,
+     "note": "",
+     "raw": "PASIR. PARADIŽNIK"
+    },
+    {
+     "code": "",
+     "name": "Banane",
+     "qty": 0.89,
+     "total": 0.88,
+     "note": "0,890 kg × 0,99 €/kg",
+     "raw": "BANANE"
+    },
+    {
+     "code": "0464099",
+     "name": "Ž. pajkice",
+     "qty": 1,
+     "total": 1.99,
+     "note": "",
+     "raw": "Ž. PAJKICE\" \"0464099"
+    },
+    {
+     "code": "",
+     "name": "Česnek",
+     "qty": 1,
+     "total": 1.69,
+     "note": "",
+     "raw": "ČESNEK"
+    },
+    {
+     "code": "0479400",
+     "name": "Ž.pajkice",
+     "qty": 1,
+     "total": 1.24,
+     "note": "Popust 50% −1,25",
+     "raw": "Ž.PAJKICE \" \"0479400"
+    },
+    {
+     "code": "",
+     "name": "Paprika rumena",
+     "qty": 0.682,
+     "total": 1.36,
+     "note": "0,682 kg × 1,99 €/kg",
+     "raw": "PAPRIKA RUMENA"
+    },
+    {
+     "code": "0523533",
+     "name": "Otr.hlače1",
+     "qty": 1,
+     "total": 4.99,
+     "note": "",
+     "raw": "OTR.HLAČE1\" \"0523533"
+    },
+    {
+     "code": "0523526",
+     "name": "Otr.nogavi",
+     "qty": 1,
+     "total": 3.49,
+     "note": "",
+     "raw": "OTR.NOGAVI\" \"0523526"
+    },
+    {
+     "code": "0495572",
+     "name": "F.boksaric",
+     "qty": 1,
+     "total": 3.49,
+     "note": "",
+     "raw": "F.BOKSARIC\" \"0495572"
+    },
+    {
+     "code": "",
+     "name": "Masleni rogljiček",
+     "qty": 2,
+     "total": 0.84,
+     "note": "",
+     "raw": "MASLENI ROGLJIČEK"
+    },
+    {
+     "code": "",
+     "name": "Rogljiček s pistacij",
+     "qty": 1,
+     "total": 0.69,
+     "note": "",
+     "raw": "ROGLJIČEK S PISTACIJ"
+    },
+    {
+     "code": "",
+     "name": "Pinky donut",
+     "qty": 1,
+     "total": 0.49,
+     "note": "",
+     "raw": "PINKY DONUT"
+    },
+    {
+     "code": "",
+     "name": "Kocke za juho",
+     "qty": 1,
+     "total": 2.99,
+     "note": "",
+     "raw": "KOCKE ZA JUHO"
+    },
+    {
+     "code": "",
+     "name": "Vanilin sladkor",
+     "qty": 1,
+     "total": 1.25,
+     "note": "",
+     "raw": "VANILIN SLADKOR"
+    },
+    {
+     "code": "",
+     "name": "Indijski oreščki",
+     "qty": 1,
+     "total": 1.55,
+     "note": "",
+     "raw": "INDIJSKI OREŠČKI"
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-10-07",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-10-07",
+   "total": 33.72,
+   "items": [
+    {
+     "code": "",
+     "name": "Tiramisu",
+     "qty": 1,
+     "total": 1.83,
+     "note": "Popust 20% −0,46",
+     "raw": "TIRAMISU"
+    },
+    {
+     "code": "",
+     "name": "Sendvič",
+     "qty": 1,
+     "total": 1.99,
+     "note": "",
+     "raw": "SENDVIČ"
+    },
+    {
+     "code": "",
+     "name": "Krhki keksi",
+     "qty": 1,
+     "total": 2.29,
+     "note": "",
+     "raw": "KRHKI KEKSI"
+    },
+    {
+     "code": "",
+     "name": "Mortadela",
+     "qty": 1,
+     "total": 1.49,
+     "note": "",
+     "raw": "MORTADELA"
+    },
+    {
+     "code": "",
+     "name": "Coca Cola 1 l",
+     "qty": 2,
+     "total": 2.18,
+     "note": "",
+     "raw": "COCA COLA"
+    },
+    {
+     "code": "",
+     "name": "Čips",
+     "qty": 1,
+     "total": 1.47,
+     "note": "",
+     "raw": "ČIPS"
+    },
+    {
+     "code": "",
+     "name": "Mlečni riž",
+     "qty": 2,
+     "total": 1.16,
+     "note": "",
+     "raw": "MLEČNI RIŽ"
+    },
+    {
+     "code": "",
+     "name": "Jaffa keksi",
+     "qty": 1,
+     "total": 2.49,
+     "note": "",
+     "raw": "JAFFA KEKSI"
+    },
+    {
+     "code": "",
+     "name": "Energijski napite",
+     "qty": 2,
+     "total": 0.98,
+     "note": "",
+     "raw": "ENERGIJSKI NAPITE"
+    },
+    {
+     "code": "",
+     "name": "Letno čistilo",
+     "qty": 1,
+     "total": 2.39,
+     "note": "",
+     "raw": "LETNO ČISTILO"
+    },
+    {
+     "code": "",
+     "name": "Kreolske samose",
+     "qty": 1,
+     "total": 1.59,
+     "note": "Popust 20% −0,40",
+     "raw": "KREOLSKE SAMOSE"
+    },
+    {
+     "code": "",
+     "name": "Banane",
+     "qty": 0.672,
+     "total": 0.93,
+     "note": "0,672 kg × 1,39 €/kg",
+     "raw": "BANANE"
+    },
+    {
+     "code": "",
+     "name": "Oglat.salama",
+     "qty": 1,
+     "total": 1.79,
+     "note": "",
+     "raw": "OGLAT.SALAMA"
+    },
+    {
+     "code": "",
+     "name": "Haribo bonboni",
+     "qty": 1,
+     "total": 1.05,
+     "note": "",
+     "raw": "HARIBO BONBONI"
+    },
+    {
+     "code": "",
+     "name": "Humus",
+     "qty": 1,
+     "total": 0.63,
+     "note": "Popust 20% −0,16",
+     "raw": "HUMUS"
+    },
+    {
+     "code": "",
+     "name": "Sadno-ž.rezina",
+     "qty": 2,
+     "total": 1.58,
+     "note": "",
+     "raw": "SADNO-Ž.REZINA"
+    },
+    {
+     "code": "",
+     "name": "Žvečljivi bonboni",
+     "qty": 1,
+     "total": 0.69,
+     "note": "",
+     "raw": "ŽVEČLJIVI BONBONI"
+    },
+    {
+     "code": "",
+     "name": "Mandarine",
+     "qty": 0.874,
+     "total": 1.25,
+     "note": "0,874 kg × 1,43 €/kg",
+     "raw": "MANDARINE"
+    },
+    {
+     "code": "",
+     "name": "Mineralna voda",
+     "qty": 1,
+     "total": 0.2,
+     "note": "",
+     "raw": "MINERALNA VODA"
+    },
+    {
+     "code": "",
+     "name": "Čokoladni smutiji",
+     "qty": 1,
+     "total": 2.39,
+     "note": "",
+     "raw": "ČOKOLADNI SMUTIJI"
+    },
+    {
+     "code": "",
+     "name": "Kajzerica",
+     "qty": 2,
+     "total": 0.42,
+     "note": "",
+     "raw": "KAJZERICA"
+    },
+    {
+     "code": "",
+     "name": "Kisla smetana 18%",
+     "qty": 1,
+     "total": 1.39,
+     "note": "",
+     "raw": "KISLA SMETANA 18%"
+    },
+    {
+     "code": "",
+     "name": "Kefir",
+     "qty": 1,
+     "total": 0.55,
+     "note": "",
+     "raw": "KEFIR"
+    },
+    {
+     "code": "",
+     "name": "Limone",
+     "qty": 1,
+     "total": 0.99,
+     "note": "Lidl Plus popust −0,50",
+     "raw": "LIMONE"
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-10-10",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-10-10",
+   "total": 12.11,
+   "items": [
+    {
+     "code": "",
+     "name": "Kisl.smet.20%",
+     "qty": 1,
+     "total": 1.29,
+     "note": "",
+     "raw": "KISL.SMET.20%"
+    },
+    {
+     "code": "",
+     "name": "Mini zagr. rezina",
+     "qty": 1,
+     "total": 2.69,
+     "note": "",
+     "raw": "MINI ZAGR. REZINA"
+    },
+    {
+     "code": "",
+     "name": "Trdi sir 12m zorj",
+     "qty": 1,
+     "total": 2.69,
+     "note": "",
+     "raw": "TRDI SIR 12M ZORJ"
+    },
+    {
+     "code": "",
+     "name": "Sir edamec",
+     "qty": 1,
+     "total": 1.99,
+     "note": "",
+     "raw": "SIR EDAMEC"
+    },
+    {
+     "code": "",
+     "name": "Paradiž.v olju",
+     "qty": 1,
+     "total": 1.29,
+     "note": "",
+     "raw": "PARADIŽ.V OLJU"
+    },
+    {
+     "code": "",
+     "name": "Coca Cola 1 l",
+     "qty": 1,
+     "total": 1.09,
+     "note": "",
+     "raw": "COCA COLA"
+    },
+    {
+     "code": "",
+     "name": "Pokovka",
+     "qty": 1,
+     "total": 0.89,
+     "note": "",
+     "raw": "POKOVKA"
+    },
+    {
+     "code": "",
+     "name": "Mala nakup.vrečka",
+     "qty": 1,
+     "total": 0.18,
+     "note": "",
+     "raw": "MALA NAKUP.VREČKA"
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-10-27",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-10-27",
+   "total": 32.76,
+   "items": [
+    {
+     "code": "",
+     "name": "Čebula",
+     "qty": 1,
+     "total": 1.19,
+     "note": "",
+     "raw": "ČEBULA"
+    },
+    {
+     "code": "",
+     "name": "Smetana za kuhanj",
+     "qty": 2,
+     "total": 3.28,
+     "note": "",
+     "raw": "SMETANA ZA KUHANJ"
+    },
+    {
+     "code": "",
+     "name": "Kristalni sladkor",
+     "qty": 5,
+     "total": 4.45,
+     "note": "",
+     "raw": "KRISTALNI SLADKOR"
+    },
+    {
+     "code": "",
+     "name": "Kumare",
+     "qty": 1,
+     "total": 0.89,
+     "note": "",
+     "raw": "KUMARE"
+    },
+    {
+     "code": "",
+     "name": "Jušni rezanci",
+     "qty": 1,
+     "total": 1.49,
+     "note": "",
+     "raw": "JUŠNI REZANCI"
+    },
+    {
+     "code": "",
+     "name": "Granatno jabolko",
+     "qty": 2,
+     "total": 1.42,
+     "note": "",
+     "raw": "GRANATNO JABOLKO"
+    },
+    {
+     "code": "",
+     "name": "Jabol.rdeč.2",
+     "qty": 1,
+     "total": 1.79,
+     "note": "Lidl Plus popust −0,70",
+     "raw": "JABOL.RDEČ.2"
+    },
+    {
+     "code": "",
+     "name": "Krompir za pečenj",
+     "qty": 1,
+     "total": 2.79,
+     "note": "",
+     "raw": "KROMPIR ZA PEČENJ"
+    },
+    {
+     "code": "",
+     "name": "Mineralna voda",
+     "qty": 12,
+     "total": 2.4,
+     "note": "",
+     "raw": "MINERALNA VODA"
+    },
+    {
+     "code": "0500427",
+     "name": "Kom.z valj",
+     "qty": 1,
+     "total": 1.49,
+     "note": "",
+     "raw": "KOM.Z VALJ\" \"0500427"
+    },
+    {
+     "code": "0521601",
+     "name": "G3-ter.zaš",
+     "qty": 1,
+     "total": 3.49,
+     "note": "",
+     "raw": "G3-TER.ZAŠ\" \"0521601"
+    },
+    {
+     "code": "0516202",
+     "name": "Moške nogavice",
+     "qty": 1,
+     "total": 3.99,
+     "note": "",
+     "raw": "M.NOGAVICE\" \"0516202"
+    },
+    {
+     "code": "",
+     "name": "Sveža jajca 18 kos",
+     "qty": 1,
+     "total": 4.09,
+     "note": "",
+     "raw": "SVEŽA JAJCA"
+    }
+   ]
+  },
+  {
+   "id": "spar-2026-10-27",
+   "store": "Interspar",
+   "address": "Rakuševa ulica 1, 1000 Ljubljana",
+   "date": "2026-10-27",
+   "total": 41.96,
+   "items": [
+    {
+     "code": "",
+     "name": "Pikado 45cm 1/1 35517",
+     "qty": 1,
+     "total": 7.0,
+     "note": "",
+     "raw": "PIKADO 45CM 1/1 35517"
+    },
+    {
+     "code": "",
+     "name": "Mehčalec ornel 1,6l",
+     "qty": 2,
+     "total": 6.96,
+     "note": "Popust −4,01 ×2",
+     "raw": "MEHČALEC ORNEL 1,6L"
+    },
+    {
+     "code": "",
+     "name": "Rebra mlada goveja ik",
+     "qty": 2.864,
+     "total": 24.32,
+     "note": "2,864 kg × 10,99 €/kg; Popust −7,16",
+     "raw": "REBRA MLADA GOVEJA IK"
+    },
+    {
+     "code": "",
+     "name": "Frizbi summer 27 cm",
+     "qty": 1,
+     "total": 1.0,
+     "note": "",
+     "raw": "FRIZBI SUMMER 27 CM"
+    },
+    {
+     "code": "",
+     "name": "Mango",
+     "qty": 0.896,
+     "total": 2.68,
+     "note": "0,896 kg × 2,99 €/kg",
+     "raw": "MANGO"
+    }
+   ]
+  },
+  {
+   "id": "spar-2026-10-29",
+   "store": "Spar",
+   "address": "C. komandanta Staneta 4, 1215 Medvode",
+   "date": "2026-10-29",
+   "total": 4.52,
+   "items": [
+    {
+     "code": "",
+     "name": "Čaj met.teekanne 30g",
+     "qty": 1,
+     "total": 1.69,
+     "note": "",
+     "raw": "ČAJ MET.TEEKANNE 30G"
+    },
+    {
+     "code": "",
+     "name": "Sir mozzarella 200g",
+     "qty": 1,
+     "total": 1.39,
+     "note": "Popust −1,40",
+     "raw": "SIR MOZZARELLA 200G"
+    },
+    {
+     "code": "",
+     "name": "Sp testo za piz.500g",
+     "qty": 1,
+     "total": 1.29,
+     "note": "Popust −1,30",
+     "raw": "SP TESTO ZA PIZ.500G"
+    },
+    {
+     "code": "",
+     "name": "Vrečka ekspres",
+     "qty": 1,
+     "total": 0.15,
+     "note": "",
+     "raw": "VREČKA EKSPRES"
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-11-09",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-11-09",
+   "total": 44.75,
+   "items": [
+    {
+     "code": "",
+     "name": "Mleko 3,5%",
+     "qty": 2,
+     "total": 1.78,
+     "note": "",
+     "raw": "MLEKO 3,5%"
+    },
+    {
+     "code": "",
+     "name": "Sveža jajca 18 kos",
+     "qty": 1,
+     "total": 3.27,
+     "note": "Probably discounted from 4.09 (18-pack)",
+     "raw": "SVEŽA JAJCA"
+    },
+    {
+     "code": "",
+     "name": "Bio Chia",
+     "qty": 1,
+     "total": 2.39,
+     "note": ""
+    },
+    {
+     "code": "",
+     "name": "Pražena mleta kav",
+     "qty": 1,
+     "total": 4.19,
+     "note": "",
+     "raw": "PRAŽENA MLETA KAV"
+    },
+    {
+     "code": "",
+     "name": "Mešano grozdje",
+     "qty": 1,
+     "total": 2.29,
+     "note": "",
+     "raw": "MEŠANO GROZDJE"
+    },
+    {
+     "code": "",
+     "name": "Jog.na gr.nač",
+     "qty": 1,
+     "total": 1.49,
+     "note": "",
+     "raw": "JOG.NA GR.NAČ"
+    },
+    {
+     "code": "",
+     "name": "Mlečni riž",
+     "qty": 1,
+     "total": 0.58,
+     "note": "",
+     "raw": "MLEČNI RIŽ"
+    },
+    {
+     "code": "",
+     "name": "Meš. oreš&suh. sa",
+     "qty": 1,
+     "total": 1.89,
+     "note": "",
+     "raw": "MEŠ. OREŠ&SUH. SA"
+    },
+    {
+     "code": "",
+     "name": "Čok. ploščice",
+     "qty": 1,
+     "total": 1.85,
+     "note": "",
+     "raw": "ČOK. PLOŠČICE"
+    },
+    {
+     "code": "",
+     "name": "Kinder jajček",
+     "qty": 1,
+     "total": 1.59,
+     "note": "",
+     "raw": "KINDER JAJČEK"
+    },
+    {
+     "code": "",
+     "name": "Avokado",
+     "qty": 1,
+     "total": 0.89,
+     "note": "Lidl Plus popust −0,40",
+     "raw": "AVOKADO"
+    },
+    {
+     "code": "",
+     "name": "Puding vanilija",
+     "qty": 4,
+     "total": 1.96,
+     "note": "",
+     "raw": "PUDING VANILIJA"
+    },
+    {
+     "code": "",
+     "name": "Meš.suho sadje",
+     "qty": 1,
+     "total": 1.49,
+     "note": "",
+     "raw": "MEŠ.SUHO SADJE"
+    },
+    {
+     "code": "",
+     "name": "Meš. oreš.m/s20",
+     "qty": 1,
+     "total": 2.19,
+     "note": "",
+     "raw": "MEŠ. OREŠ.M/S20"
+    },
+    {
+     "code": "",
+     "name": "Pšenična štručka",
+     "qty": 4,
+     "total": 1.0,
+     "note": "",
+     "raw": "PŠENIČNA ŠTRUČKA"
+    },
+    {
+     "code": "",
+     "name": "Sadno-ž.rezina",
+     "qty": 3,
+     "total": 2.37,
+     "note": "",
+     "raw": "SADNO-Ž.REZINA"
+    },
+    {
+     "code": "",
+     "name": "Indijski oreščki",
+     "qty": 1,
+     "total": 1.55,
+     "note": "",
+     "raw": "INDIJSKI OREŠČKI"
+    },
+    {
+     "code": "",
+     "name": "Rogljiček s pistacij",
+     "qty": 3,
+     "total": 2.07,
+     "note": "",
+     "raw": "ROGLJIČEK S PISTACIJ"
+    },
+    {
+     "code": "",
+     "name": "Bio mand. nap",
+     "qty": 1,
+     "total": 0.99,
+     "note": "",
+     "raw": "BIO MAND. NAP"
+    },
+    {
+     "code": "",
+     "name": "Mini krof čokolada",
+     "qty": 2,
+     "total": 0.78,
+     "note": "",
+     "raw": "MINI KROF ČOKOLADA"
+    },
+    {
+     "code": "",
+     "name": "Mini krof",
+     "qty": 2,
+     "total": 0.78,
+     "note": "",
+     "raw": "MINI KROF"
+    },
+    {
+     "code": "",
+     "name": "Ind.oreš-brus.",
+     "qty": 1,
+     "total": 2.25,
+     "note": "",
+     "raw": "IND.OREŠ-BRUS."
+    },
+    {
+     "code": "",
+     "name": "Sirni namaz natur",
+     "qty": 1,
+     "total": 1.14,
+     "note": "",
+     "raw": "SIRNI NAMAZ NATUR"
+    },
+    {
+     "code": "",
+     "name": "Čokol. schogetten",
+     "qty": 1,
+     "total": 1.59,
+     "note": "",
+     "raw": "ČOKOL. SCHOGETTEN"
+    },
+    {
+     "code": "",
+     "name": "Čokolada schoget.",
+     "qty": 1,
+     "total": 1.59,
+     "note": "",
+     "raw": "ČOKOLADA SCHOGET."
+    },
+    {
+     "code": "",
+     "name": "Frutab. marelica",
+     "qty": 1,
+     "total": 0.79,
+     "note": "",
+     "raw": "FRUTAB. MARELICA"
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-11-10",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-11-10",
+   "total": 8.07,
+   "items": [
+    {
+     "code": "",
+     "name": "Kivi zlati",
+     "qty": 2,
+     "total": 0.98,
+     "note": "",
+     "raw": "KIVI ZLATI"
+    },
+    {
+     "code": "",
+     "name": "Bavarsko maslo",
+     "qty": 2,
+     "total": 2.68,
+     "note": "",
+     "raw": "BAVARSKO MASLO"
+    },
+    {
+     "code": "",
+     "name": "Jogurt 1,3%",
+     "qty": 1,
+     "total": 1.34,
+     "note": "",
+     "raw": "JOGURT 1,3%"
+    },
+    {
+     "code": "",
+     "name": "Skuta z zelišči",
+     "qty": 1,
+     "total": 0.99,
+     "note": "",
+     "raw": "SKUTA Z ZELIŠČI"
+    },
+    {
+     "code": "",
+     "name": "Kruh štruca bela",
+     "qty": 1,
+     "total": 1.29,
+     "note": "",
+     "raw": "KRUH ŠTRUCA BELA"
+    },
+    {
+     "code": "",
+     "name": "Sirova štručka",
+     "qty": 1,
+     "total": 0.59,
+     "note": "",
+     "raw": "SIROVA ŠTRUČKA"
+    },
+    {
+     "code": "",
+     "name": "Srednja nakup.vrečka",
+     "qty": 1,
+     "total": 0.2,
+     "note": "",
+     "raw": "SREDNJA NAKUP.VREČKA"
+    }
+   ]
+  },
+  {
+   "id": "spar-2026-11-18",
+   "store": "Interspar",
+   "address": "Rakuševa ulica 1, 1000 Ljubljana",
+   "date": "2026-11-18",
+   "total": 9.38,
+   "items": [
+    {
+     "code": "",
+     "name": "Ponev 24cm forged mmd",
+     "qty": 1,
+     "total": 7.99,
+     "note": "Popust −12,00",
+     "raw": "PONEV 24CM FORGED MMD"
+    },
+    {
+     "code": "",
+     "name": "Spar solata ledenka k",
+     "qty": 1,
+     "total": 1.19,
+     "note": "Popust −0,50",
+     "raw": "SPAR SOLATA LEDENKA K"
+    },
+    {
+     "code": "",
+     "name": "Vrečka ekspres",
+     "qty": 1,
+     "total": 0.2,
+     "note": "",
+     "raw": "VREČKA EKSPRES"
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-11-21",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-11-21",
+   "total": 9.68,
+   "items": [
+    {
+     "code": "",
+     "name": "Kisl.smet.20%",
+     "qty": 1,
+     "total": 1.29,
+     "note": "",
+     "raw": "KISL.SMET.20%"
+    },
+    {
+     "code": "",
+     "name": "Mini mozzarella",
+     "qty": 1,
+     "total": 1.09,
+     "note": "",
+     "raw": "MINI MOZZARELLA"
+    },
+    {
+     "code": "",
+     "name": "Koruza v zrnju",
+     "qty": 1,
+     "total": 1.39,
+     "note": "",
+     "raw": "KORUZA V ZRNJU"
+    },
+    {
+     "code": "",
+     "name": "Mineralna voda",
+     "qty": 1,
+     "total": 0.2,
+     "note": "",
+     "raw": "MINERALNA VODA"
+    },
+    {
+     "code": "",
+     "name": "Tort. cheese",
+     "qty": 1,
+     "total": 0.99,
+     "note": "",
+     "raw": "TORT. CHEESE"
+    },
+    {
+     "code": "",
+     "name": "Prigrizek",
+     "qty": 1,
+     "total": 0.49,
+     "note": "",
+     "raw": "PRIGRIZEK"
+    },
+    {
+     "code": "",
+     "name": "Ovs.keksi z ml. č",
+     "qty": 1,
+     "total": 1.49,
+     "note": "",
+     "raw": "OVS.KEKSI Z ML. Č"
+    },
+    {
+     "code": "",
+     "name": "Bio r. vaflji",
+     "qty": 1,
+     "total": 1.39,
+     "note": "",
+     "raw": "BIO R. VAFLJI"
+    },
+    {
+     "code": "",
+     "name": "Masl.čok.keksi",
+     "qty": 1,
+     "total": 1.25,
+     "note": "",
+     "raw": "MASL.ČOK.KEKSI"
+    },
+    {
+     "code": "",
+     "name": "Nakup.vrečka",
+     "qty": 1,
+     "total": 0.1,
+     "note": "",
+     "raw": "NAKUP.VREČKA"
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-11-28",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-11-28",
+   "total": 47.22,
+   "items": [
+    {
+     "code": "",
+     "name": "Lepinja",
+     "qty": 2,
+     "total": 1.06,
+     "note": "",
+     "raw": "LEPINJA"
+    },
+    {
+     "code": "",
+     "name": "Goveje ml.meso",
+     "qty": 2,
+     "total": 8.98,
+     "note": "",
+     "raw": "GOVEJE ML.MESO"
+    },
+    {
+     "code": "",
+     "name": "Telečji kosi",
+     "qty": 2.667,
+     "total": 25.31,
+     "note": "2,667 kg × 9,49 €/kg",
+     "raw": "TELEČJI KOSI"
+    },
+    {
+     "code": "",
+     "name": "Banane",
+     "qty": 1.024,
+     "total": 1.22,
+     "note": "1,024 kg × 1,19 €/kg",
+     "raw": "BANANE"
+    },
+    {
+     "code": "",
+     "name": "Jajca izpod kamniški",
+     "qty": 2,
+     "total": 4.78,
+     "note": "",
+     "raw": "JAJCA IZPOD KAMNIŠKI"
+    },
+    {
+     "code": "",
+     "name": "Mešano grozdje",
+     "qty": 1,
+     "total": 1.89,
+     "note": "",
+     "raw": "MEŠANO GROZDJE"
+    },
+    {
+     "code": "",
+     "name": "Rdeča jabolka",
+     "qty": 1,
+     "total": 1.99,
+     "note": "",
+     "raw": "RDEČA JABOLKA"
+    },
+    {
+     "code": "",
+     "name": "Kruh s semeni",
+     "qty": 1,
+     "total": 1.99,
+     "note": "",
+     "raw": "KRUH S SEMENI"
+    }
+   ]
+  },
+  {
+   "id": "muller-2026-11-28",
+   "store": "Müller",
+   "address": "Jurckova cesta 223, Ljubljana",
+   "date": "2026-11-28",
+   "total": 8.49,
+   "items": [
+    {
+     "code": "",
+     "name": "Barvice castell jum",
+     "qty": 1,
+     "total": 8.49,
+     "note": "",
+     "raw": "BARVICE CASTELL JUM"
+    }
+   ]
+  },
+  {
+   "id": "hofer-2026-11-30",
+   "store": "Hofer",
+   "address": "Kranjska cesta 1, 1225 Lukovica",
+   "date": "2026-11-30",
+   "total": 46.33,
+   "items": [
+    {
+     "code": "310889",
+     "name": "Pusta skuta 1kg",
+     "qty": 4,
+     "total": 6.76,
+     "note": "Popust 50% −6,76"
+    },
+    {
+     "code": "166620",
+     "name": "Paradižnik 1kg",
+     "qty": 1,
+     "total": 2.49,
+     "note": ""
+    },
+    {
+     "code": "193905",
+     "name": "Pas.paradižnik700g",
+     "qty": 1,
+     "total": 1.05,
+     "note": ""
+    },
+    {
+     "code": "511918",
+     "name": "Delikat.kumar.670g",
+     "qty": 1,
+     "total": 1.25,
+     "note": ""
+    },
+    {
+     "code": "106968",
+     "name": "Kromp.pire 345g",
+     "qty": 1,
+     "total": 1.28,
+     "note": ""
+    },
+    {
+     "code": "310849",
+     "name": "Linške oči 400g",
+     "qty": 1,
+     "total": 2.19,
+     "note": ""
+    },
+    {
+     "code": "202687",
+     "name": "Cottage sir 200g",
+     "qty": 2,
+     "total": 1.48,
+     "note": ""
+    },
+    {
+     "code": "151829",
+     "name": "Mak/oreh pot.600g",
+     "qty": 1,
+     "total": 3.29,
+     "note": ""
+    },
+    {
+     "code": "522010",
+     "name": "Mlečni kruhki 480g",
+     "qty": 1,
+     "total": 1.99,
+     "note": ""
+    },
+    {
+     "code": "521541",
+     "name": "Jog.grš.nač.4x150g",
+     "qty": 1,
+     "total": 1.79,
+     "note": ""
+    },
+    {
+     "code": "631900",
+     "name": "Metuljčki 500g",
+     "qty": 1,
+     "total": 0.95,
+     "note": ""
+    },
+    {
+     "code": "669220",
+     "name": "Peresniki 500 g",
+     "qty": 1,
+     "total": 0.99,
+     "note": ""
+    },
+    {
+     "code": "644536",
+     "name": "Roglj. s pistacijo",
+     "qty": 3,
+     "total": 2.07,
+     "note": ""
+    },
+    {
+     "code": "510108",
+     "name": "Hurricorn 125 g",
+     "qty": 1,
+     "total": 1.29,
+     "note": ""
+    },
+    {
+     "code": "156292",
+     "name": "Kromp. palčke 125g",
+     "qty": 1,
+     "total": 0.77,
+     "note": ""
+    },
+    {
+     "code": "692818",
+     "name": "Detergent",
+     "qty": 1,
+     "total": 0.95,
+     "note": ""
+    },
+    {
+     "code": "310822",
+     "name": "Jajca hl.r. 10/1 L",
+     "qty": 1,
+     "total": 2.3,
+     "note": ""
+    },
+    {
+     "code": "626750",
+     "name": "Meš.oreš.in suh.sa",
+     "qty": 1,
+     "total": 2.42,
+     "note": ""
+    },
+    {
+     "code": "310584",
+     "name": "Palčke arašid.150g",
+     "qty": 1,
+     "total": 0.65,
+     "note": ""
+    },
+    {
+     "code": "154214",
+     "name": "Indijs.oreški 200g",
+     "qty": 1,
+     "total": 1.99,
+     "note": ""
+    },
+    {
+     "code": "108077",
+     "name": "Karamel.vaflji 80g",
+     "qty": 2,
+     "total": 1.3,
+     "note": ""
+    },
+    {
+     "code": "504905",
+     "name": "Koruza za pok.500g",
+     "qty": 1,
+     "total": 1.19,
+     "note": ""
+    },
+    {
+     "code": "157241",
+     "name": "Hrust.mix 300g",
+     "qty": 1,
+     "total": 0.99,
+     "note": ""
+    },
+    {
+     "code": "156489",
+     "name": "Indijski oreš.200g",
+     "qty": 1,
+     "total": 2.07,
+     "note": ""
+    },
+    {
+     "code": "745724",
+     "name": "čebula rumena 2kg",
+     "qty": 1,
+     "total": 1.89,
+     "note": ""
+    },
+    {
+     "code": "112058",
+     "name": "Sadna kaša 100g",
+     "qty": 2,
+     "total": 0.94,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-12-02",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-12-02",
+   "total": 5.14,
+   "items": [
+    {
+     "code": "",
+     "name": "Trajno mleko 3,5%",
+     "qty": 2,
+     "total": 1.86,
+     "note": "",
+     "raw": "TRAJNO MLEKO 3,5%"
+    },
+    {
+     "code": "",
+     "name": "Test.svedri",
+     "qty": 1,
+     "total": 1.99,
+     "note": "",
+     "raw": "TEST.SVEDRI"
+    },
+    {
+     "code": "",
+     "name": "Kruh štruca bela",
+     "qty": 1,
+     "total": 1.29,
+     "note": "",
+     "raw": "KRUH ŠTRUCA BELA"
+    }
+   ]
+  },
+  {
+   "id": "hofer-2026-12-03",
+   "store": "Hofer",
+   "address": "Kranjska cesta 1, 1225 Lukovica",
+   "date": "2026-12-03",
+   "total": 19.64,
+   "items": [
+    {
+     "code": "307561",
+     "name": "Papirnata vrečka",
+     "qty": 1,
+     "total": 0.18,
+     "note": ""
+    },
+    {
+     "code": "784689",
+     "name": "Gosp. pripomočki",
+     "qty": 2,
+     "total": 1.0,
+     "note": "Takojšnja unovčitev −1,00"
+    },
+    {
+     "code": "715390",
+     "name": "Gospodinjski pripo",
+     "qty": 1,
+     "total": 1.0,
+     "note": ""
+    },
+    {
+     "code": "749984",
+     "name": "749984-EA",
+     "qty": 2,
+     "total": 1.0,
+     "note": "Takojšnja unovčitev −1,00"
+    },
+    {
+     "code": "155741",
+     "name": "Čips v tulcu 175g",
+     "qty": 1,
+     "total": 1.47,
+     "note": ""
+    },
+    {
+     "code": "616902",
+     "name": "Vrečke z ročaj.25l",
+     "qty": 1,
+     "total": 0.79,
+     "note": ""
+    },
+    {
+     "code": "644536",
+     "name": "Roglj. s pistacijo",
+     "qty": 2,
+     "total": 1.38,
+     "note": ""
+    },
+    {
+     "code": "616728",
+     "name": "Vrečke 60/120l",
+     "qty": 1,
+     "total": 1.25,
+     "note": ""
+    },
+    {
+     "code": "108077",
+     "name": "Karamel.vaflji 80g",
+     "qty": 1,
+     "total": 0.65,
+     "note": ""
+    },
+    {
+     "code": "156489",
+     "name": "Indijski oreš.200g",
+     "qty": 1,
+     "total": 2.07,
+     "note": ""
+    },
+    {
+     "code": "636389",
+     "name": "Nougat bits 750 g",
+     "qty": 1,
+     "total": 2.99,
+     "note": ""
+    },
+    {
+     "code": "166716",
+     "name": "Ledenka za kos",
+     "qty": 1,
+     "total": 1.49,
+     "note": ""
+    },
+    {
+     "code": "157266",
+     "name": "Meš.ind./araš.200g",
+     "qty": 1,
+     "total": 1.79,
+     "note": ""
+    },
+    {
+     "code": "317703",
+     "name": "Bio sola.miks 125g",
+     "qty": 1,
+     "total": 0.79,
+     "note": "Popust 50% −0,80"
+    },
+    {
+     "code": "166655",
+     "name": "Rdeča paprika 500g",
+     "qty": 1,
+     "total": 1.79,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "merkur-2026-12-03",
+   "store": "Merkur",
+   "address": "Gerbičeva ulica 101, 1000 Ljubljana",
+   "date": "2026-12-03",
+   "total": 13.49,
+   "items": [
+    {
+     "code": "3831001900634",
+     "name": "Zunanja avtokozmetika Ullman čistilo za vet. steklo 5L Zimax -30°C z nalivko",
+     "qty": 1,
+     "total": 13.49,
+     "note": "",
+     "raw": "ZUNANJA AVTOKOZMETIKA ULLMAN ČISTILO ZA VET. STEKLO 5L ZIMAX -30°C Z NALIVKO"
+    }
+   ]
+  },
+  {
+   "id": "lidl-2026-12-04",
+   "store": "Lidl",
+   "address": "Pod lipami 1, 1218 Komenda",
+   "date": "2026-12-04",
+   "total": 15.81,
+   "items": [
+    {
+     "code": "",
+     "name": "Banane",
+     "qty": 0.966,
+     "total": 1.34,
+     "note": "0,966 kg × 1,39 €/kg",
+     "raw": "BANANE"
+    },
+    {
+     "code": "",
+     "name": "Coca Cola 1,5 l",
+     "qty": 1,
+     "total": 1.67,
+     "note": "",
+     "raw": "COCA COLA"
+    },
+    {
+     "code": "",
+     "name": "Čokol banane",
+     "qty": 1,
+     "total": 1.69,
+     "note": "Lidl Plus popust −0,80",
+     "raw": "ČOKOL BANANE"
+    },
+    {
+     "code": "",
+     "name": "Čok. kinder",
+     "qty": 1,
+     "total": 1.32,
+     "note": "Lidl Plus popust −0,57",
+     "raw": "ČOK. KINDER"
+    },
+    {
+     "code": "",
+     "name": "Č.jaj.kinder joy",
+     "qty": 1,
+     "total": 1.18,
+     "note": "Lidl Plus popust −0,51",
+     "raw": "Č.JAJ.KINDER JOY"
+    },
+    {
+     "code": "",
+     "name": "Ind.oreščki",
+     "qty": 1,
+     "total": 1.99,
+     "note": "Lidl Plus popust −0,50",
+     "raw": "IND.OREŠČKI"
+    },
+    {
+     "code": "",
+     "name": "Haribo bonboni",
+     "qty": 1,
+     "total": 1.05,
+     "note": "",
+     "raw": "HARIBO BONBONI"
+    },
+    {
+     "code": "",
+     "name": "Čokoladne zvezdic",
+     "qty": 1,
+     "total": 1.59,
+     "note": "",
+     "raw": "ČOKOLADNE ZVEZDIC"
+    },
+    {
+     "code": "",
+     "name": "Srednja nakup.vrečka",
+     "qty": 1,
+     "total": 0.2,
+     "note": "",
+     "raw": "SREDNJA NAKUP.VREČKA"
+    },
+    {
+     "code": "0521218",
+     "name": "Skrčne cev",
+     "qty": 1,
+     "total": 1.99,
+     "note": "",
+     "raw": "SKRČNE CEV\" \"0521218"
+    },
+    {
+     "code": "0521156",
+     "name": "Sekundno l",
+     "qty": 1,
+     "total": 1.79,
+     "note": "",
+     "raw": "SEKUNDNO L\" \"0521156"
+    }
+   ]
+  },
+  {
+   "id": "eurospin-2026-12-04",
+   "store": "Eurospin",
+   "address": "Pot Rdečega križa 61, 1000 Ljubljana",
+   "date": "2026-12-04",
+   "total": 7.66,
+   "items": [
+    {
+     "code": "",
+     "name": "Rogljiček pist. 80g",
+     "qty": 1,
+     "total": 0.65,
+     "note": "",
+     "raw": "ROGLJIČEK PIST. 80G"
+    },
+    {
+     "code": "",
+     "name": "Žepek jag.-van.95g",
+     "qty": 2,
+     "total": 1.18,
+     "note": "2 kos × 0,59 €",
+     "raw": "ŽEPEK JAG.-VAN.95G"
+    },
+    {
+     "code": "",
+     "name": "Fitness mix 150g",
+     "qty": 1,
+     "total": 1.99,
+     "note": "",
+     "raw": "FITNESS MIX 150G"
+    },
+    {
+     "code": "",
+     "name": "Goveje klobase vp",
+     "qty": 0.481,
+     "total": 3.84,
+     "note": "0,481 kg × 7,99 €/kg",
+     "raw": "GOVEJE KLOBASE VP"
+    }
+   ]
+  }
+ ]
+}
