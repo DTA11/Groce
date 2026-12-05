@@ -699,7 +699,8 @@ function parseValidity(t){const y0=new Date().getFullYear(),R=/(\d{1,2})\.\s?(\d
  const m=String(t).match(R);if(!m||+m[2]>12||+m[5]>12||+m[1]>31||+m[4]>31)return null;let y2=+(m[6]||m[3]||y0),y1=+(m[3]||y2);if(!m[3]&&+m[2]>+m[5])y1=y2-1;
  const f=(y,mo,d)=>`${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;return{from:f(y1,m[2],m[1]),to:f(y2,m[5],m[4])}}
 function detectStore(t){const U=String(t).toUpperCase().replace(/[_\-.\/]/g," ");const s=STORE_RX.find(s=>s[1].test(U));return s?s[0]:""}
-function makeODraft(pages,src){const text=pages.map(p=>p.text).join("\n"),items=pages.flatMap(p=>offersFromBoxes(p.B));
+function makeODraft(pages,src){const text=pages.map(p=>p.text).join("\n"),items=pages.flatMap(p=>offersFromBoxes(p.B));makeODraftItems(items,src,text)}
+function makeODraftItems(items,src,text){text=String(text||"");
  const v=parseValidity(src)||parseValidity(text.slice(0,4000))||{from:today(),to:iso(new Date(Date.now()+6*864e5))};
  const A=aggregate();items.forEach(o=>{const m=matchOffer(o,A);o.match=m?m.a.name:"";o.keep=true});items.sort((a,b)=>(!!b.match)-(!!a.match));
  odraft={store:detectStore(src+" "+text.slice(0,3000)),from:v.from,to:v.to,src:String(src).split("/").pop().slice(0,80),items};tab="offers";render()}
@@ -709,10 +710,24 @@ async function importLeafletFiles(files){try{const pages=[],imgs=[];let name="";
    if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)){ost("Opening PDF…");pages.push(...await pdfPages(await f.arrayBuffer()))}else imgs.push(f)}
   if(imgs.length)pages.push(...await imagePages(imgs));
   if(!pages.length)return ost("Nothing read.");makeODraft(pages,name)}catch(e){ost("⚠️ "+e.message)}}
-async function importLeafletUrl(url){if(!url)return;try{ost("Downloading leaflet…");const r=await fetch("/api/leaflet?url="+encodeURIComponent(url));
+async function importLeafletUrl(url){if(!url)return;try{
+  if(!/\.(pdf|jpe?g|png|webp)(\?|$)/i.test(url))return importLeafletPage(url);
+  ost("Downloading leaflet…");const r=await fetch("/api/leaflet?url="+encodeURIComponent(url));
   if(!r.ok){let m=r.status==404?"Leaflet download needs the Netlify function (deploy from GitHub). Download the PDF and use “PDF file” instead.":"";try{m=m||(await r.json()).error}catch(e){}throw new Error(m||"Download failed")}
   const buf=await r.arrayBuffer(),type=r.headers.get("content-type")||"";
   const pages=/pdf/.test(type)?await pdfPages(buf):await imagePages([new Blob([buf])]);makeODraft(pages,decodeURIComponent(url))}catch(e){ost("⚠️ "+e.message)}}
+/* online leaflet (a web page, not a PDF): the server looks for (1) offers embedded in the page, (2) a PDF link, (3) the leaflet page images */
+let pageChoice=null;
+async function importLeafletPage(url){ost("Reading the web page…");const r=await fetch("/api/leaflet?page="+encodeURIComponent(url));
+  if(!r.ok){let m=r.status==404?"Needs the Netlify function (deploy from GitHub).":"";try{m=m||(await r.json()).error}catch(e){}throw new Error(m||"Page not reachable")}
+  const d=await r.json();
+  if(d.offers&&d.offers.length>=5){ost(`${d.offers.length} offers found in the page – no scanning needed.`);return makeODraftItems(d.offers.map(o=>({name:o.name,price:o.price,reg:o.reg})),d.title+" "+url,d.title)}
+  if(d.pdfs&&d.pdfs.length==1)return importLeafletUrl(d.pdfs[0]);
+  if(d.pdfs&&d.pdfs.length>1){pageChoice=d;return render()}
+  if(d.images&&d.images.length){ost(`Downloading ${d.images.length} leaflet pages…`);const bl=[];
+   for(const u of d.images){try{const x=await fetch("/api/leaflet?url="+encodeURIComponent(u));if(x.ok)bl.push(new Blob([await x.arrayBuffer()]))}catch(e){}}
+   if(bl.length){const pages=await imagePages(bl);return makeODraft(pages,d.title+" "+url)}}
+  throw new Error("No leaflet found on that page. Open the leaflet, take screenshots of the pages and import them with “Screenshots / photos”.")}
 async function loadTusList(){ost("Looking for current Tuš leaflets…");try{const r=await fetch("/api/leaflet?list=tus");if(!r.ok)throw new Error(r.status==404?"Needs the Netlify function – deploy from GitHub first.":"Tuš site not reachable");tusList=await r.json();render()}catch(e){ost("⚠️ "+e.message)}}
 const wcache=new Map(),OSTOP=new Set(["tus","spar","hofer","lidl","mercator","eurospin","vec","vrst","super","cena","akcija","kos","kom","pak","izbrani","razlicni","razlicne"]);
 const wordsC=s=>{let w=wcache.get(s);if(!w){w=words(s).filter(x=>!OSTOP.has(x));wcache.set(s,w)}return w};
@@ -745,8 +760,8 @@ function vOffers(){if(odraft)return vOfferEdit();const A=aggregate(),act=activeO
  <div class="row">${LEAFLETS.map(([s,u])=>`<a class="btn s sm" style="text-decoration:none" href="${u}" target="_blank" rel="noopener">${s} ↗</a>`).join("")}</div>
  <div class="row" style="margin-top:10px"><button class="btn" onclick="$('#lfi').click()">📷 Screenshots / photos</button><button class="btn s" onclick="$('#lfp').click()">📄 PDF file</button><button class="btn s" onclick="loadTusList()">⚡ Latest Tuš</button></div>
  <input type="file" id="lfi" accept="image/*" multiple class="hide" onchange="importLeafletFiles([...this.files]);this.value=''"><input type="file" id="lfp" accept="application/pdf,.pdf" class="hide" onchange="importLeafletFiles([...this.files]);this.value=''">
- <div class="row" style="margin-top:8px"><input id="lurl" class="grow" placeholder="…or paste a leaflet PDF link (tus.si, mercator.si, spar.si…)"><button class="btn s sm" onclick="importLeafletUrl($('#lurl').value.trim())">Load</button></div>
- ${tusList?`<ul class="list">${tusList.map(t=>`<li><span class="grow" style="font-size:13px">${esc(t.title)}</span><button class="btn sm" onclick="importLeafletUrl('${esc(t.url)}')">Import</button></li>`).join("")||"<li class='mut'>None found</li>"}</ul>`:""}
+ <div class="row" style="margin-top:8px"><input id="lurl" class="grow" placeholder="…or paste a leaflet link – PDF or web page (lidl.si, spar.si, hofer.si, mercator.si…)"><button class="btn s sm" onclick="importLeafletUrl($('#lurl').value.trim())">Load</button></div>
+ ${pageChoice?`<ul class="list">${pageChoice.pdfs.map(u=>`<li><span class="grow" style="font-size:13px">${esc(decodeURIComponent(u.split("/").pop()).slice(0,60))}</span><button class="btn sm" onclick="pageChoice=null;importLeafletUrl('${esc(u)}')">Import</button></li>`).join("")}</ul>`:""}${tusList?`<ul class="list">${tusList.map(t=>`<li><span class="grow" style="font-size:13px">${esc(t.title)}</span><button class="btn sm" onclick="importLeafletUrl('${esc(t.url)}')">Import</button></li>`).join("")||"<li class='mut'>None found</li>"}</ul>`:""}
  <label class="mut" style="display:block;margin-top:8px"><input type="checkbox" style="width:auto" ${db.ocrAcc?"checked":""} onchange="db.ocrAcc=this.checked;save()"> Accurate mode (slower – for small print)</label><div id="ost" class="mut" style="margin-top:6px"></div></div>
  <div class="card"><h2>🔥 Deals on what you buy</h2>${deals.length?deals.map(x=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--b)"><div class="grow"><b>${esc(dn(x.a.name))}</b><br><span class="mut">${esc(x.o.store)}: ${esc(x.o.name)} · until ${x.o.to.split("-").reverse().slice(0,2).join(".")}</span></div><div class="r"><b>${eur(x.p)}${x.u}</b><br><span class="tag">−${Math.round(x.save*100)}%</span> <span class="mut">usual ${eur(x.m)}${x.u}</span></div><button class="btn s sm" onclick="addOfferToList('${x.o.id}')">＋🛒</button></div>`).join(""):`<p class="mut">${act.length?"No current offers beat what you usually pay.":"No leaflets imported yet."}</p>`}</div>
  <div class="card"><h2>Search current offers</h2><input id="oqs" placeholder="e.g. skuta, kava, olje…" value="${esc(oq)}" oninput="oq=this.value;render();const e=$('#oqs');e.focus();e.setSelectionRange(e.value.length,e.value.length)">
