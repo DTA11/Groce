@@ -788,7 +788,12 @@ async function loadScanned(){try{const r=await fetch("data/receipts.json",{cache
   [["Nakupovalna vrečka","Mala nakupovalna vrečka"],["Žvečljivi bonboni","Žvečljivi bonboni s ta"]].forEach(([x,y])=>{const p=K(x),q=K(y);if(p&&q)db.noMatch.push(p+"~"+q)})}
 db.asIs=[...new Set(d.receipts.flatMap(r=>r.items.map(i=>String(i.name).toLowerCase())))]; // names in the data file are final; learned corrections and merges are reset
  fixDb();save();render()}catch(e){}}
-importFromLink();render();refreshPending().then(()=>{if(pendingN&&tab=="scan")render()});loadScanned();
+/* Shipped categories and types (data/categories.json): filled once per version, only for products you have not set yourself */
+async function loadCats(){try{const r=await fetch("data/categories.json",{cache:"no-cache"});if(!r.ok)return;const d=await r.json();if(!d.byName||db.catVer===d.ver)return;
+ db.cats=db.cats||{};db.types=db.types||{};
+ db.receipts.forEach(rc=>rc.items.forEach(i=>{const m=d.byName[String(i.name).toLowerCase()];if(!m)return;const k=keyOf(i);if(db.cats[k]==null)db.cats[k]=m[0];if(m[1]&&db.types[k]==null)db.types[k]=m[1]}));
+ db.catVer=d.ver;save();render()}catch(e){}}
+importFromLink();render();refreshPending().then(()=>{if(pendingN&&tab=="scan")render()});loadScanned().then(loadCats);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
