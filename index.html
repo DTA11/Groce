@@ -670,17 +670,31 @@ function offersFromBoxes(B0){const B=splitBoxes(B0.filter(b=>b.s&&b.s.trim()));i
   if((name.match(/[A-Za-zČŠŽčšžĆćĐđ]/g)||[]).length<3)continue;
   out.push({name,price:q.p,reg:reg?reg.p:null})}
  const seen=new Set();return out.filter(o=>{const k=o.name.toLowerCase()+o.price;if(seen.has(k))return false;seen.add(k);return true})}
-async function ocrBoxes(canvas,onp){if(!window.Tesseract)throw new Error("OCR library not loaded – check internet");
- const r=await Tesseract.recognize(canvas,"slv",{logger:m=>{if(m.progress!=null&&onp)onp(m.progress)}});let W=r.data.words;
- if(!W||!W.length)W=(r.data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines.flatMap(l=>l.words)));
+/* ---- leaflet reading: OCR workers are created once and reused (was: a new worker per page), several pages are read at once,
+   "fast" mode renders smaller images, and a live counter with Stop lets you review what was found so far ---- */
+const OQ=()=>db.ocrAcc?{pdfW:2400,imgW:2400}:{pdfW:1300,imgW:1700};
+const OPOOL=()=>Math.max(1,Math.min(/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?2:3,(navigator.hardwareConcurrency||4)>>1));
+let oabort=false;
+function makePool(n){let W=[],free=[],wait=[],ready=null;
+ const init=()=>ready||(ready=(async()=>{if(!window.Tesseract)throw new Error("OCR library not loaded – check internet");W=await Promise.all(Array.from({length:n},()=>Tesseract.createWorker("slv")));free=[...W]})());
+ const take=async()=>{await init();return free.length?free.pop():new Promise(r=>wait.push(r))},give=w=>{wait.length?wait.shift()(w):free.push(w)};
+ return{n,async rec(c){const w=await take();try{return await w.recognize(c)}finally{give(w)}},async end(){if(ready){try{await ready;await Promise.all(W.map(w=>w.terminate()))}catch(e){}}}}}
+function boxesOf(r){let W=r.data.words;if(!W||!W.length)W=(r.data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines.flatMap(l=>l.words)));
  return{B:(W||[]).filter(w=>w.confidence==null||w.confidence>30).map(w=>({s:w.text,x:w.bbox.x0,y:w.bbox.y0,w:w.bbox.x1-w.bbox.x0,h:w.bbox.y1-w.bbox.y0})),text:r.data.text}}
-async function pdfPages(buf,onp){await loadScript(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_W;const doc=await pdfjsLib.getDocument({data:buf}).promise,out=[];
- for(let n=1;n<=doc.numPages;n++){const pg=await doc.getPage(n),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
+async function ocrBoxes(canvas,pool){return boxesOf(await pool.rec(canvas))}
+async function readPages(n,get,what){const pool=makePool(OPOOL()),res=Array(n);let next=0,done=0,found=0;oabort=false;
+ const show=()=>{const e=$("#ost");if(e)e.innerHTML=`Reading ${what} ${done}/${n} · ${found} offers found so far <button class="btn s sm" onclick="oabort=true">Stop and review</button>`};show();
+ const run=async()=>{for(;;){if(oabort)return;const i=next++;if(i>=n)return;try{res[i]=await get(i,pool)}catch(e){if(/OCR library/.test(e.message))throw e;res[i]={B:[],text:""}}
+   done++;try{found+=offersFromBoxes(res[i].B).length}catch(e){}show()}};
+ try{await Promise.all(Array.from({length:Math.min(n,Math.max(pool.n,3))},run))}finally{pool.end()}
+ return res.filter(Boolean)}
+async function pdfPages(buf){await loadScript(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_W;const doc=await pdfjsLib.getDocument({data:buf}).promise;
+ return readPages(doc.numPages,async(i,pool)=>{const pg=await doc.getPage(i+1),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
   let B=tc.items.filter(t=>t.str&&t.str.trim()).map(t=>{const h=Math.hypot(t.transform[2],t.transform[3])||t.height||10;return{s:t.str,x:t.transform[4],y:vp.height-t.transform[5]-h,w:t.width,h}}),text=B.map(b=>b.s).join(" ");
-  if(B.length<15){onp&&onp(`Page ${n}/${doc.numPages}: no text layer, reading image…`);const v2=pg.getViewport({scale:2}),c=document.createElement("canvas");c.width=v2.width;c.height=v2.height;
-   await pg.render({canvasContext:c.getContext("2d"),viewport:v2}).promise;({B,text}=await ocrBoxes(prepCanvas(c,2400)))}
-  out.push({B,text});onp&&onp(`Page ${n}/${doc.numPages}`)}
- return out}
+  if(B.length<15){const v2=pg.getViewport({scale:OQ().pdfW/vp.width}),c=document.createElement("canvas");c.width=v2.width;c.height=v2.height;
+   await pg.render({canvasContext:c.getContext("2d"),viewport:v2}).promise;({B,text}=await ocrBoxes(prepCanvas(c,c.width),pool))}
+  return{B,text}},"page")}
+const imagePages=blobs=>readPages(blobs.length,async(i,pool)=>ocrBoxes(prepCanvas(await fileToCanvas(blobs[i],4000),OQ().imgW),pool),"image");
 function parseValidity(t){const y0=new Date().getFullYear(),R=/(\d{1,2})\.\s?(\d{1,2})\.?\s?(20\d{2})?\s*(?:-|–|—|do\b)\s*(?:[a-zčšž]+\s+)?(\d{1,2})\.\s?(\d{1,2})\.?\s?(20\d{2})?/i;
  const m=String(t).match(R);if(!m||+m[2]>12||+m[5]>12||+m[1]>31||+m[4]>31)return null;let y2=+(m[6]||m[3]||y0),y1=+(m[3]||y2);if(!m[3]&&+m[2]>+m[5])y1=y2-1;
  const f=(y,mo,d)=>`${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;return{from:f(y1,m[2],m[1]),to:f(y2,m[5],m[4])}}
@@ -690,15 +704,15 @@ function makeODraft(pages,src){const text=pages.map(p=>p.text).join("\n"),items=
  const A=aggregate();items.forEach(o=>{const m=matchOffer(o,A);o.match=m?m.a.name:"";o.keep=true});items.sort((a,b)=>(!!b.match)-(!!a.match));
  odraft={store:detectStore(src+" "+text.slice(0,3000)),from:v.from,to:v.to,src:String(src).split("/").pop().slice(0,80),items};tab="offers";render()}
 function ost(m){const e=$("#ost");if(e)e.textContent=m}
-async function importLeafletFiles(files){try{const pages=[];let name="";
+async function importLeafletFiles(files){try{const pages=[],imgs=[];let name="";
   for(const f of files){name=name||f.name;
-   if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)){ost("Reading PDF…");pages.push(...await pdfPages(await f.arrayBuffer(),ost))}
-   else{ost("Reading "+f.name+"…");pages.push(await ocrBoxes(prepCanvas(await fileToCanvas(f,4000),2400),p=>ost("Reading image "+Math.round(p*100)+"%")))}}
-  makeODraft(pages,name)}catch(e){ost("⚠️ "+e.message)}}
+   if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)){ost("Opening PDF…");pages.push(...await pdfPages(await f.arrayBuffer()))}else imgs.push(f)}
+  if(imgs.length)pages.push(...await imagePages(imgs));
+  if(!pages.length)return ost("Nothing read.");makeODraft(pages,name)}catch(e){ost("⚠️ "+e.message)}}
 async function importLeafletUrl(url){if(!url)return;try{ost("Downloading leaflet…");const r=await fetch("/api/leaflet?url="+encodeURIComponent(url));
   if(!r.ok){let m=r.status==404?"Leaflet download needs the Netlify function (deploy from GitHub). Download the PDF and use “PDF file” instead.":"";try{m=m||(await r.json()).error}catch(e){}throw new Error(m||"Download failed")}
   const buf=await r.arrayBuffer(),type=r.headers.get("content-type")||"";
-  const pages=/pdf/.test(type)?await pdfPages(buf,ost):[await ocrBoxes(prepCanvas(await fileToCanvas(new Blob([buf])),2400))];makeODraft(pages,decodeURIComponent(url))}catch(e){ost("⚠️ "+e.message)}}
+  const pages=/pdf/.test(type)?await pdfPages(buf):await imagePages([new Blob([buf])]);makeODraft(pages,decodeURIComponent(url))}catch(e){ost("⚠️ "+e.message)}}
 async function loadTusList(){ost("Looking for current Tuš leaflets…");try{const r=await fetch("/api/leaflet?list=tus");if(!r.ok)throw new Error(r.status==404?"Needs the Netlify function – deploy from GitHub first.":"Tuš site not reachable");tusList=await r.json();render()}catch(e){ost("⚠️ "+e.message)}}
 const wcache=new Map(),OSTOP=new Set(["tus","spar","hofer","lidl","mercator","eurospin","vec","vrst","super","cena","akcija","kos","kom","pak","izbrani","razlicni","razlicne"]);
 const wordsC=s=>{let w=wcache.get(s);if(!w){w=words(s).filter(x=>!OSTOP.has(x));wcache.set(s,w)}return w};
@@ -733,7 +747,7 @@ function vOffers(){if(odraft)return vOfferEdit();const A=aggregate(),act=activeO
  <input type="file" id="lfi" accept="image/*" multiple class="hide" onchange="importLeafletFiles([...this.files]);this.value=''"><input type="file" id="lfp" accept="application/pdf,.pdf" class="hide" onchange="importLeafletFiles([...this.files]);this.value=''">
  <div class="row" style="margin-top:8px"><input id="lurl" class="grow" placeholder="…or paste a leaflet PDF link (tus.si, mercator.si, spar.si…)"><button class="btn s sm" onclick="importLeafletUrl($('#lurl').value.trim())">Load</button></div>
  ${tusList?`<ul class="list">${tusList.map(t=>`<li><span class="grow" style="font-size:13px">${esc(t.title)}</span><button class="btn sm" onclick="importLeafletUrl('${esc(t.url)}')">Import</button></li>`).join("")||"<li class='mut'>None found</li>"}</ul>`:""}
- <div id="ost" class="mut" style="margin-top:6px"></div></div>
+ <label class="mut" style="display:block;margin-top:8px"><input type="checkbox" style="width:auto" ${db.ocrAcc?"checked":""} onchange="db.ocrAcc=this.checked;save()"> Accurate mode (slower – for small print)</label><div id="ost" class="mut" style="margin-top:6px"></div></div>
  <div class="card"><h2>🔥 Deals on what you buy</h2>${deals.length?deals.map(x=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--b)"><div class="grow"><b>${esc(dn(x.a.name))}</b><br><span class="mut">${esc(x.o.store)}: ${esc(x.o.name)} · until ${x.o.to.split("-").reverse().slice(0,2).join(".")}</span></div><div class="r"><b>${eur(x.p)}${x.u}</b><br><span class="tag">−${Math.round(x.save*100)}%</span> <span class="mut">usual ${eur(x.m)}${x.u}</span></div><button class="btn s sm" onclick="addOfferToList('${x.o.id}')">＋🛒</button></div>`).join(""):`<p class="mut">${act.length?"No current offers beat what you usually pay.":"No leaflets imported yet."}</p>`}</div>
  <div class="card"><h2>Search current offers</h2><input id="oqs" placeholder="e.g. skuta, kava, olje…" value="${esc(oq)}" oninput="oq=this.value;render();const e=$('#oqs');e.focus();e.setSelectionRange(e.value.length,e.value.length)">
  ${found.map(o=>`<div class="row" style="padding:5px 0;border-bottom:1px solid var(--b)"><span class="grow" style="font-size:13px">${esc(o.name)}<br><span class="mut">${esc(o.store)} · until ${o.to.split("-").reverse().slice(0,2).join(".")}</span></span><b>${eur(o.price)}</b><button class="btn s sm" onclick="addOfferToList('${o.id}')">＋🛒</button></div>`).join("")}
