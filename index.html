@@ -110,10 +110,13 @@ function parseText(t){
   if(!pm){lastWasItem=false;continue}
   let code="",name,price=num(pm[1]);const head=l.slice(0,pm.index).trim();
   let m=head.match(/^(\d{4,13})\s+(.+)$/);
-  if(m){code=m[1];name=m[2]}else name=head;name=fixGlyphs(name);
+  if(m){code=m[1];name=m[2]}else name=head;
+  let lqty=0;{const lq=name.match(/^(.*?)\s+(\d+)\s*[xX×]\s*(?:\d+[.,]\d{2})?$/);if(lq&&lq[1].replace(/[^A-Za-zČŠŽčšž]/g,"").length>=3){name=lq[1].trim();lqty=+lq[2]}} // Lidl: "COCA COLA   2x   1,09   2,18"
+  if(!code){const lm=name.match(/^(.*?)\s*["”“'`´]\s*["”“'`´]\s*(\d{5,9})$/);if(lm){name=lm[1].trim();code=lm[2]}} // Lidl: TEXT" "0123456
+  name=fixGlyphs(name);
   if((name.match(/[A-Za-zČŠŽčšžĆćĐđÄÖÜäöü]/g)||[]).length<3){unparsed.push(l);lastWasItem=false;continue}
   name=name.replace(/\s+\d+[.,]\d{2}$/,"").trim(); // drop a unit price printed before the total
-  let qty=1;
+  let qty=lqty||1;
   if(pending){qty=pending.qty;if(Math.abs(price-pending.unit)<0.005&&qty!=1)price=+(qty*pending.unit).toFixed(2);pending=null}
   const prev=items.find(i=>i.code===code&&i.name===name&&!i.note&&Number.isInteger(i.qty));
   if(prev&&qty==1&&Math.abs(prev.total/prev.qty-price)<0.005){prev.qty++;prev.total=+(prev.total+price).toFixed(2)}
@@ -135,7 +138,7 @@ function vScan(){
  <div class="card"><h2>Latest receipt</h2>${db.receipts.length?recRow([...db.receipts].sort((a,b)=>b.date.localeCompare(a.date))[0]):"<p class='mut'>None yet</p>"}</div>`}
 function newManual(){draft={id:uid(),store:"",address:"",date:new Date().toISOString().slice(0,10),total:0,items:[{code:"",name:"",qty:1,total:0,note:""}]};render()}
 function vEdit(){const d=draft,sum=d.items.reduce((s,i)=>s+num(i.total),0),diff=d.total?Math.abs(sum-d.total):0,AM=Object.fromEntries(aggregate().map(a=>[a.key,a]));
- const chk=i=>(i.name&&dn(i.name)!=i.name?`<span class="mut">→ ${esc(dn(i.name))} </span>`:'')+chk0(i),chk0=i=>{const a=AM[keyOf(i)];if(!a||!i.name)return i.learned?'<span class="mut">✓ name learned</span>':'';const u=num(i.total)/(num(i.qty)||1),ref=a.usual||a.lastUnit,r=u/ref-1;return (i.learned?'<span class="mut">✓ learned · </span>':'')+(r>0.1?`<span style="color:var(--r);font-size:12px">📈 +${Math.round(r*100)}% vs ${eur(ref)}</span>`:r<-0.1?`<span style="color:var(--g2);font-size:12px">📉 ${Math.round(r*100)}% vs ${eur(ref)}</span>`:'')};
+ const chk=i=>(i.autofix!=null?`<span style="color:var(--r);font-size:12px">🔧 price read as ${eur(i.autofix)} – corrected so the sum matches the receipt · </span>`:'')+(i.snapped?`<span class="mut">🔎 matched to a known product${i.ocr?" (receipt: "+esc(i.ocr)+")":""} · </span>`:'')+(i.name&&dn(i.name)!=i.name?`<span class="mut">→ ${esc(dn(i.name))} </span>`:'')+chk0(i),chk0=i=>{const a=AM[keyOf(i)];if(!a||!i.name)return i.learned?'<span class="mut">✓ name learned</span>':'';const u=num(i.total)/(num(i.qty)||1),ref=a.usual||a.lastUnit,r=u/ref-1;return (i.learned?'<span class="mut">✓ learned · </span>':'')+(r>0.1?`<span style="color:var(--r);font-size:12px">📈 +${Math.round(r*100)}% vs ${eur(ref)}</span>`:r<-0.1?`<span style="color:var(--g2);font-size:12px">📉 ${Math.round(r*100)}% vs ${eur(ref)}</span>`:'')};
  return `<div class="card"><h2>Check & save</h2>
  <div class="row"><div class="grow"><span class="mut">Store</span><input value="${esc(d.store)}" oninput="draft.store=this.value" list="stl"></div><div style="width:150px"><span class="mut">Date</span><input type="date" value="${d.date}" oninput="draft.date=this.value"></div></div>
  <datalist id="stl">${[...new Set(db.receipts.map(r=>r.store).concat(STORES))].map(s=>`<option>${esc(s)}`).join("")}</datalist>
@@ -432,7 +435,31 @@ const aliasKey=(store,name)=>(store||"").toLowerCase()+"|"+String(name).toLowerC
 function applyAliases(d){d.items.forEach(i=>{const a=db.aliases[aliasKey(d.store,i.ocr||i.name)]||db.aliases[aliasKey("",i.ocr||i.name)];
  if(a){i.name=a.name;if(a.code&&!i.code)i.code=a.code;i.learned=true}})}
 function learn(d){d.items.forEach(i=>{if(i.ocr&&i.ocr!==i.name&&i.name.trim()){db.aliases[aliasKey(d.store,i.ocr)]={name:i.name.trim(),code:i.code};db.aliases[aliasKey("",i.ocr)]={name:i.name.trim(),code:i.code}}
- delete i.ocr;delete i.learned})}
+ delete i.ocr;delete i.learned;delete i.snapped;delete i.autofix})}
+/* ---- learn from the receipts you already saved: snap OCR text to names known for this store (article code first), and fix a single misread digit so the items add up to the printed total ---- */
+const nk=s=>String(s||"").toLowerCase().replace(/[^a-zčšž0-9]/g,"");
+let LEX=null,LEXN="";
+function lexicon(){const n=db.receipts.length+":"+db.receipts.reduce((a,r)=>a+r.items.length,0);if(LEX&&LEXN===n)return LEX;
+ const S={},C={};
+ db.receipts.forEach(r=>{const st=(r.store||"").toLowerCase();S[st]=S[st]||new Map();r.items.forEach(i=>{const nm=i.name;if(!nm)return;
+  [nm,i.raw,String(i.raw||"").replace(/["”“'`´]\s*["”“'`´]\s*\d{5,9}$/,"")].forEach(t=>{const k=nk(t);if(k.length>=4&&!S[st].has(k))S[st].set(k,nm)});
+  if(i.code&&String(i.code).length>=5){const ck=st+"|"+i.code;C[ck]=C[ck]||{};C[ck][nm]=(C[ck][nm]||0)+1}})});
+ LEX={S,C};LEXN=n;return LEX}
+const digitsOf=s=>(String(s).match(/\d+/g)||[]).join("-");
+function snapNames(d){const L=lexicon(),st=(d.store||"").toLowerCase();
+ d.items.forEach(i=>{if(i.learned||!i.name)return;
+  if(i.code){const c=L.C[st+"|"+i.code];if(c){const nm=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];if(nm&&nm!==i.name){i.ocr=i.ocr||i.name;i.name=nm;i.snapped="code";return}if(nm)return}}
+  const k=nk(i.name),M=L.S[st];if(!M||k.length<4)return;
+  if(M.has(k)){const nm=M.get(k);if(nm!==i.name){i.ocr=i.ocr||i.name;i.name=nm;i.snapped="known"}return}
+  if(k.length<5)return;let best=null,b1=9,b2=9;const lim=k.length<=7?1:k.length<=12?2:3,dg=digitsOf(k);
+  for(const [kk,nm] of M){if(Math.abs(kk.length-k.length)>lim||digitsOf(kk)!==dg)continue;const dd=lev(k,kk);
+   if(dd<b1){if(nm!==best)b2=b1;b1=dd;best=nm}else if(nm!==best&&dd<b2)b2=dd}
+  if(best&&b1<=lim&&b1<b2){i.ocr=i.ocr||i.name;i.name=best;i.snapped="similar"}})}
+const CONF={0:"68",1:"7",2:"7",3:"8",4:"9",5:"6",6:"058",7:"12",8:"0369",9:"48"};
+function fixSum(d){if(!d.total)return;const sum=d.items.reduce((s,i)=>s+num(i.total),0);if(Math.abs(sum-d.total)<0.006)return;
+ const C=[];d.items.forEach((it,k)=>{if(/popust/i.test(it.note||""))return;const t=Math.round(num(it.total)*100);if(t<=0)return;const s=String(t);
+  for(let p=0;p<s.length;p++)for(const c of CONF[s[p]]||""){const v=+(s.slice(0,p)+c+s.slice(p+1));if(Math.abs(sum-num(it.total)+v/100-d.total)<0.006)C.push({k,v:v/100})}});
+ if(C.length===1){const it=d.items[C[0].k];it.autofix=num(it.total);it.total=C[0].v}}
 
 /* =====================================================================
    Readable names: "Indijs.oreški 200g" / "Indijski oreš. 200g" → "Indijski oreški 200g"
@@ -576,7 +603,7 @@ async function runCrop(){const st=$("#st"),pg=$("#prog i");$("#prog").classList.
  try{if(!window.Tesseract||!navigator.onLine&&!(await ocrReady()))throw new Error("offline");
   let img;try{img=prepReceipt(cropped(),1800)}catch(e){img=prepCanvas(cropped(),1800)}
   const r=await ocrReceipt(img,m=>{pg.style.width=(m.progress*100)+"%";st.textContent=m.status+"…"});
-  draft=parseText(r.data.text);draft.raw=r.data.text;applyAliases(draft);if(crop.pid)await pq("del",crop.pid).catch(()=>{});crop=null;await refreshPending();render();
+  draft=parseText(r.data.text);draft.raw=r.data.text;applyAliases(draft);snapNames(draft);fixSum(draft);if(crop.pid)await pq("del",crop.pid).catch(()=>{});crop=null;await refreshPending();render();
  }catch(e){if(/offline|fetch|network|load/i.test(e.message)&&!crop.pid){const id=uid();await pq("put",{id,blob:crop.blob,date:iso(new Date())}).catch(()=>{});crop=null;await refreshPending();render();toast("No connection – photo saved. Read it later from the Scan tab.")}
   else st.textContent="⚠️ "+e.message}}
 /* slv has č š ž but no ć đ (Croatian/Bosnian products); hrv adds them. If hrv cannot be loaded we fall back to slv+eng. */
